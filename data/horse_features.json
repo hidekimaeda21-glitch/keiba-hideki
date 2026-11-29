@@ -1642,9 +1642,9 @@
     "corner_radius": 1.5,
     "finish_effort": 0.0,
     "video_bonus": 1.4,
-    "memo": "10/03 京都11R(オパールS): 7枠外回りロスも0.3秒差",
+    "memo": "11/29 京都12R(京阪杯): 7枠外回りロスも0.3秒差",
     "source": "auto_result",
-    "updated_at": "2026-10-03"
+    "updated_at": "2026-11-29"
   },
   "ヨシノイースター": {
     "traffic_disadvantage": 0,
@@ -1656,13 +1656,13 @@
     "updated_at": "2026-10-03"
   },
   "オタルエバー": {
-    "traffic_disadvantage": 0,
+    "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 2.0,
-    "memo": "10/03 京都11R(オパールS): ドスロー(PCI:103.0)後方届かず",
+    "video_bonus": 1.8,
+    "memo": "11/29 京都12R(京阪杯): 上がり3位(33.8秒)も6着・不発",
     "source": "auto_result",
-    "updated_at": "2026-10-03"
+    "updated_at": "2026-11-29"
   },
   "テーオーダヴィンチ": {
     "traffic_disadvantage": 1,
@@ -7162,5 +7162,41 @@
     "memo": "11/28 京都12R(3歳以上2勝クラス): 上がり3位(33.6秒)も7着・不発",
     "source": "auto_result",
     "updated_at": "2026-11-28"
+  },
+  "ロードアマデウス": {
+    "traffic_disadvantage": 2,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 2.5,
+    "memo": "11/29 東京9R(カトレアS): 上がり最速(36.0秒)も5着・脚余し",
+    "source": "auto_result",
+    "updated_at": "2026-11-29"
+  },
+  "アンドレバローズ": {
+    "traffic_disadvantage": 1,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "memo": "11/29 東京9R(カトレアS): 上がり3位(36.5秒)も6着・不発",
+    "source": "auto_result",
+    "updated_at": "2026-11-29"
+  },
+  "ヴリトラハン": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.5,
+    "finish_effort": 0.0,
+    "video_bonus": 1.4,
+    "memo": "11/29 東京10R(アプローズ賞): 7枠外回りロスも0.5秒差",
+    "source": "auto_result",
+    "updated_at": "2026-11-29"
+  },
+  "エムティエスターテ": {
+    "traffic_disadvantage": 1,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "memo": "11/29 東京10R(アプローズ賞): 上がり3位(36.1秒)も7着・不発",
+    "source": "auto_result",
+    "updated_at": "2026-11-29"
   }
 }
