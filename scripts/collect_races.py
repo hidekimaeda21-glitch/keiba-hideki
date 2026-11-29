@@ -24,6 +24,17 @@ WEEKDAY_JP = ["月", "火", "水", "木", "金", "土", "日"]
 
 HORSE_FEATURES_PATH = "data/horse_features.json"
 PREDICTIONS_ARCHIVE_PATH = "data/predictions_archive.json"
+MODEL_WEIGHTS_PATH = "data/model_weights.json"
+
+DEFAULT_MODEL_WEIGHTS = {
+    "w_abs_index": 1.00,
+    "w_stretch": 1.00,
+    "w_pace": 1.00,
+    "w_sim": 1.00,
+    "w_closer_bias": 1.00,
+    "w_front_hold": 1.00,
+    "w_inner_frame": 1.00,
+}
 
 # 購入対象の最低信頼度スコア
 MIN_BUY_SCORE_LATE = 85    # 9〜12R: Aランク85点以上（85〜95点）
@@ -310,6 +321,34 @@ def load_horse_features(path=HORSE_FEATURES_PATH):
         return {}
 
 
+def load_model_weights(path=MODEL_WEIGHTS_PATH):
+    """scripts/calibrate_weights.py が日々の結果から学習した思考回路パラメータを読み込む"""
+    weights = dict(DEFAULT_MODEL_WEIGHTS)
+    venue_bias = {}
+    if not os.path.exists(path):
+        try:
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"weights": weights, "venueBias": {}, "calibratedRaceIds": [], "history": [], "updatedAt": ""}, f, ensure_ascii=False, indent=2)
+        except Exception:
+            pass
+        return weights, venue_bias
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+        if isinstance(loaded, dict):
+            if isinstance(loaded.get("weights"), dict):
+                for k in DEFAULT_MODEL_WEIGHTS:
+                    if k in loaded["weights"]:
+                        weights[k] = float(loaded["weights"][k])
+            if isinstance(loaded.get("venueBias"), dict):
+                venue_bias = {str(k): float(v) for k, v in loaded["venueBias"].items()}
+        print(f"  -> 学習済み思考回路パラメータ読み込み完了: {weights}")
+    except Exception as e:
+        print(f"model_weights load warning: {e}")
+    return weights, venue_bias
+
+
 def upsert_horse_feature(
     horse_name,
     traffic_disadvantage=0,
@@ -428,6 +467,7 @@ def save_predictions_archive(schedule_days, path=PREDICTIONS_ARCHIVE_PATH):
                 "rNum": r_num,
                 "raceName": r.get("raceName", ""),
                 "shortRaceName": r.get("shortRaceName", ""),
+                "course": r.get("course", ""),
                 "confidence": r.get("confidence", ""),
                 "confidenceScore": c_sc,
                 "isBuyTarget": is_buy_target_race(r_num, c_sc),
@@ -439,6 +479,13 @@ def save_predictions_archive(schedule_days, path=PREDICTIONS_ARCHIVE_PATH):
                         "name": h.get("name"),
                         "mark": h.get("markJemi") or h.get("mark") or "-",
                         "markJemi": h.get("markJemi") or h.get("mark") or "-",
+                        "waku": h.get("waku", 4),
+                        "style": h.get("style", "先行"),
+                        "absIndex": h.get("absIndex", h.get("indexScore", 70.0)),
+                        "indexScore": h.get("indexScore", 70.0),
+                        "stretchScore": h.get("stretchScore", 5.0),
+                        "paceAdj": h.get("paceAdj", 0.0),
+                        "simPlaceRate": h.get("simPlaceRate", 20.0),
                     }
                     for h in r.get("horses", [])
                 ],
@@ -1649,7 +1696,7 @@ def allocate_dutching_kelly(bet_groups, total_budget=1000):
     return allocated
 
 
-def evaluate_and_build_1000yen_strategy(race_data, horse_features=None):
+def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_weights=None, venue_bias=None):
     horses = race_data["horses"]
     valid_horses = []
     used_nums = set()
@@ -1674,7 +1721,15 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None):
     course_str = race_data.get("course", "芝1600m")
     race_class_base = float(race_data.get("classBase", 68.0))
     is_dirt = "ダ" in course_str
+    mw = dict(DEFAULT_MODEL_WEIGHTS)
+    if isinstance(model_weights, dict):
+        mw.update({k: float(v) for k, v in model_weights.items() if k in DEFAULT_MODEL_WEIGHTS})
+    vb_map = venue_bias if isinstance(venue_bias, dict) else {}
+    v_bias_key = f"{venue_base}_{'ダ' if is_dirt else '芝'}"
+    learned_front_bias = float(vb_map.get(v_bias_key, 0.0))
+
     closer_bias, straight_type, course_profile_label = get_course_straight_profile(venue_base, course_str)
+    closer_bias = round(closer_bias * mw["w_closer_bias"], 3)
     bench = get_benchmark_horse(course_str)
 
     front_cnt = sum(1 for h in horses if h.get("style") in ("逃げ", "先行"))
@@ -1733,8 +1788,19 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None):
         h["simWinRate"] = round(adj_win_prob * 100, 1)
         h["simPlaceRate"] = round(s_info["placeProb"] * 100, 1)
 
-        sim_bonus = (s_info["placeProb"] - (3.0 / max(1, n_horses))) * 5.5
-        total_score = abs_idx + pace_adj * 0.50 + stretch_flow_adj + struct_score_adj + sim_bonus
+        sim_bonus = (s_info["placeProb"] - (3.0 / max(1, n_horses))) * 5.5 * mw["w_sim"]
+        front_hold_adj = (0.6 if style in ("逃げ", "先行") else -0.3) * ((mw["w_front_hold"] - 1.0) * 2.0 + learned_front_bias)
+        inner_frame_adj = (0.5 if waku <= 3 else (-0.3 if waku >= 7 else 0.0)) * (mw["w_inner_frame"] - 1.0) * 2.0
+        h["paceAdj"] = round(pace_adj, 2)
+        total_score = (
+            abs_idx * mw["w_abs_index"]
+            + pace_adj * 0.50 * mw["w_pace"]
+            + stretch_flow_adj * mw["w_stretch"]
+            + struct_score_adj
+            + sim_bonus
+            + front_hold_adj
+            + inner_frame_adj
+        )
         h["absIndex"] = abs_idx
         h["indexScore"] = abs_idx
         h["speedScore"] = abs_idx
@@ -2269,6 +2335,7 @@ def main():
     print("🚀 ジェミ予想 AI Predictor 進化版データ生成（全クラス共通・基準馬100絶対能力指数＋実力本位最適化）を開始します...")
     stats_obj = build_complete_stats()
     horse_features = load_horse_features()
+    model_weights, venue_bias = load_model_weights()
 
     jra_win5_by_md = fetch_jra_official_win5_schedule()
     all_win5_sets = fetch_all_official_win5_sets()
@@ -2290,7 +2357,7 @@ def main():
             r_info = parse_shutuba_page(rid)
             if not r_info:
                 continue
-            r_info = evaluate_and_build_1000yen_strategy(r_info, horse_features=horse_features)
+            r_info = evaluate_and_build_1000yen_strategy(r_info, horse_features=horse_features, model_weights=model_weights, venue_bias=venue_bias)
             all_day_races.append(r_info)
             time.sleep(0.15)
 
