@@ -1,0 +1,44 @@
+name: Daily Post-Race Auto Calibrate
+
+on:
+  schedule:
+    # 土・日・月の 18:30 JST (= 09:30 UTC) にレース結果から自動で思考回路を補正＆成績更新
+    - cron: '30 9 * * 6,0,1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  calibrate-and-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install requests beautifulsoup4
+
+      - name: Calibrate AI weights from today's race results
+        run: |
+          python scripts/calibrate_weights.py
+
+      - name: Update performance stats (if script exists)
+        run: |
+          if [ -f scripts/update_stats.py ]; then
+            python scripts/update_stats.py
+          fi
+
+      - name: Commit updated weights and stats
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add data/model_weights.json data/stats.json stats.json 2>/dev/null || true
+          git diff --staged --quiet || git commit -m "Auto-calibrate AI weights & stats from race results"
+          git push
