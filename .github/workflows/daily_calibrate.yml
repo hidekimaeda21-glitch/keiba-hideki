@@ -2,7 +2,7 @@ name: Daily Post-Race Auto Calibrate
 
 on:
   schedule:
-    # 土・日・月の 18:30 JST (= 09:30 UTC) にレース結果から自動で思考回路を補正＆成績更新
+    # 土・日・月の 18:30 JST (= 09:30 UTC) にレース結果から自動で思考回路を補正＆整合性レポート＆成績更新
     - cron: '30 9 * * 6,0,1'
   workflow_dispatch:
 
@@ -25,7 +25,7 @@ jobs:
         run: |
           pip install requests beautifulsoup4
 
-      - name: Calibrate AI weights from today's race results
+      - name: Calibrate AI weights & generate consistency report
         run: |
           python scripts/calibrate_weights.py
 
@@ -35,10 +35,10 @@ jobs:
             python scripts/update_stats.py
           fi
 
-      - name: Commit updated weights and stats
+      - name: Commit updated weights, report and stats
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add data/model_weights.json data/stats.json stats.json 2>/dev/null || true
-          git diff --staged --quiet || git commit -m "Auto-calibrate AI weights & stats from race results"
+          git add data/model_weights.json data/calibration_report.json data/stats.json stats.json 2>/dev/null || true
+          git diff --staged --quiet || git commit -m "Auto-calibrate AI weights, consistency report & stats"
           git push
