@@ -468,6 +468,9 @@ def save_predictions_archive(schedule_days, path=PREDICTIONS_ARCHIVE_PATH):
                 "raceName": r.get("raceName", ""),
                 "shortRaceName": r.get("shortRaceName", ""),
                 "course": r.get("course", ""),
+                "baba": r.get("baba", "良"),
+                "weather": r.get("weather", "晴"),
+                "paceLabel": r.get("paceLabel", "平均ミドルペース"),
                 "confidence": r.get("confidence", ""),
                 "confidenceScore": c_sc,
                 "isBuyTarget": is_buy_target_race(r_num, c_sc),
@@ -1043,6 +1046,14 @@ def parse_shutuba_page(race_id):
     m_course = re.search(r"(芝|ダ|障)[^\d]*(\d{3,4}m)", data01_txt)
     course_str = f"{m_course.group(1)}{m_course.group(2)}" if m_course else "芝1600m"
 
+    m_baba_today = re.search(r"馬場[:：]?\s*(良|稍|重|不)", data01_txt)
+    if not m_baba_today:
+        m_baba_today = re.search(r"\s(良|稍|重|不)(?:\s|$)", data01_txt)
+    baba_today = m_baba_today.group(1) if m_baba_today else "良"
+
+    m_weather = re.search(r"天候[:：]?\s*(晴|曇|小雨|雨|小雪|雪)", data01_txt)
+    weather_today = m_weather.group(1) if m_weather else "晴"
+
     past_map = {}
     if html_past and ("Shutuba_Past5_Table" in html_past or "HorseList" in html_past or "Past" in html_past):
         soup_past = BeautifulSoup(html_past, "html.parser")
@@ -1244,10 +1255,35 @@ def parse_shutuba_page(race_id):
         "raceName": f"{r_num}R {race_name} ({course_str})",
         "shortRaceName": race_name,
         "course": course_str,
+        "baba": baba_today,
+        "weather": weather_today,
         "classBase": current_class_base,
         "startTime": start_time,
         "horses": horses
     }
+
+
+def calc_baba_aptitude_adj(h, baba_today="良"):
+    """当日の馬場状態（稍・重・不）に対する各馬の道悪適性補正（-1.8〜+2.2）"""
+    if baba_today not in ("稍", "重", "不"):
+        return 0.0
+    past_runs = h.get("pastRuns", [])
+    heavy_runs = [r for r in past_runs if str(r.get("baba", "良")) in ("稍", "重", "不")]
+    if not heavy_runs:
+        return 0.0
+    pts = 0.0
+    for r in heavy_runs[:4]:
+        rk = int(r.get("rank", 6))
+        mg = float(r.get("margin", 0.5))
+        has_mg = bool(r.get("hasMargin", False))
+        if rk <= 2:
+            pts += 1.4
+        elif rk == 3 or (has_mg and mg <= 0.4):
+            pts += 0.8
+        elif rk >= 8 or (has_mg and mg >= 1.2):
+            pts -= 1.0
+    mult = 1.25 if baba_today in ("重", "不") else 0.85
+    return round(max(-1.8, min(2.2, (pts / len(heavy_runs)) * mult)), 2)
 
 
 def calc_pci(time_sec, agari, dist):
@@ -1719,6 +1755,7 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
 
     venue_base = race_data.get("venueBase", race_data.get("venue", "京都"))
     course_str = race_data.get("course", "芝1600m")
+    baba_today = race_data.get("baba", "良")
     race_class_base = float(race_data.get("classBase", 68.0))
     is_dirt = "ダ" in course_str
     mw = dict(DEFAULT_MODEL_WEIGHTS)
@@ -1791,6 +1828,8 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
         sim_bonus = (s_info["placeProb"] - (3.0 / max(1, n_horses))) * 5.5 * mw["w_sim"]
         front_hold_adj = (0.6 if style in ("逃げ", "先行") else -0.3) * ((mw["w_front_hold"] - 1.0) * 2.0 + learned_front_bias)
         inner_frame_adj = (0.5 if waku <= 3 else (-0.3 if waku >= 7 else 0.0)) * (mw["w_inner_frame"] - 1.0) * 2.0
+        baba_adj = calc_baba_aptitude_adj(h, baba_today=baba_today)
+        h["babaAdj"] = baba_adj
         h["paceAdj"] = round(pace_adj, 2)
         total_score = (
             abs_idx * mw["w_abs_index"]
@@ -1800,6 +1839,7 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
             + sim_bonus
             + front_hold_adj
             + inner_frame_adj
+            + baba_adj
         )
         h["absIndex"] = abs_idx
         h["indexScore"] = abs_idx
@@ -2213,6 +2253,7 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
     r_num_val = int(race_data.get("rNum", 0) or 0)
     race_data["benchmarkHorse"] = bench["name"]
     race_data["benchmarkLabel"] = bench["label"]
+    race_data["paceLabel"] = pace_label
     race_data["horses"] = sorted(horses, key=lambda x: x["num"])
     race_data["strategyName"] = strategy_name
     race_data["strategyTag"] = strategy_tag
