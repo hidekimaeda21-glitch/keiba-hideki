@@ -1,0 +1,160 @@
+[
+  {
+    "date": "2026-11-30 19:50",
+    "racesEvaluated": 6,
+    "beforeTop3Rate": 27.8,
+    "afterTop3Rate": 33.3,
+    "beforeWinInTop3": 16.7,
+    "afterWinInTop3": 16.7,
+    "weightChanges": {
+      "w_abs_index": -0.15,
+      "w_stretch": 0.0,
+      "w_pace": -0.011,
+      "w_sim": -0.217,
+      "w_closer_bias": -0.029,
+      "w_front_hold": 0.028,
+      "w_inner_frame": -0.034
+    },
+    "updatedWeights": {
+      "w_abs_index": 0.85,
+      "w_stretch": 1.0,
+      "w_pace": 0.989,
+      "w_sim": 0.783,
+      "w_closer_bias": 0.971,
+      "w_front_hold": 1.028,
+      "w_inner_frame": 0.966
+    },
+    "venueBias": {
+      "東京_ダ": 0.043,
+      "東京_芝": 0.086
+    },
+    "raceDiagnostics": [
+      {
+        "raceId": "202605050907",
+        "race": "東京7R 3歳以上1勝クラス",
+        "predTop3": [
+          6,
+          11,
+          13
+        ],
+        "actualTop3": [
+          14,
+          7,
+          3
+        ],
+        "honmei": "6番ロスパレドネス(4着)",
+        "hitInTop3": 0,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      },
+      {
+        "raceId": "202605050908",
+        "race": "東京8R 3歳以上1勝クラス",
+        "predTop3": [
+          1,
+          14,
+          16
+        ],
+        "actualTop3": [
+          13,
+          16,
+          14
+        ],
+        "honmei": "16番モノポリオ(2着)",
+        "hitInTop3": 2,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "外枠有利の馬場バイアス（1〜3着が外枠集中）"
+        ]
+      },
+      {
+        "raceId": "202605050909",
+        "race": "東京9R ベゴニア賞",
+        "predTop3": [
+          1,
+          2,
+          13
+        ],
+        "actualTop3": [
+          12,
+          8,
+          2
+        ],
+        "honmei": "2番ベルウッドディープ(3着)",
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      },
+      {
+        "raceId": "202605050910",
+        "race": "東京10R 河口湖特別",
+        "predTop3": [
+          5,
+          14,
+          15
+        ],
+        "actualTop3": [
+          5,
+          14,
+          6
+        ],
+        "honmei": "5番パイシャオピン(1着)",
+        "hitInTop3": 2,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "絶対能力指数・展開読みともに結果と整合"
+        ]
+      },
+      {
+        "raceId": "202605050911",
+        "race": "東京11R 初冬S",
+        "predTop3": [
+          1,
+          2,
+          16
+        ],
+        "actualTop3": [
+          3,
+          7,
+          1
+        ],
+        "honmei": "1番ヴァンドーム(3着)",
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "内枠有利の馬場バイアス（1〜3着が内枠集中）"
+        ]
+      },
+      {
+        "raceId": "202605050912",
+        "race": "東京12R 3歳以上1勝クラス",
+        "predTop3": [
+          5,
+          8,
+          9
+        ],
+        "actualTop3": [
+          3,
+          8,
+          12
+        ],
+        "honmei": "8番ペールノエル(2着)",
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      }
+    ]
+  }
+]

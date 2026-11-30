@@ -1,0 +1,52 @@
+{
+  "weights": {
+    "w_abs_index": 0.85,
+    "w_stretch": 1.0,
+    "w_pace": 0.989,
+    "w_sim": 0.783,
+    "w_closer_bias": 0.971,
+    "w_front_hold": 1.028,
+    "w_inner_frame": 0.966
+  },
+  "venueBias": {
+    "東京_ダ": 0.043,
+    "東京_芝": 0.086
+  },
+  "calibratedRaceIds": [
+    "202605050907",
+    "202605050908",
+    "202605050909",
+    "202605050910",
+    "202605050911",
+    "202605050912"
+  ],
+  "history": [
+    {
+      "date": "2026-11-30 19:50",
+      "racesCount": 6,
+      "beforeTop3Rate": 27.8,
+      "afterTop3Rate": 33.3,
+      "beforeWinInTop3": 16.7,
+      "afterWinInTop3": 16.7,
+      "weights": {
+        "w_abs_index": 0.85,
+        "w_stretch": 1.0,
+        "w_pace": 0.989,
+        "w_sim": 0.783,
+        "w_closer_bias": 0.971,
+        "w_front_hold": 1.028,
+        "w_inner_frame": 0.966
+      },
+      "weightDeltas": {
+        "w_abs_index": -0.15,
+        "w_stretch": 0.0,
+        "w_pace": -0.011,
+        "w_sim": -0.217,
+        "w_closer_bias": -0.029,
+        "w_front_hold": 0.028,
+        "w_inner_frame": -0.034
+      }
+    }
+  ],
+  "updatedAt": "2026-11-30 19:50"
+}
