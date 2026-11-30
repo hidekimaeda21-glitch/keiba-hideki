@@ -346,14 +346,50 @@ def calibrate_from_results(races_with_details, model_state, epochs=6):
 
 def main():
     print("🧠 思考回路の自動補正＆整合性レポート作成（結果＝予想フィードバック学習）を開始します...")
-    if not os.path.exists(PREDICTIONS_ARCHIVE_PATH):
-        print("  -> predictions_archive.json が見つからないためスキップします。")
-        return
+    archive = []
+    if os.path.exists(PREDICTIONS_ARCHIVE_PATH):
+        try:
+            with open(PREDICTIONS_ARCHIVE_PATH, "r", encoding="utf-8") as f:
+                loaded_arc = json.load(f)
+                if isinstance(loaded_arc, list):
+                    archive = loaded_arc
+        except Exception:
+            archive = []
 
-    with open(PREDICTIONS_ARCHIVE_PATH, "r", encoding="utf-8") as f:
-        archive = json.load(f)
-    if not isinstance(archive, list) or not archive:
-        print("  -> アーカイブが空のためスキップします。")
+    # predictions_archive.json が未コミットでも data/today.json / today.json から自動フォールバック読み込み
+    if not archive:
+        for tp in ("data/today.json", "today.json"):
+            if not os.path.exists(tp):
+                continue
+            try:
+                with open(tp, "r", encoding="utf-8") as f:
+                    td = json.load(f)
+                if not isinstance(td, dict):
+                    continue
+                seen_rids = set()
+                for day in td.get("scheduleDays", []):
+                    d_str = str(day.get("date", ""))
+                    d_iso = f"{d_str[:4]}-{d_str[4:6]}-{d_str[6:8]}" if len(d_str) == 8 else ""
+                    for r in day.get("races", []):
+                        rid = str(r.get("raceId", ""))
+                        if rid and rid not in seen_rids:
+                            seen_rids.add(rid)
+                            item = dict(r)
+                            item["raceDate"] = d_iso
+                            archive.append(item)
+                for r in td.get("races", []):
+                    rid = str(r.get("raceId", ""))
+                    if rid and rid not in seen_rids:
+                        seen_rids.add(rid)
+                        archive.append(dict(r))
+                if archive:
+                    print(f"  -> {tp} から {len(archive)}レースの予想データをフォールバック読み込みしました。")
+                    break
+            except Exception as e:
+                print(f"  -> {tp} 読み込みスキップ: {e}")
+
+    if not archive:
+        print("  -> 予想データ（predictions_archive.json / today.json）が見つからないためスキップします。")
         return
 
     model_state = load_model_weights()
