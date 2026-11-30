@@ -1412,22 +1412,41 @@ def calc_absolute_ability_index(h, race_class_base=68.0, horse_features=None, st
         is_os = bool(run.get("isOverseas", False))
         c_base = float(run.get("classBase", race_class_base))
 
+        # 格上戦で大敗した馬にクラスの下駄を履かせすぎない補正：
+        # 過去走のクラスが今走より高い場合、好走時のみフル評価し、大敗時は今走クラス水準へ引き戻す
+        eff_c_base = c_base
+        if c_base > race_class_base:
+            class_premium = c_base - race_class_base
+            if rk <= 3 or (has_mg and mg <= 0.4):
+                eff_c_base = race_class_base + class_premium * 0.85
+            elif rk <= 5 or (has_mg and mg <= 0.8):
+                eff_c_base = race_class_base + class_premium * 0.50
+            elif rk <= 8 or (has_mg and mg <= 1.2):
+                eff_c_base = race_class_base + class_premium * 0.15
+            else:
+                # 格上戦で惨敗（9着以下or1.3秒以上負け）はクラス加点ゼロ
+                eff_c_base = race_class_base - 1.5
+        elif c_base < race_class_base and (rk == 1 or (rk == 2 and (not has_mg or mg <= 0.2))):
+            # 下級条件（新馬・未勝利・1勝等）を快勝・惜敗した上がり馬は今走クラス水準へ引き上げ
+            step_up_gap = race_class_base - c_base
+            eff_c_base = c_base + min(6.5, step_up_gap * 0.72)
+
         # 着順＋着差によるその1走の達成レーティング
         if rk == 1:
-            perf_adj = 2.4
+            perf_adj = 2.6
             if has_mg and mg < 0:
-                perf_adj += min(1.4, abs(mg) * 2.2)
+                perf_adj += min(1.5, abs(mg) * 2.4)
         elif rk == 2:
-            perf_adj = 1.1 if (not has_mg or mg <= 0.3) else 0.5
+            perf_adj = 1.2 if (not has_mg or mg <= 0.3) else 0.5
         elif rk == 3:
-            perf_adj = 0.3 if (not has_mg or mg <= 0.4) else -0.3
+            perf_adj = 0.4 if (not has_mg or mg <= 0.4) else -0.3
         elif rk <= 5:
             perf_adj = -0.8 - (max(0.0, mg - 0.3) * 1.8 if has_mg else (rk - 3) * 0.45)
         else:
             if has_mg:
-                perf_adj = -1.6 - min(6.5, max(0.0, mg) * 3.4)
+                perf_adj = -1.8 - min(7.5, max(0.0, mg) * 3.8)
             else:
-                perf_adj = -1.4 - min(6.0, (rk - 5) * 0.65)
+                perf_adj = -1.6 - min(7.0, (rk - 5) * 0.75)
 
         speed_adj = _calc_run_speed_adj(run)
 
@@ -1438,7 +1457,7 @@ def calc_absolute_ability_index(h, race_class_base=68.0, horse_features=None, st
             agari_ref = 37.2 if bool(run.get("isDirt", is_dirt)) else 34.9
             agari_adj = max(-1.2, min(1.2, (agari_ref - ag) * 0.75))
 
-        run_rating = c_base + perf_adj + speed_adj + agari_adj
+        run_rating = eff_c_base + perf_adj + speed_adj + agari_adj
         rating_w_sum += run_rating * w
         w_sum += w
         if i < 3 and run_rating > best_recent3:
@@ -1550,7 +1569,7 @@ def simulate_race_monte_carlo(race_data, n_trials=1000, horse_features=None):
                     if rng.random() < 0.18:
                         style_eff -= 1.6
 
-            noise = rng.gauss(0.0, 2.8)
+            noise = rng.gauss(0.0, 3.1)
             final_perf = ability + style_eff + stretch_kick + noise
             trial_scores.append((final_perf, num))
 
@@ -1628,7 +1647,7 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race):
     can_be_90plus = (
         place_r >= 66.0
         and win_r >= 26.0
-        and idx_gap_1_2 >= 2.8
+        and idx_gap_1_2 >= 3.2
         and avg_past >= 3.0
         and stretch_sc >= 5.6
         and not is_upset_race
@@ -2137,75 +2156,79 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
     bench_desc = f"基準馬{bench['name']}(100)対比で絶対能力指数{honmei['indexScore']}"
     bet_groups = []
     if is_dominant_1strong:
-        strategy_name = "1強・頭固定型"
+        strategy_name = "1強・頭固定＋単勝型"
         exacta_opps = _uniq([x for x in [h2, h3] if x != h1])[:2]
         axis_opps = _uniq([x for x in [h2, h3, h4, hs] + opps_ordered if x != h1])[:4]
         trio_combos = _trio_1axis_combos(h1, axis_opps)
         bet_groups = [
+            _make_group(f"【単勝本線】{h1}", [(max(1.3, o1), p1)], priority=1.40),
             _make_group(
                 f"【馬単本線】{h1} → {','.join(str(x) for x in exacta_opps)}",
                 [_combo_exacta(h1, x) for x in exacta_opps],
-                priority=1.35,
+                priority=1.25,
             ),
             _make_group(
                 f"【三連複1頭軸】{h1} - {','.join(str(x) for x in axis_opps)}",
-                trio_combos or [_combo_trio(h1, h2, h3)],
-                priority=1.0,
-            ),
-        ]
-        comment = (
-            f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
-            f"{bench_desc}・直近3走の勢い({h1_stretch})が抜けた◎{h1}番{honmei['name']}({honmei['style']})が1強。"
-            f"実力上位○{h2}番(指数{taikou['indexScore']})・▲{h3}番(指数{tanana['indexScore']})への【馬単本線】を厚くしつつ、"
-            f"厳選4頭への【三連複1頭軸({len(trio_combos)}点)】で手堅く仕留める。"
-        )
-    elif is_upset_race:
-        strategy_name = "波乱・本線＋穴狙い型"
-        # 本線（◎-○ワイド／馬連）をしっかり押さえつつ、三連複2列目も実力上位○▲に固定して取りこぼしを防止
-        wide_core_o, wide_core_p = _combo_wide(h1, h2)
-        wide_ana_o, wide_ana_p = _combo_wide(h1, hs)
-        col2 = _uniq([x for x in [h2, h3] if x != h1])[:2]
-        col3 = _uniq([x for x in col2 + [h4, hs, h5] + opps_ordered if x != h1])[:5]
-        trio_combos = _trio_form_combos([h1], col2, col3)
-
-        bet_groups = [
-            _make_group(f"【ワイド本線】{h1} - {h2}", [(wide_core_o, wide_core_p)], priority=1.30),
-            _make_group(
-                f"【三連複F】{h1} ✕ {','.join(str(x) for x in col2)} ✕ {','.join(str(x) for x in col3)}",
-                trio_combos or [_combo_trio(h1, h2, h3)],
-                priority=1.0,
-            ),
-        ]
-        if hs not in (h1, h2) and wide_ana_o >= 3.5:
-            bet_groups.append(_make_group(f"【ワイド穴】{h1} - {hs}", [(wide_ana_o, wide_ana_p)], priority=0.65))
-
-        comment = (
-            f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
-            f"波乱含みの一戦だが、{bench_desc}・直近3走の勢い({h1_stretch})で最上位の◎{h1}番{honmei['name']}({honmei['style']})が軸。"
-            f"実力対抗○{h2}番(指数{taikou['indexScore']})との【ワイド本線】＆実力上位2列目の【三連複F({len(trio_combos)}点)】で本線を確保しつつ、"
-            f"穴馬☆{hs}番を3列目＆スパイスに配して高配当を狙う。"
-        )
-    else:
-        strategy_name = "堅実・本線重視型"
-        col2 = _uniq([x for x in [h2, h3] if x != h1])[:2]
-        col3_target = 4 if n_horses <= 9 else 5
-        col3 = _uniq([x for x in col2 + [h4, hs, h5] + opps_ordered if x != h1])[:col3_target]
-        trio_combos = _trio_form_combos([h1], col2, col3)
-
-        bet_groups = [
-            _make_group(f"【馬連本線】{h1} - {h2}", [_combo_quinella(h1, h2)], priority=1.35),
-            _make_group(f"【馬連対抗】{h1} - {h3}", [_combo_quinella(h1, h3)], priority=1.10),
-            _make_group(
-                f"【三連複F】{h1} ✕ {','.join(str(x) for x in col2)} ✕ {','.join(str(x) for x in col3)}",
                 trio_combos or [_combo_trio(h1, h2, h3)],
                 priority=0.95,
             ),
         ]
         comment = (
             f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
+            f"{bench_desc}・直近3走の勢い({h1_stretch})が抜けた◎{h1}番{honmei['name']}({honmei['style']})が1強。"
+            f"相手抜けを防ぐ【単勝本線】と○{h2}番(指数{taikou['indexScore']})・▲{h3}番(指数{tanana['indexScore']})への【馬単本線】で手堅く仕留め、"
+            f"厳選4頭への【三連複1頭軸({len(trio_combos)}点)】で上乗せを狙う。"
+        )
+    elif is_upset_race:
+        strategy_name = "波乱・単勝＋ワイド本線型"
+        wide_opps = _uniq([x for x in [h2, h3] if x != h1])[:2]
+        col2 = wide_opps
+        col3 = _uniq([x for x in col2 + [h4, hs] + opps_ordered if x != h1])[:4]
+        trio_combos = _trio_form_combos([h1], col2, col3)
+
+        bet_groups = [
+            _make_group(f"【単勝本線】{h1}", [(max(1.5, o1), p1)], priority=1.35),
+            _make_group(
+                f"【ワイド本線】{h1} - {','.join(str(x) for x in wide_opps)}",
+                [_combo_wide(h1, x) for x in wide_opps],
+                priority=1.30,
+            ),
+            _make_group(
+                f"【三連複F】{h1} ✕ {','.join(str(x) for x in col2)} ✕ {','.join(str(x) for x in col3)}",
+                trio_combos or [_combo_trio(h1, h2, h3)],
+                priority=0.90,
+            ),
+        ]
+        comment = (
+            f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
+            f"波乱含みの一戦だが、{bench_desc}・直近3走の勢い({h1_stretch})で最上位の◎{h1}番{honmei['name']}({honmei['style']})が軸。"
+            f"◎の【単勝本線】と実力上位○{h2}番・▲{h3}番への【ワイド本線】で3着内好走も確実に回収しつつ、"
+            f"穴☆{hs}番を絡めた【三連複F({len(trio_combos)}点)】で高配当を狙う。"
+        )
+    else:
+        strategy_name = "堅実・ワイド＆馬連本線型"
+        col2 = _uniq([x for x in [h2, h3] if x != h1])[:2]
+        col3 = _uniq([x for x in col2 + [h4, hs] + opps_ordered if x != h1])[:4]
+        trio_combos = _trio_form_combos([h1], col2, col3)
+
+        bet_groups = [
+            _make_group(
+                f"【ワイド本線】{h1} - {','.join(str(x) for x in col2)}",
+                [_combo_wide(h1, x) for x in col2],
+                priority=1.40,
+            ),
+            _make_group(f"【馬連本線】{h1} - {h2}", [_combo_quinella(h1, h2)], priority=1.20),
+            _make_group(
+                f"【三連複F】{h1} ✕ {','.join(str(x) for x in col2)} ✕ {','.join(str(x) for x in col3)}",
+                trio_combos or [_combo_trio(h1, h2, h3)],
+                priority=0.90,
+            ),
+        ]
+        comment = (
+            f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
             f"{bench_desc}・直近3走の勢い({h1_stretch})と試走3着内率{honmei['simPlaceRate']}%が光る◎{h1}番{honmei['name']}({honmei['style']})が軸。"
-            f"実力上位○{h2}番(指数{taikou['indexScore']})・▲{h3}番(指数{tanana['indexScore']})への【馬連本線・対抗】を厚めに構えつつ、"
-            f"穴☆{hs}番を3列目に押さえた【三連複F({len(trio_combos)}点)】で確実な回収を狙う。"
+            f"実力上位○{h2}番(指数{taikou['indexScore']})・▲{h3}番(指数{tanana['indexScore']})への【ワイド本線・馬連本線】で◎の3着内を確実に回収しつつ、"
+            f"穴☆{hs}番を押さえた【三連複F({len(trio_combos)}点)】で跳ねを狙う。"
         )
 
     if conf_score < 35:
