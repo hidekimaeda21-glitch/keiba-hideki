@@ -1594,66 +1594,110 @@ def simulate_race_monte_carlo(race_data, n_trials=1000, horse_features=None):
     return sim_stats, pace_pct
 
 
-def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race):
+def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""):
+    """
+    オッズ（人気）に頼らず、『◎本命だけでなく相手○・▲まで含めた上位3頭の実力断層』で信頼度を厳格判定する。
+    ・S(90+): ◎と○▲の3頭が4番手以下・6番手以下を明確に突き放し、過去走データも十分な超厳選レースのみ。
+    ・A(85+): 上位3頭の安定感と実力断層が揃った勝負レース。
+    """
     if not ranked:
         return "E", 10
 
     honmei = ranked[0]
     taikou = ranked[1] if len(ranked) > 1 else honmei
-    fourth = ranked[3] if len(ranked) > 3 else taikou
+    tanana = ranked[2] if len(ranked) > 2 else taikou
+    fourth = ranked[3] if len(ranked) > 3 else tanana
+    sixth = ranked[5] if len(ranked) > 5 else fourth
     n_horses = len(horses)
 
-    place_r = float(honmei.get("simPlaceRate", 30.0))
-    win_r = float(honmei.get("simWinRate", 10.0))
-    score = 32.0 + (place_r - 30.0) * 0.65 + (win_r - 10.0) * 0.45
+    place_r1 = float(honmei.get("simPlaceRate", 30.0))
+    win_r1 = float(honmei.get("simWinRate", 10.0))
+    place_r2 = float(taikou.get("simPlaceRate", 25.0))
+    place_r3 = float(tanana.get("simPlaceRate", 20.0))
 
-    idx_gap_1_2 = float(honmei.get("indexScore", 70.0)) - float(taikou.get("indexScore", 70.0))
+    # 1. ◎本命＋相手○▲の3着内安定感（相手が頼りないレースは高得点にしない）
+    score = 26.0 + (place_r1 - 30.0) * 0.50 + (win_r1 - 10.0) * 0.35
+    opp_place_avg = (place_r2 + place_r3) / 2.0
+    score += max(-6.0, min(14.0, (opp_place_avg - 30.0) * 0.45))
+
+    # 2. 実力断層チェック（◎と4着以下、および上位3頭平均と6番手の差）
+    idx_gap_1_4 = float(honmei.get("indexScore", 70.0)) - float(fourth.get("indexScore", 70.0))
     tot_gap_1_4 = float(honmei.get("totalScore", 70.0)) - float(fourth.get("totalScore", 70.0))
-    z_gap_1_2 = float(honmei.get("zScore", 50.0)) - float(taikou.get("zScore", 50.0))
+    top3_avg_tot = (
+        float(honmei.get("totalScore", 70.0))
+        + float(taikou.get("totalScore", 70.0))
+        + float(tanana.get("totalScore", 70.0))
+    ) / 3.0
+    top3_vs_6th = top3_avg_tot - float(sixth.get("totalScore", 70.0))
 
-    score += max(-4.0, min(14.0, idx_gap_1_2 * 2.2))
-    score += max(-2.0, min(8.0, z_gap_1_2 * 0.8))
+    score += max(-4.0, min(10.0, idx_gap_1_4 * 1.4))
+    score += max(-5.0, min(12.0, top3_vs_6th * 1.8))
 
-    if tot_gap_1_4 <= 2.0:
+    if tot_gap_1_4 <= 2.5 or top3_vs_6th <= 2.2:
         score -= 22.0
-    elif tot_gap_1_4 <= 4.0:
+    elif tot_gap_1_4 <= 4.5 or top3_vs_6th <= 3.8:
         score -= 10.0
 
+    # 3. 展開の読みやすさ＆4角以降の勢い（◎○両方の粘り・伸び）
     dom_pace_pct = max(pace_pct.get("high", 33), pace_pct.get("middle", 34), pace_pct.get("slow", 33))
-    if dom_pace_pct >= 60:
-        score += 5.0
-    elif dom_pace_pct <= 40:
-        score -= 6.0
-
-    stretch_sc = float(honmei.get("stretchScore", 5.0))
-    if stretch_sc >= 6.8:
-        score += 5.0
-    elif stretch_sc >= 5.8:
-        score += 2.5
-    elif stretch_sc <= 3.8:
+    if dom_pace_pct >= 62:
+        score += 4.0
+    elif dom_pace_pct <= 42:
         score -= 7.0
 
+    stretch_1 = float(honmei.get("stretchScore", 5.0))
+    stretch_2 = float(taikou.get("stretchScore", 5.0))
+    if stretch_1 >= 6.8 and stretch_2 >= 6.0:
+        score += 5.0
+    elif stretch_1 >= 6.0:
+        score += 2.0
+    elif stretch_1 <= 4.0:
+        score -= 8.0
+
+    # 4. 不確定要素への厳格な減点（過去走不足・多頭数・2歳/未勝利/新馬）
     avg_past = sum(len(h.get("pastRuns", [])) for h in horses) / max(1, n_horses)
-    if avg_past < 1.5:
+    top3_min_past = min(len(honmei.get("pastRuns", [])), len(taikou.get("pastRuns", [])), len(tanana.get("pastRuns", [])))
+    if avg_past < 1.8 or top3_min_past < 2:
         score -= 18.0
     elif avg_past < 3.0:
         score -= 8.0
 
     if n_horses >= 16:
-        score -= 5.0
-    if is_upset_race or float(honmei.get("odds", 5.0)) >= 8.0:
-        score -= 7.0
+        score -= 6.0
+    elif n_horses >= 14:
+        score -= 3.0
 
+    r_txt = str(race_name or "")
+    if any(k in r_txt for k in ("新馬", "未勝利", "2歳", "２歳")):
+        score -= 6.0
+
+    if is_upset_race:
+        score -= 5.0
+
+    # Sランク(90+)の厳格ゲート：◎と○▲の両方が抜けており、断層・過去走数が揃った場合のみ解禁
     can_be_90plus = (
-        place_r >= 66.0
-        and win_r >= 26.0
-        and idx_gap_1_2 >= 3.2
+        place_r1 >= 65.0
+        and win_r1 >= 25.0
+        and opp_place_avg >= 42.0
+        and top3_vs_6th >= 4.2
+        and tot_gap_1_4 >= 4.8
         and avg_past >= 3.0
-        and stretch_sc >= 5.6
-        and not is_upset_race
+        and top3_min_past >= 3
+        and stretch_1 >= 5.8
+        and not any(k in r_txt for k in ("新馬", "未勝利"))
     )
     if not can_be_90plus:
-        score = min(score, 87.0)
+        score = min(score, 84.0)
+
+    # A+買い目対象(85+)の厳格ゲート：相手○▲の安定感または上位3頭の断層が不十分な混戦は84点止まり
+    can_be_85plus = (
+        place_r1 >= 56.0
+        and opp_place_avg >= 36.0
+        and top3_vs_6th >= 3.2
+        and avg_past >= 2.2
+    )
+    if not can_be_85plus:
+        score = min(score, 83.0)
 
     final_score = int(round(min(95.0, max(10.0, score))))
 
@@ -2140,7 +2184,7 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
         or (is_high_pace_collapse and o1 >= 5.5)
     )
 
-    conf_rank, conf_score = calc_honest_confidence(horses, ranked, pace_pct, is_upset_race)
+    conf_rank, conf_score = calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=race_data.get("raceName", ""))
 
     is_extra_buy = (conf_rank == "S" and conf_score >= 90)
     extra_buy_reason = ""
