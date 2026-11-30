@@ -6093,13 +6093,13 @@
     "updated_at": "2026-01-11"
   },
   "ピエドゥラパン": {
-    "traffic_disadvantage": 0,
+    "traffic_disadvantage": 2,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 2.0,
-    "memo": "01/11 中山11R(フェアリーS): ドスロー(PCI:99.5)後方届かず",
+    "video_bonus": 2.5,
+    "memo": "11/30 東京12R(3歳以上1勝クラス): 上がり最速(33.0秒)も6着・脚余し",
     "source": "auto_result",
-    "updated_at": "2026-01-11"
+    "updated_at": "2026-11-30"
   },
   "トラスコンガーデン": {
     "traffic_disadvantage": 1,
@@ -6758,33 +6758,6 @@
     "source": "auto_result",
     "updated_at": "2025-11-30"
   },
-  "グロリアラウス": {
-    "traffic_disadvantage": 0,
-    "corner_radius": 1.5,
-    "finish_effort": 0.0,
-    "video_bonus": 1.4,
-    "memo": "11/29 東京11R(キャピタルS): 8枠外回りロスも0.2秒差",
-    "source": "auto_result",
-    "updated_at": "2025-11-29"
-  },
-  "ウイナーズナイン": {
-    "traffic_disadvantage": 0,
-    "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 2.0,
-    "memo": "11/29 京都11R(京都2歳S): ドスロー(PCI:102.4)後方届かず",
-    "source": "auto_result",
-    "updated_at": "2025-11-29"
-  },
-  "フリーガー": {
-    "traffic_disadvantage": 1,
-    "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 3.8,
-    "memo": "11/29 京都11R(京都2歳S): 上がり3位(35.5秒)も8着・不発・ドスロー(PCI:103.5)後方届かず",
-    "source": "auto_result",
-    "updated_at": "2025-11-29"
-  },
   "トレミニョン": {
     "traffic_disadvantage": 0,
     "corner_radius": 1.0,
@@ -7077,8 +7050,8 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.8,
-    "memo": "11/28 東京9R(セレブレイション賞): 上がり1位(35.7秒)も8着・不発",
+    "video_bonus": 3.8,
+    "memo": "11/28 東京9R(セレブレイション賞): 上がり1位(35.7秒)も8着・不発・ドスロー(PCI:107.2)後方届かず",
     "source": "auto_result",
     "updated_at": "2026-11-28"
   },
@@ -7198,5 +7171,41 @@
     "memo": "11/29 東京10R(アプローズ賞): 上がり3位(36.1秒)も7着・不発",
     "source": "auto_result",
     "updated_at": "2026-11-29"
+  },
+  "ヴァンクライ": {
+    "traffic_disadvantage": 1,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "memo": "11/30 東京9R(ベゴニア賞): 上がり1位(33.9秒)も9着・不発",
+    "source": "auto_result",
+    "updated_at": "2026-11-30"
+  },
+  "コスモストーム": {
+    "traffic_disadvantage": 1,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "memo": "11/30 東京11R(初冬S): 上がり3位(35.6秒)も7着・不発",
+    "source": "auto_result",
+    "updated_at": "2026-11-30"
+  },
+  "ヤマニンアレシス": {
+    "traffic_disadvantage": 1,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "memo": "11/30 東京12R(3歳以上1勝クラス): 上がり2位(33.2秒)も5着・不発",
+    "source": "auto_result",
+    "updated_at": "2026-11-30"
+  },
+  "ホットゥトロット": {
+    "traffic_disadvantage": 1,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "memo": "11/30 東京12R(3歳以上1勝クラス): 上がり2位(33.2秒)も9着・不発",
+    "source": "auto_result",
+    "updated_at": "2026-11-30"
   }
 }
