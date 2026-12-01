@@ -6731,33 +6731,6 @@
     "source": "auto_result",
     "updated_at": "2025-12-06"
   },
-  "コスモシャングリラ": {
-    "traffic_disadvantage": 1,
-    "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 1.8,
-    "memo": "11/30 東京11R(ウェルカムS): 上がり3位(34.2秒)も7着・不発",
-    "source": "auto_result",
-    "updated_at": "2025-11-30"
-  },
-  "ホウオウムサシ": {
-    "traffic_disadvantage": 1,
-    "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 1.8,
-    "memo": "11/30 東京11R(ウェルカムS): 上がり3位(34.2秒)も8着・不発",
-    "source": "auto_result",
-    "updated_at": "2025-11-30"
-  },
-  "ジャスティンアース": {
-    "traffic_disadvantage": 0,
-    "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 2.0,
-    "memo": "11/30 京都11R(オータムリーフS): ドスロー(PCI:97.6)後方届かず",
-    "source": "auto_result",
-    "updated_at": "2025-11-30"
-  },
   "トレミニョン": {
     "traffic_disadvantage": 0,
     "corner_radius": 1.0,
