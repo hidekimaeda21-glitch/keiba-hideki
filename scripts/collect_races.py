@@ -1106,6 +1106,10 @@ def parse_shutuba_page(race_id):
                 is_overseas = _is_overseas_run(p_txt)
                 class_base = _infer_past_class_base(p_txt, fallback_base=current_class_base)
 
+                m_pdate = re.search(r"(\d{4})\.(\d{2})\.(\d{2})", p_txt)
+                run_date_str = f"{m_pdate.group(1)}-{m_pdate.group(2)}-{m_pdate.group(3)}" if m_pdate else ""
+                is_hinba_only_run = ("牝" in p_txt and ("限定" in p_txt or "牝)" in p_txt or "(牝" in p_txt))
+
                 p_runs.append({
                     "rank": rank_num if rank_num > 0 else 6,
                     "dist": dist_val,
@@ -1120,6 +1124,8 @@ def parse_shutuba_page(race_id):
                     "passStr": pass_str,
                     "isOverseas": is_overseas,
                     "classBase": class_base,
+                    "dateStr": run_date_str,
+                    "isHinbaOnly": is_hinba_only_run,
                     "summary": p_txt[:60]
                 })
 
@@ -1257,10 +1263,120 @@ def parse_shutuba_page(race_id):
         "course": course_str,
         "baba": baba_today,
         "weather": weather_today,
+        "isHinbaRace": ("牝" in data02_txt),
         "classBase": current_class_base,
         "startTime": start_time,
         "horses": horses
     }
+
+
+def calc_axis_checklist_adj(h, course_str="芝1600m", baba_today="良", race_class_base=68.0, n_horses=14, nige_cnt=1, is_hinba_race=False):
+    """
+    『軸馬選びの精度を上げる（減点方式）』＋穴馬ローテ理論を統合した構造補正（-4.5〜+2.2点）。
+    オッズには一切依存せず、物理的条件（枠順・砂被り・距離短縮/延長・昇級壁・初サーフェス・休み明け・同型逃げ）を評価する。
+    """
+    is_dirt = "ダ" in str(course_str)
+    m_dist = re.search(r"(\d{3,4})", str(course_str))
+    curr_dist = int(m_dist.group(1)) if m_dist else 1600
+    waku = int(h.get("waku", 4) or 4)
+    num = int(h.get("num", 1) or 1)
+    style = str(h.get("style", "先行"))
+    past_runs = h.get("pastRuns", [])
+
+    adj = 0.0
+    tags_plus = []
+    tags_minus = []
+
+    # 1. 芝の外枠ロス（16頭以上・13番以降） / ダートの内枠砂被り減点・外枠加点
+    if not is_dirt:
+        if n_horses >= 16 and num >= 13:
+            adj -= 1.0
+            tags_minus.append("外枠ロス懸念")
+        elif n_horses >= 14 and waku == 8 and style in ("逃げ", "先行"):
+            adj -= 0.7
+            tags_minus.append("大外先行ロス")
+    else:
+        if waku <= 2 and style != "逃げ":
+            adj -= 1.0
+            tags_minus.append("ダート内枠砂被り懸念")
+        elif waku >= 6 and style != "追込":
+            adj += 0.8
+            tags_plus.append("ダート外枠で砂被り回避")
+
+    if not past_runs:
+        return round(adj, 2), tags_plus, tags_minus
+
+    last_run = past_runs[0]
+    last_dist = int(last_run.get("dist", 0) or 0)
+    last_rk = int(last_run.get("rank", 6) or 6)
+    last_baba = str(last_run.get("baba", "良"))
+    last_class_base = float(last_run.get("classBase", race_class_base))
+    last_p1 = int(last_run.get("pass1", 0) or 0)
+
+    # 2. 距離短縮（プラス） / 距離延長（マイナス）
+    if last_dist > 0:
+        dist_diff = curr_dist - last_dist
+        if dist_diff <= -400:
+            adj += 1.3
+            tags_plus.append("大幅距離短縮ローテ")
+        elif dist_diff <= -200:
+            adj += 0.7
+            tags_plus.append("距離短縮ローテ")
+        elif dist_diff >= 400:
+            adj -= 1.3
+            tags_minus.append("大幅距離延長リスク")
+        elif dist_diff >= 200:
+            adj -= 0.6
+            tags_minus.append("距離延長")
+
+    # 3. 昇級初戦チェック（前走下級条件で1着→今回昇級）
+    if last_class_base < race_class_base - 1.5 and last_rk == 1:
+        adj -= 1.1
+        tags_minus.append("昇級初戦の壁")
+
+    # 4. 初ダート / 初芝チェック
+    same_surface_runs = [r for r in past_runs if bool(r.get("isDirt", False)) == is_dirt]
+    if len(same_surface_runs) == 0 and not last_run.get("isOverseas", False):
+        if not is_dirt:
+            # ダート→芝替わりはさらに慎重
+            adj -= 1.5
+            tags_minus.append("初芝適性未知")
+        else:
+            # 芝→ダ替わり：外枠なら軽微、内枠なら減点
+            if waku >= 6:
+                adj -= 0.3
+            else:
+                adj -= 1.1
+                tags_minus.append("初ダート砂被り未知")
+
+    # 5. 前走逃げ好走の再現性（今回同型逃げ馬が2頭以上ならプレッシャー減点）
+    if last_p1 == 1 and last_rk <= 3 and nige_cnt >= 2:
+        adj -= 1.0
+        tags_minus.append("同型多く前走逃げ再現性懸念")
+
+    # 6. 前走重・不良好走 → 今回良馬場
+    if last_baba in ("重", "不") and last_rk <= 3 and baba_today == "良":
+        adj -= 0.8
+        tags_minus.append("良馬場替わり")
+
+    # 7. ダート混合戦における前走牝馬限定戦
+    if is_dirt and (not is_hinba_race) and bool(last_run.get("isHinbaOnly", False)):
+        adj -= 1.0
+        tags_minus.append("牝馬限定からの混合戦")
+
+    # 8. 6ヶ月以上の長期休み明けチェック
+    d_str = str(last_run.get("dateStr", ""))
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", d_str):
+        try:
+            dt_last = datetime.datetime.strptime(d_str, "%Y-%m-%d").replace(tzinfo=JST)
+            days_off = (datetime.datetime.now(JST) - dt_last).days
+            if days_off >= 180:
+                adj -= 1.1
+                tags_minus.append("長期休み明け")
+        except Exception:
+            pass
+
+    return round(max(-4.5, min(2.2, adj)), 2), tags_plus, tags_minus
 
 
 def calc_baba_aptitude_adj(h, baba_today="良"):
@@ -1645,6 +1761,12 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""
     elif dom_pace_pct <= 42:
         score -= 7.0
 
+    axis_adj_1 = float(honmei.get("axisAdj", 0.0))
+    if axis_adj_1 <= -2.0:
+        score -= 7.0
+    elif axis_adj_1 <= -1.0:
+        score -= 3.5
+
     stretch_1 = float(honmei.get("stretchScore", 5.0))
     stretch_2 = float(taikou.get("stretchScore", 5.0))
     if stretch_1 >= 6.8 and stretch_2 >= 6.0:
@@ -1684,6 +1806,7 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""
         and avg_past >= 3.0
         and top3_min_past >= 3
         and stretch_1 >= 5.8
+        and axis_adj_1 >= -0.8
         and not any(k in r_txt for k in ("新馬", "未勝利"))
     )
     if not can_be_90plus:
@@ -1819,6 +1942,7 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
     venue_base = race_data.get("venueBase", race_data.get("venue", "京都"))
     course_str = race_data.get("course", "芝1600m")
     baba_today = race_data.get("baba", "良")
+    is_hinba_race = bool(race_data.get("isHinbaRace", False))
     race_class_base = float(race_data.get("classBase", 68.0))
     is_dirt = "ダ" in course_str
     mw = dict(DEFAULT_MODEL_WEIGHTS)
@@ -1892,7 +2016,16 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
         front_hold_adj = (0.6 if style in ("逃げ", "先行") else -0.3) * ((mw["w_front_hold"] - 1.0) * 2.0 + learned_front_bias)
         inner_frame_adj = (0.5 if waku <= 3 else (-0.3 if waku >= 7 else 0.0)) * (mw["w_inner_frame"] - 1.0) * 2.0
         baba_adj = calc_baba_aptitude_adj(h, baba_today=baba_today)
+        axis_adj, axis_plus_tags, axis_minus_tags = calc_axis_checklist_adj(
+            h, course_str=course_str, baba_today=baba_today,
+            race_class_base=race_class_base, n_horses=n_horses,
+            nige_cnt=sum(1 for x in horses if x.get("style") == "逃げ"),
+            is_hinba_race=is_hinba_race
+        )
         h["babaAdj"] = baba_adj
+        h["axisAdj"] = axis_adj
+        h["axisPlusTags"] = axis_plus_tags
+        h["axisMinusTags"] = axis_minus_tags
         h["paceAdj"] = round(pace_adj, 2)
         total_score = (
             abs_idx * mw["w_abs_index"]
@@ -1903,6 +2036,7 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
             + front_hold_adj
             + inner_frame_adj
             + baba_adj
+            + axis_adj
         )
         h["absIndex"] = abs_idx
         h["indexScore"] = abs_idx
@@ -2277,6 +2411,13 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
 
     if conf_score < 35:
         comment += f"（※上位の能力差が極めて小さい大混戦・信頼度{conf_score}点のため、無理な厚張りは禁物）"
+
+    h1_plus = honmei.get("axisPlusTags", [])
+    h1_minus = honmei.get("axisMinusTags", [])
+    if h1_plus:
+        comment += f"（好材料: {'・'.join(h1_plus[:2])}）"
+    elif not h1_minus and len(honmei.get("pastRuns", [])) >= 2:
+        comment += "（減点材料が少なく軸としての信頼性が高い）"
 
     video_notes = []
     for fh in [honmei, taikou, tanana, star_horse]:
