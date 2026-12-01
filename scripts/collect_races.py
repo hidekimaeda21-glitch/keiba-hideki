@@ -118,61 +118,174 @@ def get_benchmark_horse(course_str):
     return BENCHMARK_HORSES[key]
 
 
-def get_course_straight_profile(venue, course_str):
+def get_course_detailed_profile(venue, course_str):
     """
-    JRA各競馬場・芝/ダ・距離ごとの直線長さと脚質有利不利を判定する。
-    ※ 逃げ・先行の実力馬を不当に下げないようマイルドな係数に最適化。
-    returns: (closer_bias: float, straight_type: 'long'|'middle'|'short', label: str)
+    JRA全競馬場・芝/ダ・距離ごとのコース物理特性を精密に判定する。
+    ・1コーナーまでの距離による枠順有利不利（frameBias: ＋内枠有利 / －外枠有利）
+    ・芝スタートのダート戦（外枠有利）や中京ダート（3-4角タイトで内枠有利）の例外を反映
+    ・同競馬場でも距離による前残り/差し届きの逆転（例:中山芝1800 vs 2000、中京ダ1800 vs 1900）を反映
+    returns dict: {closer_bias, straight_type, frame_bias, steep_hill, turf_start, label}
     """
     c_str = str(course_str or "芝1600m")
     is_dirt = "ダ" in c_str
     m_dist = re.search(r"(\d{3,4})", c_str)
     dist = int(m_dist.group(1)) if m_dist else 1600
 
+    # デフォルト値
+    prof = {
+        "closer_bias": 0.0,
+        "straight_type": "middle",
+        "frame_bias": 0.0,      # +1.0: 内枠有利 / -1.0: 外枠有利
+        "steep_hill": venue in ("中山", "阪神", "中京"),
+        "turf_start": False,
+        "label": f"{venue}{'ダ' if is_dirt else '芝'}{dist}m(標準コース)",
+    }
+
     if not is_dirt:
         if venue == "東京":
-            return 1.1, "long", "東京芝(直線525.9m・差し届く)"
-        if venue == "新潟":
-            if dist >= 1600:
-                return 1.2, "long", "新潟芝外(直線658.7m・末脚有利)"
-            return 0.7, "long", "新潟芝(直線長・末脚有利)"
-        if venue == "阪神":
-            if dist in (1600, 1800, 2400, 2600):
-                return 0.9, "long", "阪神芝外(直線473.6m・差し届く)"
-            return 0.1, "middle", "阪神芝内(直線356.5m・好位差し互角)"
-        if venue == "京都":
-            if dist in (1600, 1800, 2200, 2400, 3000, 3200):
-                return 0.8, "long", "京都芝外(直線403.7m・差し届く)"
             if dist == 1400:
-                return 0.5, "long", "京都芝1400m(直線長・バランス型)"
-            return 0.0, "middle", "京都芝内(直線328.4m・バランス型)"
-        if venue == "中京":
-            return 0.8, "long", "中京芝(直線412.5m急坂・持続力戦)"
-        if venue == "中山":
-            return -0.8, "short", "中山芝(直線310m小回り・先行有利)"
-        if venue == "福島":
-            return -0.9, "short", "福島芝(直線292m小回り・先行有利)"
-        if venue == "小倉":
-            return -0.9, "short", "小倉芝(直線293m小回り・先行有利)"
-        if venue in ("札幌", "函館"):
-            return -0.9, "short", f"{venue}芝(直線短・逃げ先行有利)"
-        return 0.0, "middle", f"{venue}芝(標準コース)"
+                prof.update({"closer_bias": -0.3, "straight_type": "long", "frame_bias": 0.3, "label": "東京芝1400m(上りスタート・先行〜距離短縮有利)"})
+            elif dist == 1600:
+                prof.update({"closer_bias": 1.0, "straight_type": "long", "frame_bias": 0.2, "label": "東京芝1600m(直線525.9m・差し届きやすい)"})
+            elif dist == 1800:
+                prof.update({"closer_bias": 0.7, "straight_type": "long", "frame_bias": 0.2, "label": "東京芝1800m(スロー末脚勝負)"})
+            elif dist == 2000:
+                prof.update({"closer_bias": -0.6, "straight_type": "long", "frame_bias": 1.0, "label": "東京芝2000m(1角極短・内枠逃げ先行有利)"})
+            elif dist == 2400:
+                prof.update({"closer_bias": 0.5, "straight_type": "long", "frame_bias": 0.5, "label": "東京芝2400m(直線長・総合力＆内枠やや有利)"})
+            elif dist >= 2500:
+                prof.update({"closer_bias": 0.9, "straight_type": "long", "frame_bias": 0.2, "label": f"東京芝{dist}m(1角長・スタミナ差し有利)"})
+            else:
+                prof.update({"closer_bias": 0.8, "straight_type": "long", "frame_bias": 0.3, "label": "東京芝(直線525.9m・末脚重視)"})
+        elif venue == "中山":
+            if dist == 1200:
+                prof.update({"closer_bias": -0.7, "straight_type": "short", "frame_bias": 0.8, "label": "中山芝1200m(下り坂・内枠＆急坂パワー有利)"})
+            elif dist == 1600:
+                prof.update({"closer_bias": -0.6, "straight_type": "short", "frame_bias": 1.0, "label": "中山芝1600m(1角極短・圧倒的内枠有利)"})
+            elif dist == 1800:
+                prof.update({"closer_bias": -1.1, "straight_type": "short", "frame_bias": 1.0, "label": "中山芝1800m(スタート急坂＆1角短・内枠逃げ先行有利)"})
+            elif dist == 2000:
+                prof.update({"closer_bias": 0.4, "straight_type": "short", "frame_bias": 0.4, "label": "中山芝2000m(1角長く先行争い・差しも届く)"})
+            elif dist == 2200:
+                prof.update({"closer_bias": -0.2, "straight_type": "short", "frame_bias": 0.3, "label": "中山芝2200m(外回り・先行＋速い上がり)"})
+            elif dist >= 2500:
+                prof.update({"closer_bias": -0.4, "straight_type": "short", "frame_bias": 0.8, "label": f"中山芝{dist}m(1角短・外枠不利＆スタミナ)"})
+            else:
+                prof.update({"closer_bias": -0.7, "straight_type": "short", "frame_bias": 0.6, "label": "中山芝(直線310m急坂・内枠機動力有利)"})
+        elif venue == "阪神":
+            if dist == 1200:
+                prof.update({"closer_bias": -1.0, "straight_type": "short", "frame_bias": 0.9, "label": "阪神芝1200m(1角243m極短・内枠逃げ先行絶対有利)"})
+            elif dist == 1400:
+                prof.update({"closer_bias": -0.6, "straight_type": "middle", "frame_bias": 0.8, "label": "阪神芝1400m(内回り急坂・内枠好位粘り有利)"})
+            elif dist == 1600:
+                prof.update({"closer_bias": -0.2, "straight_type": "long", "frame_bias": 0.2, "label": "阪神芝1600m(外回りもペース落ち着き好位粘り)"})
+            elif dist == 1800:
+                prof.update({"closer_bias": 0.5, "straight_type": "long", "frame_bias": 0.0, "label": "阪神芝1800m(1角600m超・枠順フラット実力戦)"})
+            elif dist == 2000:
+                prof.update({"closer_bias": -0.8, "straight_type": "short", "frame_bias": 0.8, "label": "阪神芝2000m(内回り1角325m短・内枠先行有利)"})
+            elif dist == 2200:
+                prof.update({"closer_bias": 0.5, "straight_type": "middle", "frame_bias": 0.2, "label": "阪神芝2200m(内回り1角525m長・差し届く)"})
+            elif dist >= 2400:
+                prof.update({"closer_bias": 1.0, "straight_type": "long", "frame_bias": 0.1, "label": f"阪神芝{dist}m(外回り急坂・差し明確に有利)"})
+            else:
+                prof.update({"closer_bias": 0.2, "straight_type": "middle", "frame_bias": 0.3, "label": "阪神芝(直線急坂パワー戦)"})
+        elif venue == "中京":
+            if dist == 1200:
+                prof.update({"closer_bias": -0.3, "straight_type": "long", "frame_bias": 0.8, "label": "中京芝1200m(急坂タフ戦・内枠＆1400m実績有利)"})
+            elif dist == 1400:
+                prof.update({"closer_bias": 0.8, "straight_type": "long", "frame_bias": 0.8, "label": "中京芝1400m(1角長ハイペース・内枠差し有利)"})
+            elif dist == 1600:
+                prof.update({"closer_bias": -0.4, "straight_type": "long", "frame_bias": 0.9, "label": "中京芝1600m(1角短スロー・内枠先行瞬発力)"})
+            elif dist == 2000:
+                prof.update({"closer_bias": -0.9, "straight_type": "long", "frame_bias": 0.7, "label": "中京芝2000m(上りスタート・逃げ先行圧倒的有利)"})
+            elif dist >= 2200:
+                prof.update({"closer_bias": 0.8, "straight_type": "long", "frame_bias": 0.5, "label": f"中京芝{dist}m(1角長＆急坂2回・差し追込有利)"})
+            else:
+                prof.update({"closer_bias": 0.4, "straight_type": "long", "frame_bias": 0.7, "label": "中京芝(急坂＆タイト4角・内枠立ち回り重視)"})
+        elif venue == "京都":
+            if dist == 1200:
+                prof.update({"closer_bias": -1.0, "straight_type": "short", "frame_bias": 0.9, "label": "京都芝1200m(1角短＆平坦・内枠逃げ先行圧倒的有利)"})
+            elif dist == 1400:
+                prof.update({"closer_bias": 0.3, "straight_type": "long", "frame_bias": 0.3, "label": "京都芝1400m(外回り平坦・距離短縮有利)"})
+            elif dist == 1600:
+                prof.update({"closer_bias": 0.8, "straight_type": "long", "frame_bias": 0.4, "label": "京都芝1600m(淀の坂下り・イン差し有利)"})
+            elif dist == 1800:
+                prof.update({"closer_bias": 0.8, "straight_type": "long", "frame_bias": 0.1, "label": "京都芝1800m(1角900m長・差し届きやすい)"})
+            elif dist == 2000:
+                prof.update({"closer_bias": -0.9, "straight_type": "short", "frame_bias": 0.8, "label": "京都芝2000m(内回り1角300m短・内枠先行有利)"})
+            elif dist in (2200, 2400):
+                prof.update({"closer_bias": 0.4, "straight_type": "long", "frame_bias": 0.2, "label": f"京都芝{dist}m(外回り淀の坂・上がり最速重視)"})
+            elif dist >= 3000:
+                prof.update({"closer_bias": 0.0, "straight_type": "long", "frame_bias": 1.0, "label": f"京都芝{dist}m(コーナー6回・内枠圧倒的有利)"})
+            else:
+                prof.update({"closer_bias": 0.2, "straight_type": "middle", "frame_bias": 0.3, "label": "京都芝(淀の坂下り＆直線平坦)"})
+        elif venue == "新潟":
+            if dist >= 1600:
+                prof.update({"closer_bias": 1.1, "straight_type": "long", "frame_bias": 0.1, "label": "新潟芝外(直線658.7m・末脚有利)"})
+            else:
+                prof.update({"closer_bias": 0.5, "straight_type": "long", "frame_bias": 0.2, "label": "新潟芝(直線長・末脚有利)"})
+        elif venue in ("福島", "小倉"):
+            prof.update({"closer_bias": -0.9, "straight_type": "short", "frame_bias": 0.7, "label": f"{venue}芝(小回り平坦・内枠先行有利)"})
+        elif venue in ("札幌", "函館"):
+            prof.update({"closer_bias": -0.9, "straight_type": "short", "frame_bias": 0.7, "label": f"{venue}芝(直線短洋芝・内枠逃げ先行有利)"})
     else:
+        # ダートコース（基本は砂被り回避の外枠有利だが、1角極短や中京タイトコーナーは内枠有利になる）
         if venue == "東京":
-            return 0.6, "long", "東京ダ(直線501.6m・差しも届く)"
-        if venue == "中京":
-            return 0.2, "middle", "中京ダ(直線410.7m急坂・持続力戦)"
-        if venue == "新潟":
-            return -0.2, "middle", "新潟ダ(直線353.9m・先行〜好位差し)"
-        if venue == "阪神":
-            return -0.3, "middle", "阪神ダ(直線352.7m・先行粘りやすい)"
-        if venue == "京都":
-            return -0.4, "middle", "京都ダ(直線329.1m・先行有利)"
-        if venue == "中山":
-            return -0.9, "short", "中山ダ(直線308m・逃げ先行有利)"
-        if venue in ("福島", "小倉", "札幌", "函館"):
-            return -1.0, "short", f"{venue}ダ(小回り直線短・逃げ先行有利)"
-        return -0.3, "middle", f"{venue}ダ(標準ダート)"
+            if dist == 1300:
+                prof.update({"closer_bias": -0.9, "straight_type": "long", "frame_bias": 0.6, "label": "東京ダ1300m(1角短・内枠逃げ先行有利)"})
+            elif dist == 1400:
+                prof.update({"closer_bias": 0.7, "straight_type": "long", "frame_bias": -0.2, "label": "東京ダ1400m(ダート発走・差し届きやすい)"})
+            elif dist == 1600:
+                prof.update({"closer_bias": 0.4, "straight_type": "long", "frame_bias": -0.9, "turf_start": True, "label": "東京ダ1600m(芝発走＆1角長・外枠有利)"})
+            elif dist >= 2100:
+                prof.update({"closer_bias": -0.7, "straight_type": "long", "frame_bias": 0.2, "label": f"東京ダ{dist}m(1角短・スロー前有利)"})
+            else:
+                prof.update({"closer_bias": 0.3, "straight_type": "long", "frame_bias": -0.4, "label": "東京ダ(直線501.6m・差しも届く)"})
+        elif venue == "中山":
+            if dist == 1200:
+                prof.update({"closer_bias": -0.8, "straight_type": "short", "frame_bias": -1.0, "turf_start": True, "label": "中山ダ1200m(芝発走・外枠逃げ先行有利)"})
+            elif dist == 1800:
+                prof.update({"closer_bias": -0.5, "straight_type": "short", "frame_bias": -0.4, "label": "中山ダ1800m(急坂タフ・外目好位有利)"})
+            else:
+                prof.update({"closer_bias": -0.6, "straight_type": "short", "frame_bias": -0.3, "label": f"中山ダ{dist}m(直線急坂・先行有利)"})
+        elif venue == "阪神":
+            if dist == 1200:
+                prof.update({"closer_bias": -1.1, "straight_type": "short", "frame_bias": -0.9, "label": "阪神ダ1200m(1角短・外枠逃げ先行絶対有利)"})
+            elif dist == 1400:
+                prof.update({"closer_bias": 0.6, "straight_type": "middle", "frame_bias": -1.0, "turf_start": True, "label": "阪神ダ1400m(芝発走ハイペース・外枠差し届く)"})
+            elif dist == 1800:
+                prof.update({"closer_bias": -1.0, "straight_type": "short", "frame_bias": -0.5, "label": "阪神ダ1800m(1角短・外目先行粘り有利)"})
+            elif dist >= 2000:
+                prof.update({"closer_bias": -0.4, "straight_type": "middle", "frame_bias": -0.9, "turf_start": True, "label": f"阪神ダ{dist}m(芝発走・外枠好位有利)"})
+        elif venue == "中京":
+            if dist == 1200:
+                prof.update({"closer_bias": -0.2, "straight_type": "long", "frame_bias": 0.8, "label": "中京ダ1200m(3-4角タイト・急坂実績＆内枠有利)"})
+            elif dist == 1400:
+                prof.update({"closer_bias": 0.7, "straight_type": "long", "frame_bias": -0.7, "turf_start": True, "label": "中京ダ1400m(芝発走＆1角長・外枠差し有利)"})
+            elif dist == 1800:
+                prof.update({"closer_bias": -0.8, "straight_type": "long", "frame_bias": 0.7, "label": "中京ダ1800m(スロー前残り＆内枠有利)"})
+            elif dist >= 1900:
+                prof.update({"closer_bias": 0.8, "straight_type": "long", "frame_bias": 0.5, "label": f"中京ダ{dist}m(序盤急坂消耗・差し追込有利)"})
+        elif venue == "京都":
+            if dist == 1200:
+                prof.update({"closer_bias": -0.9, "straight_type": "short", "frame_bias": -0.3, "label": "京都ダ1200m(平坦・逃げ先行圧倒的有利)"})
+            elif dist == 1400:
+                prof.update({"closer_bias": 0.2, "straight_type": "middle", "frame_bias": -0.9, "turf_start": True, "label": "京都ダ1400m(芝発走・外枠有利)"})
+            elif dist == 1800:
+                prof.update({"closer_bias": -1.0, "straight_type": "short", "frame_bias": -0.2, "label": "京都ダ1800m(1角極短・逃げ先行圧倒的有利)"})
+            elif dist >= 1900:
+                prof.update({"closer_bias": 0.8, "straight_type": "middle", "frame_bias": -0.3, "label": f"京都ダ{dist}m(1900mは差し追込届く)"})
+        elif venue in ("福島", "小倉", "札幌", "函館"):
+            prof.update({"closer_bias": -1.0, "straight_type": "short", "frame_bias": -0.4, "label": f"{venue}ダ(小回り・逃げ先行有利)"})
+        elif venue == "新潟":
+            prof.update({"closer_bias": -0.3, "straight_type": "middle", "frame_bias": -0.4, "label": "新潟ダ(平坦・先行有利)"})
+
+    return prof
+
+
+def get_course_straight_profile(venue, course_str):
+    p = get_course_detailed_profile(venue, course_str)
+    return p["closer_bias"], p["straight_type"], p["label"]
 
 
 def _is_overseas_run(p_txt):
@@ -1109,6 +1222,7 @@ def parse_shutuba_page(race_id):
                 m_pdate = re.search(r"(\d{4})\.(\d{2})\.(\d{2})", p_txt)
                 run_date_str = f"{m_pdate.group(1)}-{m_pdate.group(2)}-{m_pdate.group(3)}" if m_pdate else ""
                 is_hinba_only_run = ("牝" in p_txt and ("限定" in p_txt or "牝)" in p_txt or "(牝" in p_txt))
+                is_steep_hill_run = any(v in p_txt for v in ("中山", "阪神", "中京"))
 
                 p_runs.append({
                     "rank": rank_num if rank_num > 0 else 6,
@@ -1126,6 +1240,7 @@ def parse_shutuba_page(race_id):
                     "classBase": class_base,
                     "dateStr": run_date_str,
                     "isHinbaOnly": is_hinba_only_run,
+                    "isSteepHill": is_steep_hill_run,
                     "summary": p_txt[:60]
                 })
 
@@ -1270,11 +1385,15 @@ def parse_shutuba_page(race_id):
     }
 
 
-def calc_axis_checklist_adj(h, course_str="芝1600m", baba_today="良", race_class_base=68.0, n_horses=14, nige_cnt=1, is_hinba_race=False):
+def calc_axis_checklist_adj(h, venue="東京", course_str="芝1600m", baba_today="良", race_class_base=68.0, n_horses=14, nige_cnt=1, is_hinba_race=False):
     """
-    『軸馬選びの精度を上げる（減点方式）』＋穴馬ローテ理論を統合した構造補正（-4.5〜+2.2点）。
-    オッズには一切依存せず、物理的条件（枠順・砂被り・距離短縮/延長・昇級壁・初サーフェス・休み明け・同型逃げ）を評価する。
+    『軸馬選びの精度を上げる（減点方式）』＋『JRA全競馬場・距離別コース攻略』を統合した構造補正（-4.5〜+2.5点）。
+    ・1角までの距離・ポケット発走・タイトなコーナーによる距離別枠順有利不利(frame_bias)
+    ・芝スタートのダート戦(turf_start)での外枠加速優位、中京ダートの内枠優位
+    ・急坂コース（中山・阪神・中京）の坂実績チェック
+    ・距離短縮/延長・昇級初戦・初ダ/初芝・同型逃げ・長期休み明け
     """
+    c_prof = get_course_detailed_profile(venue, course_str)
     is_dirt = "ダ" in str(course_str)
     m_dist = re.search(r"(\d{3,4})", str(course_str))
     curr_dist = int(m_dist.group(1)) if m_dist else 1600
@@ -1282,26 +1401,47 @@ def calc_axis_checklist_adj(h, course_str="芝1600m", baba_today="良", race_cla
     num = int(h.get("num", 1) or 1)
     style = str(h.get("style", "先行"))
     past_runs = h.get("pastRuns", [])
+    fb = float(c_prof.get("frame_bias", 0.0))
 
     adj = 0.0
     tags_plus = []
     tags_minus = []
 
-    # 1. 芝の外枠ロス（16頭以上・13番以降） / ダートの内枠砂被り減点・外枠加点
-    if not is_dirt:
-        if n_horses >= 16 and num >= 13:
-            adj -= 1.0
-            tags_minus.append("外枠ロス懸念")
-        elif n_horses >= 14 and waku == 8 and style in ("逃げ", "先行"):
-            adj -= 0.7
-            tags_minus.append("大外先行ロス")
-    else:
-        if waku <= 2 and style != "逃げ":
-            adj -= 1.0
+    # 1. 距離別コース形態に基づく枠順有利不利
+    if fb >= 0.6:
+        # 1角が近い・タイトコーナー等で内枠が明確に有利なコース（例:中山芝1600/1800, 阪神芝1200/2000, 中京ダ1200/1800）
+        if waku <= 3:
+            adj += 0.8 * fb
+            tags_plus.append("内枠ロスなし有利")
+        elif waku >= 7 or (n_horses >= 16 and num >= 13):
+            adj -= 1.1 * fb
+            tags_minus.append("1角距離短く外枠ロス懸念")
+    elif fb <= -0.6:
+        # 芝スタートのダートや阪神ダート等、外枠が明確に有利なコース
+        abs_fb = abs(fb)
+        if waku >= 6:
+            adj += 0.9 * abs_fb
+            tags_plus.append("芝発走/外枠で砂被り回避" if c_prof.get("turf_start") else "ダート外枠有利")
+        elif waku <= 2 and style != "逃げ":
+            adj -= 1.0 * abs_fb
             tags_minus.append("ダート内枠砂被り懸念")
-        elif waku >= 6 and style != "追込":
-            adj += 0.8
-            tags_plus.append("ダート外枠で砂被り回避")
+    else:
+        if not is_dirt and n_horses >= 16 and num >= 13:
+            adj -= 0.8
+            tags_minus.append("外枠ロス懸念")
+        elif is_dirt and waku <= 2 and style != "逃げ":
+            adj -= 0.6
+            tags_minus.append("ダート内枠砂被り懸念")
+
+    # 1.5 急坂コース（中山・阪神・中京）での急坂好走実績チェック
+    if c_prof.get("steep_hill") and past_runs:
+        steep_good = any(bool(r.get("isSteepHill")) and int(r.get("rank", 9)) <= 3 for r in past_runs)
+        steep_tried = any(bool(r.get("isSteepHill")) for r in past_runs)
+        if steep_good:
+            adj += 0.45
+            tags_plus.append("急坂コース好走実績")
+        elif not steep_tried and not any(bool(r.get("isOverseas")) for r in past_runs):
+            adj -= 0.35
 
     if not past_runs:
         return round(adj, 2), tags_plus, tags_minus
@@ -1620,7 +1760,10 @@ def simulate_race_monte_carlo(race_data, n_trials=1000, horse_features=None):
     course = race_data.get("course", "芝1600m")
     race_class_base = float(race_data.get("classBase", 68.0))
     is_dirt = "ダ" in course
-    closer_bias, straight_type, _ = get_course_straight_profile(venue, course)
+    c_prof_sim = get_course_detailed_profile(venue, course)
+    closer_bias = float(c_prof_sim["closer_bias"])
+    straight_type = c_prof_sim["straight_type"]
+    frame_bias_sim = float(c_prof_sim["frame_bias"])
 
     nige_cnt = sum(1 for h in horses if h.get("style") == "逃げ")
     senko_cnt = sum(1 for h in horses if h.get("style") == "先行")
@@ -1662,10 +1805,12 @@ def simulate_race_monte_carlo(race_data, n_trials=1000, horse_features=None):
                 style_eff = -pace_idx * 0.90 - (0.5 if nige_cnt >= 3 and pace_idx > 0.5 else 0.0)
                 if pace_idx < -0.5:
                     style_eff += 0.9
-                if waku in (7, 8):
-                    style_eff -= 1.0
-                elif waku in (1, 2, 3, 4):
-                    style_eff += 0.4
+                if frame_bias_sim >= 0.5 and waku in (7, 8):
+                    style_eff -= 1.1
+                elif frame_bias_sim >= 0.5 and waku in (1, 2, 3):
+                    style_eff += 0.6
+                elif frame_bias_sim <= -0.5 and waku in (6, 7, 8):
+                    style_eff += 0.6
                 style_eff -= closer_bias * 0.40
             elif style == "先行":
                 style_eff = -pace_idx * 0.35 + (0.35 if pace_idx < -0.3 else 0.0)
@@ -1952,8 +2097,10 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
     v_bias_key = f"{venue_base}_{'ダ' if is_dirt else '芝'}"
     learned_front_bias = float(vb_map.get(v_bias_key, 0.0))
 
-    closer_bias, straight_type, course_profile_label = get_course_straight_profile(venue_base, course_str)
-    closer_bias = round(closer_bias * mw["w_closer_bias"], 3)
+    c_prof_eval = get_course_detailed_profile(venue_base, course_str)
+    closer_bias = round(float(c_prof_eval["closer_bias"]) * mw["w_closer_bias"], 3)
+    straight_type = c_prof_eval["straight_type"]
+    course_profile_label = c_prof_eval["label"]
     bench = get_benchmark_horse(course_str)
 
     front_cnt = sum(1 for h in horses if h.get("style") in ("逃げ", "先行"))
@@ -2017,7 +2164,7 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
         inner_frame_adj = (0.5 if waku <= 3 else (-0.3 if waku >= 7 else 0.0)) * (mw["w_inner_frame"] - 1.0) * 2.0
         baba_adj = calc_baba_aptitude_adj(h, baba_today=baba_today)
         axis_adj, axis_plus_tags, axis_minus_tags = calc_axis_checklist_adj(
-            h, course_str=course_str, baba_today=baba_today,
+            h, venue=venue_base, course_str=course_str, baba_today=baba_today,
             race_class_base=race_class_base, n_horses=n_horses,
             nige_cnt=sum(1 for x in horses if x.get("style") == "逃げ"),
             is_hinba_race=is_hinba_race
