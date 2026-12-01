@@ -2479,82 +2479,133 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
 
     h1_stretch = honmei.get("stretchTag", "直線標準")
     bench_desc = f"基準馬{bench['name']}(100)対比で絶対能力指数{honmei['indexScore']}"
+    is_high_conf = (conf_score >= 85)  # 自信レース(A85+ / S90+)は三連複の割合を引き上げる
+
+    core_opps = _uniq([x for x in [h2, h3] if x != h1])[:2]
     bet_groups = []
+
     if is_dominant_1strong:
-        strategy_name = "1強・頭固定＋単勝型"
-        exacta_opps = _uniq([x for x in [h2, h3] if x != h1])[:2]
-        axis_opps = _uniq([x for x in [h2, h3, h4, hs] + opps_ordered if x != h1])[:4]
-        trio_combos = _trio_1axis_combos(h1, axis_opps)
-        bet_groups = [
-            _make_group(f"【単勝本線】{h1}", [(max(1.3, o1), p1)], priority=1.40),
-            _make_group(
-                f"【馬単本線】{h1} → {','.join(str(x) for x in exacta_opps)}",
-                [_combo_exacta(h1, x) for x in exacta_opps],
-                priority=1.25,
-            ),
-            _make_group(
-                f"【三連複1頭軸】{h1} - {','.join(str(x) for x in axis_opps)}",
-                trio_combos or [_combo_trio(h1, h2, h3)],
-                priority=0.95,
-            ),
-        ]
-        comment = (
-            f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
-            f"{bench_desc}・直近3走の勢い({h1_stretch})が抜けた◎{h1}番{honmei['name']}({honmei['style']})が1強。"
-            f"相手抜けを防ぐ【単勝本線】と○{h2}番(指数{taikou['indexScore']})・▲{h3}番(指数{tanana['indexScore']})への【馬単本線】で手堅く仕留め、"
-            f"厳選4頭への【三連複1頭軸({len(trio_combos)}点)】で上乗せを狙う。"
-        )
+        # 1強型：ワイド＋馬単のダブル的中を軸にしつつ、自信レース(85+)は三連複の割合を引き上げる
+        if is_high_conf:
+            strategy_name = "1強・ワイド＆馬単＋三連複厚め型"
+            col3 = _uniq([x for x in core_opps + [h4, hs] + opps_ordered if x != h1])[:4]
+            trio_combos = _trio_form_combos([h1], core_opps, col3)
+            bet_groups = [
+                _make_group(f"【ワイド本線】{h1} - {h2}", [_combo_wide(h1, h2)], priority=1.20),
+                _make_group(f"【馬単本線】{h1} → {','.join(str(x) for x in core_opps)}", [_combo_exacta(h1, x) for x in core_opps], priority=1.25),
+                _make_group(
+                    f"【三連複F】{h1} ✕ {','.join(str(x) for x in core_opps)} ✕ {','.join(str(x) for x in col3)}",
+                    trio_combos or [_combo_trio(h1, h2, h3)],
+                    priority=1.55,
+                ),
+            ]
+            comment = (
+                f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
+                f"{bench_desc}・直近3走の勢い({h1_stretch})が抜けた◎{h1}番{honmei['name']}({honmei['style']})が1強。"
+                f"信頼度{conf_rank}({conf_score}点)の自信レースのため、○{h2}番・▲{h3}番への【ワイド＆馬単ダブル的中】を押さえつつ、"
+                f"配当妙味の高い【三連複F({len(trio_combos)}点)】の比率を高めてトリプル的中を狙う。"
+            )
+        else:
+            strategy_name = "1強・ワイド＆馬単ダブル型"
+            col3 = _uniq([x for x in core_opps + [hs, h4] + opps_ordered if x != h1])[:3]
+            trio_combos = _trio_form_combos([h1], core_opps, col3)
+            bet_groups = [
+                _make_group(f"【ワイド本線】{h1} - {h2}", [_combo_wide(h1, h2)], priority=1.50),
+                _make_group(f"【ワイド対抗】{h1} - {h3}", [_combo_wide(h1, h3)], priority=1.25),
+                _make_group(f"【馬単本線】{h1} → {','.join(str(x) for x in core_opps)}", [_combo_exacta(h1, x) for x in core_opps], priority=1.35),
+                _make_group(
+                    f"【三連複F】{h1} ✕ {','.join(str(x) for x in core_opps)} ✕ {','.join(str(x) for x in col3)}",
+                    trio_combos or [_combo_trio(h1, h2, h3)],
+                    priority=0.80,
+                ),
+            ]
+            comment = (
+                f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
+                f"{bench_desc}・直近3走の勢い({h1_stretch})が抜けた◎{h1}番{honmei['name']}({honmei['style']})が1強。"
+                f"○{h2}番(指数{taikou['indexScore']})・▲{h3}番(指数{tanana['indexScore']})への【ワイド本線＋馬単本線】を厚めに重ねてダブル的中を狙い、"
+                f"厳選【三連複F({len(trio_combos)}点)】で上乗せを図る。"
+            )
     elif is_upset_race:
-        strategy_name = "波乱・単勝＋ワイド本線型"
-        wide_opps = _uniq([x for x in [h2, h3] if x != h1])[:2]
-        col2 = wide_opps
-        col3 = _uniq([x for x in col2 + [h4, hs] + opps_ordered if x != h1])[:4]
-        trio_combos = _trio_form_combos([h1], col2, col3)
-
-        bet_groups = [
-            _make_group(f"【単勝本線】{h1}", [(max(1.5, o1), p1)], priority=1.35),
-            _make_group(
-                f"【ワイド本線】{h1} - {','.join(str(x) for x in wide_opps)}",
-                [_combo_wide(h1, x) for x in wide_opps],
-                priority=1.30,
-            ),
-            _make_group(
-                f"【三連複F】{h1} ✕ {','.join(str(x) for x in col2)} ✕ {','.join(str(x) for x in col3)}",
-                trio_combos or [_combo_trio(h1, h2, h3)],
-                priority=0.90,
-            ),
-        ]
-        comment = (
-            f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
-            f"波乱含みの一戦だが、{bench_desc}・直近3走の勢い({h1_stretch})で最上位の◎{h1}番{honmei['name']}({honmei['style']})が軸。"
-            f"◎の【単勝本線】と実力上位○{h2}番・▲{h3}番への【ワイド本線】で3着内好走も確実に回収しつつ、"
-            f"穴☆{hs}番を絡めた【三連複F({len(trio_combos)}点)】で高配当を狙う。"
-        )
+        # 波乱型：同じ相手へのワイド＋馬連で高配当ダブル的中を狙い、自信度に応じて三連複を可変
+        if is_high_conf:
+            strategy_name = "波乱・ワイド＆馬連＋三連複厚め型"
+            col3 = _uniq([x for x in core_opps + [hs, h4] + opps_ordered if x != h1])[:4]
+            trio_combos = _trio_form_combos([h1], core_opps, col3)
+            bet_groups = [
+                _make_group(f"【ワイド本線】{h1} - {h2}", [_combo_wide(h1, h2)], priority=1.20),
+                _make_group(f"【馬連本線】{h1} - {','.join(str(x) for x in core_opps)}", [_combo_quinella(h1, x) for x in core_opps], priority=1.15),
+                _make_group(
+                    f"【三連複F】{h1} ✕ {','.join(str(x) for x in core_opps)} ✕ {','.join(str(x) for x in col3)}",
+                    trio_combos or [_combo_trio(h1, h2, h3)],
+                    priority=1.55,
+                ),
+            ]
+            comment = (
+                f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
+                f"波乱含みだが信頼度{conf_rank}({conf_score}点)の自信戦。{bench_desc}・直近3走の勢い({h1_stretch})で最上位の◎{h1}番{honmei['name']}({honmei['style']})が軸。"
+                f"○{h2}番・▲{h3}番への【ワイド＆馬連ダブル的中】を確保しつつ、高配当の【三連複F({len(trio_combos)}点)】の比率を高めて大きく狙う。"
+            )
+        else:
+            strategy_name = "波乱・ワイド＆馬連ダブル型"
+            col3 = _uniq([x for x in core_opps + [hs, h4] + opps_ordered if x != h1])[:3]
+            trio_combos = _trio_form_combos([h1], core_opps, col3)
+            bet_groups = [
+                _make_group(f"【ワイド本線】{h1} - {h2}", [_combo_wide(h1, h2)], priority=1.50),
+                _make_group(f"【ワイド対抗】{h1} - {h3}", [_combo_wide(h1, h3)], priority=1.25),
+                _make_group(f"【馬連本線】{h1} - {','.join(str(x) for x in core_opps)}", [_combo_quinella(h1, x) for x in core_opps], priority=1.30),
+                _make_group(
+                    f"【三連複F】{h1} ✕ {','.join(str(x) for x in core_opps)} ✕ {','.join(str(x) for x in col3)}",
+                    trio_combos or [_combo_trio(h1, h2, h3)],
+                    priority=0.80,
+                ),
+            ]
+            comment = (
+                f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
+                f"波乱含みの一戦だが、{bench_desc}・直近3走の勢い({h1_stretch})で最上位の◎{h1}番{honmei['name']}({honmei['style']})が軸。"
+                f"実力上位○{h2}番・▲{h3}番への【ワイド本線＋同相手馬連】を厚めに組んで的中率と爆発力を両立しつつ、"
+                f"穴☆{hs}番を絡めた厳選【三連複F({len(trio_combos)}点)】で高配当を狙う。"
+            )
     else:
-        strategy_name = "堅実・ワイド＆馬連本線型"
-        col2 = _uniq([x for x in [h2, h3] if x != h1])[:2]
-        col3 = _uniq([x for x in col2 + [h4, hs] + opps_ordered if x != h1])[:4]
-        trio_combos = _trio_form_combos([h1], col2, col3)
-
-        bet_groups = [
-            _make_group(
-                f"【ワイド本線】{h1} - {','.join(str(x) for x in col2)}",
-                [_combo_wide(h1, x) for x in col2],
-                priority=1.40,
-            ),
-            _make_group(f"【馬連本線】{h1} - {h2}", [_combo_quinella(h1, h2)], priority=1.20),
-            _make_group(
-                f"【三連複F】{h1} ✕ {','.join(str(x) for x in col2)} ✕ {','.join(str(x) for x in col3)}",
-                trio_combos or [_combo_trio(h1, h2, h3)],
-                priority=0.90,
-            ),
-        ]
-        comment = (
-            f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
-            f"{bench_desc}・直近3走の勢い({h1_stretch})と試走3着内率{honmei['simPlaceRate']}%が光る◎{h1}番{honmei['name']}({honmei['style']})が軸。"
-            f"実力上位○{h2}番(指数{taikou['indexScore']})・▲{h3}番(指数{tanana['indexScore']})への【ワイド本線・馬連本線】で◎の3着内を確実に回収しつつ、"
-            f"穴☆{hs}番を押さえた【三連複F({len(trio_combos)}点)】で跳ねを狙う。"
-        )
+        # 堅実型：ワイド＋馬連のダブル的中が基本、自信レース(85+)は三連複の割合を厚くする
+        if is_high_conf:
+            strategy_name = "堅実・ワイド＆馬連＋三連複厚め型"
+            col3 = _uniq([x for x in core_opps + [h4, hs] + opps_ordered if x != h1])[:4]
+            trio_combos = _trio_form_combos([h1], core_opps, col3)
+            bet_groups = [
+                _make_group(f"【ワイド本線】{h1} - {h2}", [_combo_wide(h1, h2)], priority=1.20),
+                _make_group(f"【馬連本線】{h1} - {','.join(str(x) for x in core_opps)}", [_combo_quinella(h1, x) for x in core_opps], priority=1.15),
+                _make_group(
+                    f"【三連複F】{h1} ✕ {','.join(str(x) for x in core_opps)} ✕ {','.join(str(x) for x in col3)}",
+                    trio_combos or [_combo_trio(h1, h2, h3)],
+                    priority=1.55,
+                ),
+            ]
+            comment = (
+                f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
+                f"信頼度{conf_rank}({conf_score}点)の勝負レース！{bench_desc}・直近3走の勢い({h1_stretch})が光る◎{h1}番{honmei['name']}({honmei['style']})が軸。"
+                f"実力上位○{h2}番(指数{taikou['indexScore']})・▲{h3}番(指数{tanana['indexScore']})への【ワイド＆馬連ダブル】で手堅く押さえつつ、"
+                f"配当妙味の高い【三連複F({len(trio_combos)}点)】の比率を高めて大きく回収を狙う。"
+            )
+        else:
+            strategy_name = "堅実・ワイド＆馬連ダブル型"
+            col3 = _uniq([x for x in core_opps + [h4, hs] + opps_ordered if x != h1])[:3]
+            trio_combos = _trio_form_combos([h1], core_opps, col3)
+            bet_groups = [
+                _make_group(f"【ワイド本線】{h1} - {h2}", [_combo_wide(h1, h2)], priority=1.50),
+                _make_group(f"【ワイド対抗】{h1} - {h3}", [_combo_wide(h1, h3)], priority=1.25),
+                _make_group(f"【馬連本線】{h1} - {','.join(str(x) for x in core_opps)}", [_combo_quinella(h1, x) for x in core_opps], priority=1.30),
+                _make_group(
+                    f"【三連複F】{h1} ✕ {','.join(str(x) for x in core_opps)} ✕ {','.join(str(x) for x in col3)}",
+                    trio_combos or [_combo_trio(h1, h2, h3)],
+                    priority=0.80,
+                ),
+            ]
+            comment = (
+                f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
+                f"{bench_desc}・直近3走の勢い({h1_stretch})と試走3着内率{honmei['simPlaceRate']}%が光る◎{h1}番{honmei['name']}({honmei['style']})が軸。"
+                f"実力上位○{h2}番(指数{taikou['indexScore']})・▲{h3}番(指数{tanana['indexScore']})への【ワイド本線＋同相手馬連】を厚めに絡めてダブル的中を狙い、"
+                f"厳選【三連複F({len(trio_combos)}点)】で跳ねを狙う。"
+            )
 
     if conf_score < 35:
         comment += f"（※上位の能力差が極めて小さい大混戦・信頼度{conf_score}点のため、無理な厚張りは禁物）"
