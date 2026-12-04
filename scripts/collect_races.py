@@ -2040,16 +2040,11 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""
     elif axis_adj_1 <= -1.0:
         score -= 3.5
 
-    # 【案4】能力1位 × 近5走安定度1位の一致／不一致を信頼度へ反映
+    # 【案4】能力1位 × 近5走安定度1位の一致／不一致（インフレ防止のため加点なし・減点＆ゲート専用）
     axis_stab_1 = float(honmei.get("axisStabilityScore", 5.0))
-    if is_axis_aligned:
-        score += 3.5
-    elif is_axis_misaligned:
+    if is_axis_misaligned:
         score -= 5.0
-
-    if axis_stab_1 >= 7.5:
-        score += 2.0
-    elif axis_stab_1 <= 4.2:
+    if axis_stab_1 <= 4.2:
         score -= 4.5
 
     stretch_1 = float(honmei.get("stretchScore", 5.0))
@@ -2091,7 +2086,8 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""
         and top3_min_past >= 3
         and stretch_1 >= 5.8
         and axis_adj_1 >= -0.8
-        and axis_stab_1 >= 6.0
+        and axis_stab_1 >= 7.2
+        and is_axis_aligned
         and (not is_axis_misaligned)
         and not any(k in r_txt for k in ("新馬", "未勝利"))
     )
@@ -2393,14 +2389,18 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
     taikou = ranked[1] if len(ranked) > 1 else ranked[0]
     tanana = ranked[2] if len(ranked) > 2 else taikou
 
-    # 3) 【案4】能力1位 × 近5走安定度1位の一致判定
+    # 3) 【案4】能力1位 × 全頭中・近5走安定度1位の一致判定（厳格基準）
     honmei_stab = float(honmei.get("axisStabilityScore", 5.0))
+    honmei_meta = honmei.get("axisStabilityMeta", {}) or {}
+    stability_top_all = max(horses, key=lambda x: (x.get("axisStabilityScore", 5.0), x["totalScore"])) if horses else None
     best_top3_stab = float(stability_top_in_top3.get("axisStabilityScore", 5.0)) if stability_top_in_top3 else honmei_stab
     is_axis_aligned = (
         honmei["num"] == ability_top_num
-        and stability_top_in_top3 is not None
-        and honmei["num"] == stability_top_in_top3["num"]
-        and honmei_stab >= 6.2
+        and stability_top_all is not None
+        and honmei["num"] == stability_top_all["num"]
+        and honmei_stab >= 7.2
+        and int(honmei_meta.get("blowoutRecent3", 0) or 0) == 0
+        and int(honmei_meta.get("runs", 0) or 0) >= 3
     )
     is_axis_misaligned = (
         honmei_stab < 5.2
@@ -2773,8 +2773,8 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
 
     if axis_promoted_by_stability:
         comment += f"（※能力僅差のため近5走安定度{honmei_stab}の{h1}番を軸◎へ繰り上げ）"
-    elif is_axis_aligned:
-        comment += f"（能力1位×近5走安定度1位が一致した堅実軸）"
+    elif is_axis_aligned and conf_score >= 75:
+        comment += "（能力1位×全頭中・近5走安定度1位が一致した堅実軸）"
 
     if conf_score < 35:
         comment += f"（※上位の能力差が極めて小さい大混戦・信頼度{conf_score}点のため、無理な厚張りは禁物）"
