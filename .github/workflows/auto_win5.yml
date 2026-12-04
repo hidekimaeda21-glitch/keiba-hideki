@@ -1,0 +1,37 @@
+name: Auto WIN5 AI Predictor
+
+on:
+  schedule:
+    # 土曜 19:00 JST (10:00 UTC) / 日曜 08:30 JST (23:30 Sat UTC)
+    - cron: "0 10 * * 6"
+    - cron: "30 23 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-win5:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Run WIN5 AI Predictor
+        run: python scripts/collect_win5.py
+
+      - name: Commit and push updated win5_data.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/win5_data.json
+          git diff --staged --quiet || git commit -m "chore: update WIN5 AI prediction data"
+          git push
