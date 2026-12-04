@@ -612,17 +612,15 @@ def optimize_win5_allocations(legs, budget_tiers=BUDGET_TIERS):
 
     for b_yen in budget_tiers:
         max_pts = max(1, b_yen // 100)
-        is_small_budget = (max_pts < 32)  # 800円(8点)・1,600円(16点)のみ物理的に全戦2頭不可
+        is_small_budget = (max_pts < 32)
 
         leg_ranges = []
         for leg in legs:
             if is_small_budget:
                 leg_ranges.append(range(1, 5))
             elif leg.get("isSuperLock"):
-                # 超1強のみ例外的に1点固定を候補に含める
                 leg_ranges.append(range(1, 6))
             else:
-                # 原則・最低2頭以上
                 leg_ranges.append(range(2, 6))
 
         best_alloc = None
@@ -640,7 +638,6 @@ def optimize_win5_allocations(legs, budget_tiers=BUDGET_TIERS):
                 * cum_probs[3][alloc[3]]
                 * cum_probs[4][alloc[4]]
             )
-            # 3,600円以上で1点固定を採用するのは、全戦2頭以上に比べて明確に的中率が上がる場合のみ（微小差なら2頭以上を優先）
             if not is_small_budget and (1 in alloc):
                 joint_p_eval = joint_p * 0.97
             else:
