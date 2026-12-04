@@ -169,29 +169,40 @@ def get_next_win5_date_str():
 
 
 def discover_win5_race_ids():
+    """対象日曜日(d_str)の開催レース一覧とJRA公式WIN5日程を最優先で照合し、土曜レースの混入を防ぐ"""
     jra_by_md = fetch_jra_win5_schedule()
     nk_sets, carryover = fetch_netkeiba_win5_info()
     d_str, dt_obj = get_next_win5_date_str()
 
-    if nk_sets:
-        return d_str, dt_obj, nk_sets[0], carryover
-
+    # 1) 対象日曜日(d_str)の開催レースID一覧を取得（他曜日の混入を物理的に遮断）
     list_url = f"https://race.netkeiba.com/top/race_list_sub.html?kaisai_date={d_str}"
     html = fetch_html(list_url, default_enc="utf-8")
     r_ids = sorted(list(set(re.findall(r"race_id=(\d{12})", html or ""))))
-    if not r_ids:
-        return d_str, dt_obj, [], carryover
+    day_id_set = set(r_ids)
 
-    md_key = (dt_obj.month, dt_obj.day)
-    jra_targets = jra_by_md.get(md_key)
-    if jra_targets and len(jra_targets) == 5:
-        vr_map = {(VENUE_MAP.get(rid[4:6], ""), int(rid[-2:])): rid for rid in r_ids}
-        matched = [vr_map[t] for t in jra_targets if t in vr_map]
-        if len(matched) == 5:
-            return d_str, dt_obj, matched, carryover
+    # 2) 最優先: JRA公式WIN5日程（月日×場×R番号）と対象日曜日のrace_idを完全照合
+    if r_ids:
+        md_key = (dt_obj.month, dt_obj.day)
+        jra_targets = jra_by_md.get(md_key)
+        if jra_targets and len(jra_targets) == 5:
+            vr_map = {(VENUE_MAP.get(rid[4:6], ""), int(rid[-2:])): rid for rid in r_ids}
+            matched = [vr_map[t] for t in jra_targets if t in vr_map]
+            if len(matched) == 5:
+                return d_str, dt_obj, matched, carryover
 
-    cands = [rid for rid in r_ids if int(rid[-2:]) in (10, 11)]
-    return d_str, dt_obj, cands[-5:], carryover
+    # 3) 次点: netkeiba WIN5候補のうち、全5レースが対象日曜日(day_id_set)に属するセットのみ採用
+    if day_id_set and nk_sets:
+        for cand in nk_sets:
+            if len(cand) == 5 and all(rid in day_id_set for rid in cand):
+                return d_str, dt_obj, cand, carryover
+
+    # 4) フォールバック: 対象日曜日の10R〜11Rから後半5レースを選出
+    if r_ids:
+        cands = [rid for rid in r_ids if int(rid[-2:]) in (10, 11)]
+        cands.sort(key=lambda x: (int(x[-2:]), x))
+        return d_str, dt_obj, cands[-5:], carryover
+
+    return d_str, dt_obj, [], carryover
 
 
 def fetch_realtime_odds(race_id):
@@ -531,7 +542,6 @@ def evaluate_win5_leg(race_data, horse_features=None):
     top2 = ranked[1] if len(ranked) > 1 else top1
     gap12 = round(top1["winIndex"] - top2["winIndex"], 1)
 
-    # 例外的に1点固定を許容する「超1強（すごく自信があるレース）」の厳格基準
     is_super_lock = (
         top1["winRate"] >= 45.0
         and gap12 >= 4.0
@@ -588,12 +598,6 @@ def evaluate_win5_leg(race_data, horse_features=None):
 
 
 def optimize_win5_allocations(legs, budget_tiers=BUDGET_TIERS):
-    """
-    各予算枠（800 / 1,600 / 3,600 / 7,200 / 14,400円）の最適頭数配分を算出する。
-    ・3,600円以上は【原則・全5戦最低2頭以上】を強制。
-    ・すごく自信がある超1強レース（isSuperLock=True）のみ例外的に1点固定を許容し、理由を必ず明記。
-    ・800円・1,600円は全戦2頭（最低32点）が組めない少額枠のため、1着信頼度が最も高いレースから例外的に1点固定。
-    """
     if len(legs) != 5:
         return {}
 
