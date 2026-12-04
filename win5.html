@@ -1,1172 +1,537 @@
-&lt;!DOCTYPE html&gt;
-
-&lt;html lang=&quot;ja&quot;&gt;
-
-&lt;head&gt;
-
-  &lt;meta charset=&quot;UTF-8&quot; /&gt;
-
-  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, viewport-fit=cover&quot; /&gt;
-
-  &lt;meta name=&quot;apple-mobile-web-app-capable&quot; content=&quot;yes&quot; /&gt;
-
-  &lt;meta name=&quot;apple-mobile-web-app-status-bar-style&quot; content=&quot;black-translucent&quot; /&gt;
-
-  &lt;meta name=&quot;apple-mobile-web-app-title&quot; content=&quot;WIN5 AI&quot; /&gt;
-
-  &lt;meta name=&quot;theme-color&quot; content=&quot;#0b0f1e&quot; /&gt;
-
-  &lt;title&gt;WIN5 AI 専用アプリ&lt;/title&gt;
-
-  &lt;style&gt;
-
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WIN5 AI" />
+  <meta name="theme-color" content="#0b0f1e" />
+  <title>WIN5 AI 専用アプリ</title>
+  <style>
     :root {
-
       --bg: #0b0f1e;
-
       --card: #131a30;
-
       --card-2: #192240;
-
       --border: rgba(148, 163, 184, 0.16);
-
       --text: #f1f5f9;
-
       --muted: #94a3b8;
-
       --accent: #a855f7;
-
       --accent-2: #6366f1;
-
       --gold: #f59e0b;
-
       --green: #10b981;
-
       --red: #ef4444;
-
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     body {
-
       margin: 0;
-
       padding: env(safe-area-inset-top, 12px) 14px calc(92px + env(safe-area-inset-bottom, 12px));
-
       background: radial-gradient(circle at top, #1b1640 0%, var(--bg) 52%);
-
       color: var(--text);
-
-      font-family: -apple-system, BlinkMacSystemFont, &quot;Hiragino Sans&quot;, &quot;Noto Sans JP&quot;, sans-serif;
-
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
       line-height: 1.45;
-
     }
-
     .container { max-width: 560px; margin: 0 auto; }
-
-
-
-    .topbar {
-
-      display: flex; align-items: center; justify-content: space-between;
-
-      padding: 10px 0 14px;
-
-    }
-
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 14px; }
     .brand { display: flex; align-items: center; gap: 8px; }
-
     .brand-title { font-size: 19px; font-weight: 800; letter-spacing: 0.02em; }
-
     .brand-sub { font-size: 11px; color: var(--muted); }
-
     .back-link {
-
       text-decoration: none; color: #cbd5e1; font-size: 12px; font-weight: 600;
-
       padding: 7px 11px; border-radius: 999px;
-
       background: rgba(255,255,255,0.06); border: 1px solid var(--border);
-
     }
-
-
-
     .card {
-
       background: var(--card); border: 1px solid var(--border);
-
       border-radius: 16px; padding: 14px; margin-bottom: 12px;
-
       box-shadow: 0 8px 24px rgba(0,0,0,0.28);
-
     }
-
     .verdict-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-
     .grade-pill {
-
       display: inline-flex; align-items: center; gap: 6px;
-
       font-size: 13px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
-
       background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff;
-
     }
-
     .grade-pill.grade-A { background: linear-gradient(135deg, #10b981, #059669); }
-
     .grade-pill.grade-B { background: linear-gradient(135deg, #3b82f6, #2563eb); }
-
     .grade-pill.grade-C { background: linear-gradient(135deg, #64748b, #475569); }
-
     .date-meta { font-size: 12px; color: var(--muted); text-align: right; }
-
     .verdict-text { margin-top: 9px; font-size: 13px; color: #e2e8f0; }
-
     .co-badge {
-
       margin-top: 8px; padding: 7px 10px; border-radius: 10px;
-
       background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35);
-
       color: #fde68a; font-size: 12px; font-weight: 700;
-
     }
-
-
-
     .section-label {
-
       font-size: 12px; font-weight: 700; color: var(--muted);
-
       margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center;
-
     }
-
-    .budget-grid {
-
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
-
-    }
-
+    .budget-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .budget-btn {
-
       appearance: none; border: 1px solid var(--border); background: var(--card-2);
-
       color: #cbd5e1; border-radius: 11px; padding: 10px 4px;
-
       font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
-
       transition: all 0.15s ease; position: relative;
-
     }
-
     .budget-btn .sub { display: block; font-size: 10px; font-weight: 600; color: var(--muted); margin-top: 2px; }
-
     .budget-btn.active {
-
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-
       border-color: rgba(255,255,255,0.35); color: #fff;
-
       box-shadow: 0 4px 16px rgba(168, 85, 247, 0.42);
-
     }
-
     .budget-btn.active .sub { color: rgba(255,255,255,0.88); }
-
     .budget-btn.rec::after {
-
       content: "推奨"; position: absolute; top: -7px; right: 4px;
-
       background: var(--gold); color: #111827; font-size: 9px; font-weight: 900;
-
       padding: 1px 5px; border-radius: 999px;
-
     }
-
-
-
-    .kpi-grid {
-
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
-
-    }
-
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
     .kpi-box {
-
       background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border);
-
       border-radius: 12px; padding: 9px 8px; text-align: center;
-
     }
-
     .kpi-label { font-size: 10px; color: var(--muted); }
-
     .kpi-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
-
     .kpi-val.gold { color: #fbbf24; }
-
     .kpi-val.green { color: #34d399; }
-
     .kpi-val.purple { color: #c084fc; }
-
-
-
-    .rule-box {
-
-      margin-top: 10px; padding: 9px 11px; border-radius: 11px;
-
-      font-size: 12px; line-height: 1.5;
-
-    }
-
-    .rule-box.safe {
-
-      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.32);
-
-      color: #a7f3d0;
-
-    }
-
-    .rule-box.lock {
-
-      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
-
-      color: #fde68a;
-
-    }
-
+    .rule-box { margin-top: 10px; padding: 9px 11px; border-radius: 11px; font-size: 12px; line-height: 1.5; }
+    .rule-box.safe { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.32); color: #a7f3d0; }
+    .rule-box.lock { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; }
     .rule-box-title { font-weight: 800; margin-bottom: 3px; }
-
-
-
     .custom-bar {
-
       margin-top: 10px; display: flex; justify-content: space-between; align-items: center;
-
       font-size: 11px; color: #fde68a; background: rgba(245,158,11,0.1);
-
       border: 1px solid rgba(245,158,11,0.28); border-radius: 10px; padding: 6px 10px;
-
     }
-
     .reset-btn {
-
       background: rgba(255,255,255,0.12); color: #fff; border: none;
-
       border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
-
     }
-
-
-
-    .leg-card {
-
-      background: var(--card); border: 1px solid var(--border);
-
-      border-radius: 16px; padding: 13px; margin-bottom: 11px;
-
-    }
-
-    .leg-head {
-
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
-
-      margin-bottom: 9px;
-
-    }
-
+    .leg-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 13px; margin-bottom: 11px; }
+    .leg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 9px; }
     .leg-title-wrap { display: flex; flex-direction: column; gap: 2px; }
-
     .leg-step { font-size: 11px; font-weight: 800; color: #c084fc; }
-
     .leg-name { font-size: 15px; font-weight: 800; }
-
     .leg-meta { font-size: 11px; color: var(--muted); }
-
-    .diff-badge {
-
-      font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; white-space: nowrap;
-
-    }
-
+    .diff-badge { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
     .diff-solid { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
-
     .diff-normal { background: rgba(99,102,241,0.18); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.35); }
-
     .diff-chaotic { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
-
-
-
     .leg-lock-note {
-
       margin-bottom: 8px; padding: 7px 9px; border-radius: 9px;
-
       background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.32);
-
       color: #fde68a; font-size: 11px;
-
     }
-
-
-
     .horse-list { display: flex; flex-direction: column; gap: 6px; }
-
     .horse-row {
-
       display: flex; align-items: center; gap: 9px;
-
       padding: 9px 10px; border-radius: 12px;
-
       background: rgba(15,23,42,0.55); border: 1px solid var(--border);
-
       cursor: pointer; transition: all 0.14s ease;
-
     }
-
     .horse-row.selected {
-
       background: linear-gradient(135deg, rgba(168,85,247,0.24), rgba(99,102,241,0.22));
-
       border-color: rgba(192,132,252,0.72);
-
     }
-
     .uma-badge {
-
       width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
-
       display: flex; align-items: center; justify-content: center;
-
       font-size: 13px; font-weight: 900; background: #1e293b; color: #f8fafc;
-
     }
-
     .horse-row.selected .uma-badge { background: var(--accent); color: #fff; }
-
     .horse-main { flex: 1; min-width: 0; }
-
     .horse-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-
     .horse-name { font-size: 14px; font-weight: 800; }
-
     .horse-jockey { font-size: 11px; color: var(--muted); }
-
     .horse-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
-
-    .tag {
-
-      font-size: 10px; padding: 1px 6px; border-radius: 6px;
-
-      background: rgba(255,255,255,0.07); color: #cbd5e1;
-
-    }
-
+    .tag { font-size: 10px; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,0.07); color: #cbd5e1; }
     .tag.video { background: rgba(245,158,11,0.18); color: #fde68a; }
-
     .horse-stats { text-align: right; flex-shrink: 0; }
-
     .win-rate { font-size: 14px; font-weight: 900; color: #34d399; }
-
     .win-idx { font-size: 10px; color: var(--muted); }
-
-    .video-memo {
-
-      margin-top: 4px; font-size: 11px; color: #fde68a;
-
-      background: rgba(245,158,11,0.1); padding: 4px 7px; border-radius: 7px;
-
-    }
-
-
-
+    .video-memo { margin-top: 4px; font-size: 11px; color: #fde68a; background: rgba(245,158,11,0.1); padding: 4px 7px; border-radius: 7px; }
     .ledger-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: 8px; }
-
-    .ledger-input {
-
-      background: #0f172a; border: 1px solid var(--border); color: #fff;
-
-      border-radius: 9px; padding: 8px; font-size: 12px; width: 100%;
-
-    }
-
-    .ledger-btn {
-
-      background: var(--green); color: #052e16; border: none; border-radius: 9px;
-
-      padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
-
-    }
-
-
-
+    .ledger-input { background: #0f172a; border: 1px solid var(--border); color: #fff; border-radius: 9px; padding: 8px; font-size: 12px; width: 100%; }
+    .ledger-btn { background: var(--green); color: #052e16; border: none; border-radius: 9px; padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .sticky-bar {
-
       position: fixed; left: 0; right: 0; bottom: 0;
-
       padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
-
       background: rgba(11, 15, 30, 0.92); backdrop-filter: blur(12px);
-
       border-top: 1px solid var(--border);
-
     }
-
     .copy-btn {
-
       width: 100%; max-width: 560px; margin: 0 auto; display: block;
-
       border: none; border-radius: 14px; padding: 13px 16px;
-
       background: linear-gradient(135deg, #9333ea, #4f46e5);
-
       color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
-
       box-shadow: 0 6px 20px rgba(124, 58, 237, 0.45);
-
     }
-
     .toast {
-
       position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
-
       background: #10b981; color: #052e16; font-weight: 800; font-size: 13px;
-
       padding: 9px 16px; border-radius: 999px; opacity: 0; pointer-events: none;
-
       transition: opacity 0.2s ease; z-index: 99;
-
     }
-
     .toast.show { opacity: 1; }
-
     .demo-banner {
-
       background: rgba(99,102,241,0.16); border: 1px solid rgba(99,102,241,0.4);
-
-      color: #c7d2fe; font-size: 11px; padding: 8px 11px; border-radius: 10px;
-
-      margin-bottom: 10px;
-
+      color: #c7d2fe; font-size: 11px; padding: 8px 11px; border-radius: 10px; margin-bottom: 10px;
     }
-
-  &lt;/style&gt;
-
-&lt;/head&gt;
-
-&lt;body&gt;
-
-  &lt;div class=&quot;toast&quot; id=&quot;toast&quot;&gt;WIN5買い目をコピーしました！&lt;/div&gt;
-
-  &lt;div class=&quot;container&quot;&gt;
-
-    &lt;div class=&quot;topbar&quot;&gt;
-
-      &lt;div class=&quot;brand&quot;&gt;
-
-        &lt;div style=&quot;font-size:24px;&quot;&gt;🏆&lt;/div&gt;
-
-        &lt;div&gt;
-
-          &lt;div class=&quot;brand-title&quot;&gt;WIN5 AI 専用アプリ&lt;/div&gt;
-
-          &lt;div class=&quot;brand-sub&quot; id=&quot;updatedAt&quot;&gt;読込中...&lt;/div&gt;
-
-        &lt;/div&gt;
-
-      &lt;/div&gt;
-
-      &lt;a class=&quot;back-link&quot; href=&quot;./index.html&quot;&gt;← ジェミ予想&lt;/a&gt;
-
-    &lt;/div&gt;
-
-
-
-    <div id="demoBanner" class="demo-banner" style="display:none;">
-
-      ※ まだ <code>data/win5_data.json</code> が未生成のためサンプル表示中です。GitHub Actions「Auto WIN5 AI Predictor」を実行すると最新5レースが自動反映されます。
-
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">WIN5買い目をコピーしました！</div>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div style="font-size:24px;">🏆</div>
+        <div>
+          <div class="brand-title">WIN5 AI 専用アプリ</div>
+          <div class="brand-sub" id="updatedAt">読込中...</div>
+        </div>
+      </div>
+      <a class="back-link" href="./index.html">← ジェミ予想</a>
     </div>
 
-
+    <div id="demoBanner" class="demo-banner" style="display:none;">
+      ※ まだ <code>data/win5_data.json</code> が未生成のためサンプル表示中です。GitHub Actions「Auto WIN5 AI Predictor」を実行すると最新5レースが自動反映されます。
+    </div>
 
     <div class="card">
-
       <div class="verdict-row">
-
         <span class="grade-pill" id="weekGrade">勝負度 -</span>
-
         <div class="date-meta" id="targetDate">-</div>
-
       </div>
-
       <div class="verdict-text" id="weekVerdict">-</div>
-
       <div class="co-badge" id="coBadge" style="display:none;"></div>
 
-
-
       <div style="margin-top:14px;">
-
         <div class="section-label">
-
           <span>💰 予算をクリックして最適配分を切替（800円〜14,400円）</span>
-
         </div>
-
         <div class="budget-grid" id="budgetGrid"></div>
-
       </div>
-
-
 
       <div class="kpi-grid">
-
         <div class="kpi-box">
-
           <div class="kpi-label">フォーメーション</div>
-
           <div class="kpi-val purple" id="kpiForm">-</div>
-
         </div>
-
         <div class="kpi-box">
-
           <div class="kpi-label">合計点数 / 予算</div>
-
           <div class="kpi-val gold" id="kpiCost">-</div>
-
         </div>
-
         <div class="kpi-box">
-
           <div class="kpi-label">5戦同時・理論的中率</div>
-
           <div class="kpi-val green" id="kpiHit">-</div>
-
         </div>
-
       </div>
-
-
 
       <div id="ruleBox" class="rule-box safe" style="display:none;"></div>
 
-
-
       <div class="custom-bar" id="customBar" style="display:none;">
-
         <span>✋ 馬をタップして手動カスタム中</span>
-
         <button class="reset-btn" id="resetBtn">AI最適に戻す</button>
-
       </div>
-
     </div>
-
-
 
     <div id="legsContainer"></div>
 
-
-
     <div class="card">
-
       <div class="section-label">
-
         <span>📊 WIN5 専用収支メモ（独立保存）</span>
-
         <span id="ledgerSummary" style="color:#34d399;">0戦 / 投資0円 / 回収0円</span>
-
       </div>
-
       <div class="ledger-form">
-
         <input class="ledger-input" id="inInvest" type="number" placeholder="投資額(円)" />
-
         <input class="ledger-input" id="inReturn" type="number" placeholder="払戻額(円)" />
-
         <button class="ledger-btn" id="saveLedgerBtn">記録</button>
-
       </div>
-
     </div>
+  </div>
 
-  &lt;/div&gt;
+  <div class="sticky-bar">
+    <button class="copy-btn" id="copyBtn">📋 WIN5買い目をコピーしてJRA IPATへ</button>
+  </div>
 
-
-
-  &lt;div class=&quot;sticky-bar&quot;&gt;
-
-    &lt;button class=&quot;copy-btn&quot; id=&quot;copyBtn&quot;&gt;📋 WIN5買い目をコピーしてJRA IPATへ&lt;/button&gt;
-
-  &lt;/div&gt;
-
-
-
-  &lt;script&gt;
-
+  <script>
     const BUDGET_TIERS = [800, 1600, 3600, 7200, 14400];
-
     const SAMPLE_DATA = {
-
-      targetDate: &quot;サンプル表示（日曜WIN5）&quot;,
-
-      updatedAt: &quot;未実行（サンプル）&quot;,
-
+      targetDate: "サンプル表示（日曜WIN5）",
+      updatedAt: "未実行（サンプル）",
       carryoverYen: 0,
-
-      weekGrade: &quot;A&quot;,
-
-      weekVerdict: &quot;🎯 通常参戦：基本は全戦2頭以上の3,600〜7,200円帯がバランス良&quot;,
-
+      weekGrade: "A",
+      weekVerdict: "🎯 通常参戦：基本は全戦2頭以上の3,600〜7,200円帯がバランス良",
       recommendedBudget: 3600,
-
       budgets: {
-
-        &quot;800&quot;:   { points: 8,   cost: 800,   formation: [2,2,2,1,1], allMin2: false, estHitRate: 2.1, picksPerLeg: [[1,5],[3,8],[2,9],[7],[4]], singlePickReasons: [{leg:4, reason:&quot;第4戦(阪神11R): 7番サンプル1強が試走1着率48.0%・2位と指数差+4.8ptの超1強のため1点固定&quot;}, {leg:5, reason:&quot;第5戦(中山11R): 予算800円枠のため5戦中で上位の4番サンプルKを1点固定&quot;}] },
-
-        &quot;1600&quot;:  { points: 16,  cost: 1600,  formation: [2,2,2,1,2], allMin2: false, estHitRate: 3.4, picksPerLeg: [[1,5],[3,8],[2,9],[7],[4,11]], singlePickReasons: [{leg:4, reason:&quot;第4戦(阪神11R): 7番サンプル1強が試走1着率48.0%・2位と指数差+4.8ptの超1強のため1点固定&quot;}] },
-
-        &quot;3600&quot;:  { points: 32,  cost: 3200,  formation: [2,2,2,2,2], allMin2: true,  estHitRate: 5.4, picksPerLeg: [[1,5],[3,8],[2,9],[7,14],[4,11]], singlePickReasons: [] },
-
-        &quot;7200&quot;:  { points: 72,  cost: 7200,  formation: [3,3,2,2,2], allMin2: true,  estHitRate: 8.2, picksPerLeg: [[1,5,10],[3,8,12],[2,9],[7,14],[4,11]], singlePickReasons: [] },
-
-        &quot;14400&quot;: { points: 144, cost: 14400, formation: [4,3,3,2,2], allMin2: true,  estHitRate: 11.8, picksPerLeg: [[1,5,10,6],[3,8,12],[2,9,13],[7,14],[4,11]], singlePickReasons: [] }
-
+        "800":   { points: 8,   cost: 800,   formation: [2,2,2,1,1], allMin2: false, estHitRate: 2.1, picksPerLeg: [[1,5],[3,8],[2,9],[7],[4]], singlePickReasons: [{leg:4, reason:"第4戦(阪神11R): 7番サンプル1強が試走1着率48.0%・2位と指数差+4.8ptの超1強のため1点固定"}, {leg:5, reason:"第5戦(中山11R): 予算800円枠のため5戦中で上位の4番サンプルKを1点固定"}] },
+        "1600":  { points: 16,  cost: 1600,  formation: [2,2,2,1,2], allMin2: false, estHitRate: 3.4, picksPerLeg: [[1,5],[3,8],[2,9],[7],[4,11]], singlePickReasons: [{leg:4, reason:"第4戦(阪神11R): 7番サンプル1強が試走1着率48.0%・2位と指数差+4.8ptの超1強のため1点固定"}] },
+        "3600":  { points: 32,  cost: 3200,  formation: [2,2,2,2,2], allMin2: true,  estHitRate: 5.4, picksPerLeg: [[1,5],[3,8],[2,9],[7,14],[4,11]], singlePickReasons: [] },
+        "7200":  { points: 72,  cost: 7200,  formation: [3,3,2,2,2], allMin2: true,  estHitRate: 8.2, picksPerLeg: [[1,5,10],[3,8,12],[2,9],[7,14],[4,11]], singlePickReasons: [] },
+        "14400": { points: 144, cost: 14400, formation: [4,3,3,2,2], allMin2: true,  estHitRate: 11.8, picksPerLeg: [[1,5,10,6],[3,8,12],[2,9,13],[7,14],[4,11]], singlePickReasons: [] }
       },
-
       legs: [
-
-        { leg:1, venue:&quot;阪神&quot;, rNum:10, raceName:&quot;サンプル特別&quot;, course:&quot;芝1600m&quot;, baba:&quot;良&quot;, startTime:&quot;15:00&quot;, difficulty:&quot;波乱・大混戦&quot;, diffLevel:&quot;chaotic&quot;, isSuperLock:false, superLockReason:&quot;&quot;, candidates:[
-
-          {num:1, name:&quot;サンプルA&quot;, jockey:&quot;川田&quot;, odds:3.4, style:&quot;先行&quot;, winIndex:81.2, winRate:24.0, winProb:0.24, winCount5:2, tags:[&quot;勝ち切り優秀(近5走2勝)&quot;], videoMemo:&quot;&quot;},
-
-          {num:5, name:&quot;サンプルB&quot;, jockey:&quot;ルメール&quot;, odds:5.2, style:&quot;差し&quot;, winIndex:80.5, winRate:21.0, winProb:0.21, winCount5:2, tags:[&quot;前走不利巻き返し&quot;], videoMemo:&quot;前走直線前壁・進路詰まり&quot;},
-
-          {num:10, name:&quot;サンプルC&quot;, jockey:&quot;松山&quot;, odds:8.8, style:&quot;差し&quot;, winIndex:79.4, winRate:17.0, winProb:0.17, winCount5:1, tags:[&quot;近5走1勝&quot;], videoMemo:&quot;&quot;},
-
-          {num:6, name:&quot;サンプルD&quot;, jockey:&quot;坂井&quot;, odds:12.4, style:&quot;逃げ&quot;, winIndex:78.0, winRate:12.0, winProb:0.12, winCount5:1, tags:[&quot;近5走1勝&quot;], videoMemo:&quot;&quot;}
-
+        { leg:1, venue:"阪神", rNum:10, raceName:"サンプル特別", course:"芝1600m", baba:"良", startTime:"15:00", difficulty:"波乱・大混戦", diffLevel:"chaotic", isSuperLock:false, superLockReason:"", candidates:[
+          {num:1, name:"サンプルA", jockey:"川田", odds:3.4, style:"先行", winIndex:81.2, winRate:24.0, winProb:0.24, winCount5:2, tags:["勝ち切り優秀(近5走2勝)"], videoMemo:""},
+          {num:5, name:"サンプルB", jockey:"ルメール", odds:5.2, style:"差し", winIndex:80.5, winRate:21.0, winProb:0.21, winCount5:2, tags:["前走不利巻き返し"], videoMemo:"前走直線前壁・進路詰まり"},
+          {num:10, name:"サンプルC", jockey:"松山", odds:8.8, style:"差し", winIndex:79.4, winRate:17.0, winProb:0.17, winCount5:1, tags:["近5走1勝"], videoMemo:""},
+          {num:6, name:"サンプルD", jockey:"坂井", odds:12.4, style:"逃げ", winIndex:78.0, winRate:12.0, winProb:0.12, winCount5:1, tags:["近5走1勝"], videoMemo:""}
         ]},
-
-        { leg:2, venue:&quot;中山&quot;, rNum:10, raceName:&quot;サンプルS&quot;, course:&quot;ダ1800m&quot;, baba:&quot;良&quot;, startTime:&quot;15:10&quot;, difficulty:&quot;上位拮抗（2〜3頭推奨）&quot;, diffLevel:&quot;normal&quot;, isSuperLock:false, superLockReason:&quot;&quot;, candidates:[
-
-          {num:3, name:&quot;サンプルE&quot;, jockey:&quot;戸崎&quot;, odds:2.9, style:&quot;先行&quot;, winIndex:83.0, winRate:29.0, winProb:0.29, winCount5:3, tags:[&quot;圧勝歴あり(近5走3勝)&quot;], videoMemo:&quot;&quot;},
-
-          {num:8, name:&quot;サンプルF&quot;, jockey:&quot;横山武&quot;, odds:4.6, style:&quot;先行&quot;, winIndex:81.4, winRate:23.0, winProb:0.23, winCount5:2, tags:[&quot;勝ち切り優秀(近5走2勝)&quot;], videoMemo:&quot;&quot;},
-
-          {num:12, name:&quot;サンプルG&quot;, jockey:&quot;菅原明&quot;, odds:9.1, style:&quot;差し&quot;, winIndex:79.8, winRate:16.0, winProb:0.16, winCount5:1, tags:[&quot;近5走1勝&quot;], videoMemo:&quot;&quot;}
-
+        { leg:2, venue:"中山", rNum:10, raceName:"サンプルS", course:"ダ1800m", baba:"良", startTime:"15:10", difficulty:"上位拮抗（2〜3頭推奨）", diffLevel:"normal", isSuperLock:false, superLockReason:"", candidates:[
+          {num:3, name:"サンプルE", jockey:"戸崎", odds:2.9, style:"先行", winIndex:83.0, winRate:29.0, winProb:0.29, winCount5:3, tags:["圧勝歴あり(近5走3勝)"], videoMemo:""},
+          {num:8, name:"サンプルF", jockey:"横山武", odds:4.6, style:"先行", winIndex:81.4, winRate:23.0, winProb:0.23, winCount5:2, tags:["勝ち切り優秀(近5走2勝)"], videoMemo:""},
+          {num:12, name:"サンプルG", jockey:"菅原明", odds:9.1, style:"差し", winIndex:79.8, winRate:16.0, winProb:0.16, winCount5:1, tags:["近5走1勝"], videoMemo:""}
         ]},
-
-        { leg:3, venue:&quot;中京&quot;, rNum:11, raceName:&quot;サンプルカップ&quot;, course:&quot;芝1400m&quot;, baba:&quot;良&quot;, startTime:&quot;15:25&quot;, difficulty:&quot;上位拮抗（2〜3頭推奨）&quot;, diffLevel:&quot;normal&quot;, isSuperLock:false, superLockReason:&quot;&quot;, candidates:[
-
-          {num:2, name:&quot;サンプルH&quot;, jockey:&quot;西村淳&quot;, odds:3.1, style:&quot;先行&quot;, winIndex:84.1, winRate:31.0, winProb:0.31, winCount5:2, tags:[&quot;勝ち切り優秀(近5走2勝)&quot;], videoMemo:&quot;&quot;},
-
-          {num:9, name:&quot;サンプルI&quot;, jockey:&quot;岩田望&quot;, odds:5.5, style:&quot;差し&quot;, winIndex:82.3, winRate:24.0, winProb:0.24, winCount5:2, tags:[&quot;近5走2勝&quot;], videoMemo:&quot;&quot;},
-
-          {num:13, name:&quot;サンプルJ&quot;, jockey:&quot;団野&quot;, odds:11.0, style:&quot;追込&quot;, winIndex:80.2, winRate:14.0, winProb:0.14, winCount5:1, tags:[&quot;前走不利巻き返し&quot;], videoMemo:&quot;&quot;}
-
+        { leg:3, venue:"中京", rNum:11, raceName:"サンプルカップ", course:"芝1400m", baba:"良", startTime:"15:25", difficulty:"上位拮抗（2〜3頭推奨）", diffLevel:"normal", isSuperLock:false, superLockReason:"", candidates:[
+          {num:2, name:"サンプルH", jockey:"西村淳", odds:3.1, style:"先行", winIndex:84.1, winRate:31.0, winProb:0.31, winCount5:2, tags:["勝ち切り優秀(近5走2勝)"], videoMemo:""},
+          {num:9, name:"サンプルI", jockey:"岩田望", odds:5.5, style:"差し", winIndex:82.3, winRate:24.0, winProb:0.24, winCount5:2, tags:["近5走2勝"], videoMemo:""},
+          {num:13, name:"サンプルJ", jockey:"団野", odds:11.0, style:"追込", winIndex:80.2, winRate:14.0, winProb:0.14, winCount5:1, tags:["前走不利巻き返し"], videoMemo:""}
         ]},
-
-        { leg:4, venue:&quot;阪神&quot;, rNum:11, raceName:&quot;サンプル記念(G3)&quot;, course:&quot;芝2000m&quot;, baba:&quot;良&quot;, startTime:&quot;15:35&quot;, difficulty:&quot;超1強（1点固定候補）&quot;, diffLevel:&quot;solid&quot;, isSuperLock:true, superLockReason:&quot;7番サンプル1強が試走1着率48.0%・2位との勝ち切り指数差+4.8pt・近5走4勝と頭一つ抜けた超1強のため、例外的に1点固定を許容&quot;, candidates:[
-
-          {num:7, name:&quot;サンプル1強&quot;, jockey:&quot;ルメール&quot;, odds:1.8, style:&quot;先行&quot;, winIndex:89.6, winRate:48.0, winProb:0.48, winCount5:4, tags:[&quot;圧勝歴あり(近5走4勝)&quot;], videoMemo:&quot;&quot;},
-
-          {num:14, name:&quot;サンプル対抗&quot;, jockey:&quot;川田&quot;, odds:5.1, style:&quot;差し&quot;, winIndex:84.8, winRate:21.0, winProb:0.21, winCount5:2, tags:[&quot;勝ち切り優秀(近5走2勝)&quot;], videoMemo:&quot;&quot;}
-
+        { leg:4, venue:"阪神", rNum:11, raceName:"サンプル記念(G3)", course:"芝2000m", baba:"良", startTime:"15:35", difficulty:"超1強（1点固定候補）", diffLevel:"solid", isSuperLock:true, superLockReason:"7番サンプル1強が試走1着率48.0%・2位との勝ち切り指数差+4.8pt・近5走4勝と頭一つ抜けた超1強のため、例外的に1点固定を許容", candidates:[
+          {num:7, name:"サンプル1強", jockey:"ルメール", odds:1.8, style:"先行", winIndex:89.6, winRate:48.0, winProb:0.48, winCount5:4, tags:["圧勝歴あり(近5走4勝)"], videoMemo:""},
+          {num:14, name:"サンプル対抗", jockey:"川田", odds:5.1, style:"差し", winIndex:84.8, winRate:21.0, winProb:0.21, winCount5:2, tags:["勝ち切り優秀(近5走2勝)"], videoMemo:""}
         ]},
-
-        { leg:5, venue:&quot;中山&quot;, rNum:11, raceName:&quot;サンプル重賞(G2)&quot;, course:&quot;芝2500m&quot;, baba:&quot;良&quot;, startTime:&quot;15:45&quot;, difficulty:&quot;上位拮抗（2〜3頭推奨）&quot;, diffLevel:&quot;normal&quot;, isSuperLock:false, superLockReason:&quot;&quot;, candidates:[
-
-          {num:4, name:&quot;サンプルK&quot;, jockey:&quot;横山典&quot;, odds:2.7, style:&quot;先行&quot;, winIndex:87.2, winRate:35.0, winProb:0.35, winCount5:3, tags:[&quot;圧勝歴あり(近5走3勝)&quot;], videoMemo:&quot;&quot;},
-
-          {num:11, name:&quot;サンプルL&quot;, jockey:&quot;戸崎&quot;, odds:4.9, style:&quot;差し&quot;, winIndex:85.1, winRate:25.0, winProb:0.25, winCount5:2, tags:[&quot;勝ち切り優秀(近5走2勝)&quot;], videoMemo:&quot;&quot;}
-
+        { leg:5, venue:"中山", rNum:11, raceName:"サンプル重賞(G2)", course:"芝2500m", baba:"良", startTime:"15:45", difficulty:"上位拮抗（2〜3頭推奨）", diffLevel:"normal", isSuperLock:false, superLockReason:"", candidates:[
+          {num:4, name:"サンプルK", jockey:"横山典", odds:2.7, style:"先行", winIndex:87.2, winRate:35.0, winProb:0.35, winCount5:3, tags:["圧勝歴あり(近5走3勝)"], videoMemo:""},
+          {num:11, name:"サンプルL", jockey:"戸崎", odds:4.9, style:"差し", winIndex:85.1, winRate:25.0, winProb:0.25, winCount5:2, tags:["勝ち切り優秀(近5走2勝)"], videoMemo:""}
         ]}
-
       ]
-
     };
-
-
 
     let appData = null;
-
     let activeBudget = 3600;
-
     let selectedByLeg = [];
-
     let isCustom = false;
 
-
-
     function selectBudgetTier(b) {
-
       activeBudget = b;
-
       isCustom = false;
-
       const bObj = (appData.budgets || {})[String(b)];
-
-      if (bObj &amp;&amp; Array.isArray(bObj.picksPerLeg)) {
-
-        selectedByLeg = bObj.picksPerLeg.map(arr =&gt; new Set(arr));
-
+      if (bObj && Array.isArray(bObj.picksPerLeg)) {
+        selectedByLeg = bObj.picksPerLeg.map(arr => new Set(arr));
       } else {
-
-        selectedByLeg = (appData.legs || []).map(l =&gt; new Set(l.candidates.slice(0, 2).map(c =&gt; c.num)));
-
+        selectedByLeg = (appData.legs || []).map(l => new Set(l.candidates.slice(0, 2).map(c => c.num)));
       }
-
       render();
-
     }
-
-
 
     function toggleHorse(legIdx, num) {
-
       const s = selectedByLeg[legIdx];
-
       if (!s) return;
-
       if (s.has(num)) {
-
-        if (s.size &lt;= 1) return;
-
+        if (s.size <= 1) return;
         s.delete(num);
-
       } else {
-
         s.add(num);
-
       }
-
       isCustom = true;
-
       render();
-
     }
-
-
 
     function calcLiveMetrics() {
-
       const legs = appData.legs || [];
-
-      if (legs.length !== 5) return { formText: &quot;-&quot;, pts: 0, cost: 0, hitRate: 0, copyText: &quot;&quot;, singleLegs: [] };
-
+      if (legs.length !== 5) return { formText: "-", pts: 0, cost: 0, hitRate: 0, copyText: "", singleLegs: [] };
       let pts = 1;
-
       let jointP = 1.0;
-
       const counts = [];
-
       const lines = [];
-
       const singleLegs = [];
 
-
-
-      legs.forEach((leg, i) =&gt; {
-
+      legs.forEach((leg, i) => {
         const sel = selectedByLeg[i] || new Set();
-
-        const chosen = (leg.candidates || []).filter(c =&gt; sel.has(c.num));
-
+        const chosen = (leg.candidates || []).filter(c => sel.has(c.num));
         const cnt = Math.max(1, chosen.length);
-
         counts.push(cnt);
-
         pts *= cnt;
-
-        const legP = Math.min(0.95, chosen.reduce((acc, c) =&gt; acc + (Number(c.winProb) || 0.05), 0));
-
+        const legP = Math.min(0.95, chosen.reduce((acc, c) => acc + (Number(c.winProb) || 0.05), 0));
         jointP *= Math.max(0.02, legP);
-
-        const pTxt = chosen.map(c =&gt; `${c.num}番${c.name}`).join(&quot;, &quot;);
-
+        const pTxt = chosen.map(c => `${c.num}番${c.name}`).join(", ");
         lines.push(`第${i+1}戦 [${leg.venue}${leg.rNum}R ${leg.raceName}]: ${pTxt}`);
-
-        if (cnt === 1 &amp;&amp; chosen[0]) {
-
+        if (cnt === 1 && chosen[0]) {
           singleLegs.push({ leg: i + 1, horse: chosen[0], race: leg });
-
         }
-
       });
-
-
 
       const cost = pts * 100;
-
-      const formText = counts.join(&quot;×&quot;);
-
+      const formText = counts.join("×");
       const hitRate = (jointP * 100).toFixed(1);
-
-      const copyText = `【WIN5 AI 買い目】${formText} = 計${pts}点 / ${cost.toLocaleString()}円 (理論的中率 ${hitRate}%)\n` + lines.join(&quot;\n&quot;);
-
+      const copyText = `【WIN5 AI 買い目】${formText} = 計${pts}点 / ${cost.toLocaleString()}円 (理論的中率 ${hitRate}%)\n` + lines.join("\n");
       return { formText, pts, cost, hitRate, copyText, singleLegs };
-
     }
-
-
 
     function render() {
-
-      const grade = appData.weekGrade || &quot;B&quot;;
-
-      const gEl = document.getElementById(&quot;weekGrade&quot;);
-
+      const grade = appData.weekGrade || "B";
+      const gEl = document.getElementById("weekGrade");
       gEl.textContent = `今週の勝負度: ${grade}`;
-
       gEl.className = `grade-pill grade-${grade}`;
+      document.getElementById("targetDate").textContent = appData.targetDate || "-";
+      document.getElementById("updatedAt").textContent = `最終更新: ${appData.updatedAt || "-"}`;
+      document.getElementById("weekVerdict").textContent = appData.weekVerdict || "";
 
-      document.getElementById(&quot;targetDate&quot;).textContent = appData.targetDate || &quot;-&quot;;
-
-      document.getElementById(&quot;updatedAt&quot;).textContent = `最終更新: ${appData.updatedAt || &quot;-&quot;}`;
-
-      document.getElementById(&quot;weekVerdict&quot;).textContent = appData.weekVerdict || &quot;&quot;;
-
-
-
-      const coEl = document.getElementById(&quot;coBadge&quot;);
-
-      if (Number(appData.carryoverYen) &gt; 0) {
-
-        coEl.style.display = &quot;block&quot;;
-
+      const coEl = document.getElementById("coBadge");
+      if (Number(appData.carryoverYen) > 0) {
+        coEl.style.display = "block";
         coEl.textContent = `💰 キャリーオーバー発生中: ${Number(appData.carryoverYen).toLocaleString()}円`;
-
       } else {
-
-        coEl.style.display = &quot;none&quot;;
-
+        coEl.style.display = "none";
       }
 
-
-
-      const bg = document.getElementById(&quot;budgetGrid&quot;);
-
-      bg.innerHTML = &quot;&quot;;
-
-      BUDGET_TIERS.forEach(b =&gt; {
-
+      const bg = document.getElementById("budgetGrid");
+      bg.innerHTML = "";
+      BUDGET_TIERS.forEach(b => {
         const bObj = (appData.budgets || {})[String(b)];
-
-        const btn = document.createElement(&quot;button&quot;);
-
-        btn.className = &quot;budget-btn&quot; + (activeBudget === b &amp;&amp; !isCustom ? &quot; active&quot; : &quot;&quot;) + (appData.recommendedBudget === b ? &quot; rec&quot; : &quot;&quot;);
-
-        btn.innerHTML = `${b.toLocaleString()}円&lt;span class=&quot;sub&quot;&gt;${bObj ? bObj.points + &quot;点&quot; : (b/100) + &quot;点&quot;}&lt;/span&gt;`;
-
-        btn.onclick = () =&gt; selectBudgetTier(b);
-
+        const btn = document.createElement("button");
+        btn.className = "budget-btn" + (activeBudget === b && !isCustom ? " active" : "") + (appData.recommendedBudget === b ? " rec" : "");
+        btn.innerHTML = `${b.toLocaleString()}円<span class="sub">${bObj ? bObj.points + "点" : (b/100) + "点"}</span>`;
+        btn.onclick = () => selectBudgetTier(b);
         bg.appendChild(btn);
-
       });
-
-
 
       const m = calcLiveMetrics();
+      document.getElementById("kpiForm").textContent = m.formText;
+      document.getElementById("kpiCost").textContent = `${m.pts}点 / ${m.cost.toLocaleString()}円`;
+      document.getElementById("kpiHit").textContent = `${m.hitRate}%`;
+      document.getElementById("customBar").style.display = isCustom ? "flex" : "none";
+      document.getElementById("copyBtn").textContent = `📋 WIN5買い目をコピー (${m.pts}点 / ${m.cost.toLocaleString()}円)`;
+      document.getElementById("copyBtn").onclick = () => copyText(m.copyText);
 
-      document.getElementById(&quot;kpiForm&quot;).textContent = m.formText;
-
-      document.getElementById(&quot;kpiCost&quot;).textContent = `${m.pts}点 / ${m.cost.toLocaleString()}円`;
-
-      document.getElementById(&quot;kpiHit&quot;).textContent = `${m.hitRate}%`;
-
-      document.getElementById(&quot;customBar&quot;).style.display = isCustom ? &quot;flex&quot; : &quot;none&quot;;
-
-      document.getElementById(&quot;copyBtn&quot;).textContent = `📋 WIN5買い目をコピー (${m.pts}点 / ${m.cost.toLocaleString()}円)`;
-
-      document.getElementById(&quot;copyBtn&quot;).onclick = () =&gt; copyText(m.copyText);
-
-
-
-      // 最低2頭ルール＆1点固定理由の説明ボックス
-
-      const ruleEl = document.getElementById(&quot;ruleBox&quot;);
-
+      const ruleEl = document.getElementById("ruleBox");
       const activeBudgetObj = (appData.budgets || {})[String(activeBudget)] || {};
-
       const reasonMap = {};
-
-      if (!isCustom &amp;&amp; Array.isArray(activeBudgetObj.singlePickReasons)) {
-
-        activeBudgetObj.singlePickReasons.forEach(r =&gt; { reasonMap[r.leg] = r.reason; });
-
+      if (!isCustom && Array.isArray(activeBudgetObj.singlePickReasons)) {
+        activeBudgetObj.singlePickReasons.forEach(r => { reasonMap[r.leg] = r.reason; });
       }
-
-
 
       if (m.singleLegs.length === 0) {
-
-        ruleEl.style.display = &quot;block&quot;;
-
-        ruleEl.className = &quot;rule-box safe&quot;;
-
-        ruleEl.innerHTML = `&lt;div class=&quot;rule-box-title&quot;&gt;✅ 全5戦・最低2頭以上で安全カバー&lt;/div&gt;1頭固定のリスクを避け、全レース2頭以上で組み合わせています。`;
-
+        ruleEl.style.display = "block";
+        ruleEl.className = "rule-box safe";
+        ruleEl.innerHTML = `<div class="rule-box-title">✅ 全5戦・最低2頭以上で安全カバー</div>1頭固定のリスクを避け、全レース2頭以上で組み合わせています。`;
       } else {
-
-        ruleEl.style.display = &quot;block&quot;;
-
-        ruleEl.className = &quot;rule-box lock&quot;;
-
-        const itemsHtml = m.singleLegs.map(sl =&gt; {
-
+        ruleEl.style.display = "block";
+        ruleEl.className = "rule-box lock";
+        const itemsHtml = m.singleLegs.map(sl => {
           const txt = reasonMap[sl.leg] || (sl.race.superLockReason
-
             ? `第${sl.leg}戦(${sl.race.venue}${sl.race.rNum}R): ${sl.race.superLockReason}`
-
             : `第${sl.leg}戦(${sl.race.venue}${sl.race.rNum}R): ${sl.horse.num}番${sl.horse.name}を1点固定（試走1着率${sl.horse.winRate}%）`);
-
-          return `&lt;div&gt;・${txt}&lt;/div&gt;`;
-
-        }).join(&quot;&quot;);
-
-        ruleEl.innerHTML = `&lt;div class=&quot;rule-box-title&quot;&gt;🔒 1点固定レースと採用理由&lt;/div&gt;${itemsHtml}`;
-
+          return `<div>・${txt}</div>`;
+        }).join("");
+        ruleEl.innerHTML = `<div class="rule-box-title">🔒 1点固定レースと採用理由</div>${itemsHtml}`;
       }
 
-
-
-      const container = document.getElementById(&quot;legsContainer&quot;);
-
-      container.innerHTML = &quot;&quot;;
-
-      (appData.legs || []).forEach((leg, i) =&gt; {
-
+      const container = document.getElementById("legsContainer");
+      container.innerHTML = "";
+      (appData.legs || []).forEach((leg, i) => {
         const sel = selectedByLeg[i] || new Set();
-
-        const card = document.createElement(&quot;div&quot;);
-
-        card.className = &quot;leg-card&quot;;
-
-        const diffCls = leg.diffLevel === &quot;solid&quot; ? &quot;diff-solid&quot; : (leg.diffLevel === &quot;chaotic&quot; ? &quot;diff-chaotic&quot; : &quot;diff-normal&quot;);
-
-
+        const card = document.createElement("div");
+        card.className = "leg-card";
+        const diffCls = leg.diffLevel === "solid" ? "diff-solid" : (leg.diffLevel === "chaotic" ? "diff-chaotic" : "diff-normal");
 
         const lockNoteHtml = (sel.size === 1)
+          ? `<div class="leg-lock-note">🔒 <strong>1点固定理由：</strong>${reasonMap[i+1] || leg.superLockReason || "1着信頼度最上位のため1点固定"}</div>`
+          : "";
 
-          ? `&lt;div class=&quot;leg-lock-note&quot;&gt;🔒 &lt;strong&gt;1点固定理由：&lt;/strong&gt;${reasonMap[i+1] || leg.superLockReason || &quot;1着信頼度最上位のため1点固定&quot;}&lt;/div&gt;`
-
-          : &quot;&quot;;
-
-
-
-        let rowsHtml = &quot;&quot;;
-
-        (leg.candidates || []).forEach(c =&gt; {
-
+        let rowsHtml = "";
+        (leg.candidates || []).forEach(c => {
           const isSel = sel.has(c.num);
-
-          const tagsHtml = (c.tags || []).map(t =&gt; `&lt;span class=&quot;tag${t.includes(&quot;不利&quot;) ? &quot; video&quot; : &quot;&quot;}&quot;&gt;${t}&lt;/span&gt;`).join(&quot;&quot;);
-
-          const memoHtml = c.videoMemo ? `&lt;div class=&quot;video-memo&quot;&gt;🎬 ${c.videoMemo}&lt;/div&gt;` : &quot;&quot;;
-
+          const tagsHtml = (c.tags || []).map(t => `<span class="tag${t.includes("不利") ? " video" : ""}">${t}</span>`).join("");
+          const memoHtml = c.videoMemo ? `<div class="video-memo">🎬 ${c.videoMemo}</div>` : "";
           rowsHtml += `
-
-            &lt;div class=&quot;horse-row ${isSel ? &quot;selected&quot; : &quot;&quot;}&quot; data-leg=&quot;${i}&quot; data-num=&quot;${c.num}&quot;&gt;
-
-              &lt;div class=&quot;uma-badge&quot;&gt;${c.num}&lt;/div&gt;
-
-              &lt;div class=&quot;horse-main&quot;&gt;
-
-                &lt;div class=&quot;horse-top&quot;&gt;
-
-                  &lt;span class=&quot;horse-name&quot;&gt;${c.name}&lt;/span&gt;
-
-                  &lt;span class=&quot;horse-jockey&quot;&gt;${c.jockey} / ${c.style} / ${c.odds}倍&lt;/span&gt;
-
-                &lt;/div&gt;
-
-                &lt;div class=&quot;horse-tags&quot;&gt;${tagsHtml}&lt;/div&gt;
-
+            <div class="horse-row ${isSel ? "selected" : ""}" data-leg="${i}" data-num="${c.num}">
+              <div class="uma-badge">${c.num}</div>
+              <div class="horse-main">
+                <div class="horse-top">
+                  <span class="horse-name">${c.name}</span>
+                  <span class="horse-jockey">${c.jockey} / ${c.style} / ${c.odds}倍</span>
+                </div>
+                <div class="horse-tags">${tagsHtml}</div>
                 ${memoHtml}
-
-              &lt;/div&gt;
-
-              &lt;div class=&quot;horse-stats&quot;&gt;
-
-                &lt;div class=&quot;win-rate&quot;&gt;${c.winRate}%&lt;/div&gt;
-
-                &lt;div class=&quot;win-idx&quot;&gt;勝指数 ${c.winIndex}&lt;/div&gt;
-
-              &lt;/div&gt;
-
-            &lt;/div&gt;
-
+              </div>
+              <div class="horse-stats">
+                <div class="win-rate">${c.winRate}%</div>
+                <div class="win-idx">勝指数 ${c.winIndex}</div>
+              </div>
+            </div>
           `;
-
         });
-
-
 
         card.innerHTML = `
-
-          &lt;div class=&quot;leg-head&quot;&gt;
-
-            &lt;div class=&quot;leg-title-wrap&quot;&gt;
-
-              &lt;span class=&quot;leg-step&quot;&gt;第${i+1}戦 ・ 選択中 ${sel.size}頭&lt;/span&gt;
-
-              &lt;span class=&quot;leg-name&quot;&gt;${leg.venue}${leg.rNum}R ${leg.raceName}&lt;/span&gt;
-
-              &lt;span class=&quot;leg-meta&quot;&gt;${leg.course} (${leg.baba}) / ${leg.startTime}発走&lt;/span&gt;
-
-            &lt;/div&gt;
-
-            &lt;span class=&quot;diff-badge ${diffCls}&quot;&gt;${leg.difficulty}&lt;/span&gt;
-
-          &lt;/div&gt;
-
+          <div class="leg-head">
+            <div class="leg-title-wrap">
+              <span class="leg-step">第${i+1}戦 ・ 選択中 ${sel.size}頭</span>
+              <span class="leg-name">${leg.venue}${leg.rNum}R ${leg.raceName}</span>
+              <span class="leg-meta">${leg.course} (${leg.baba}) / ${leg.startTime}発走</span>
+            </div>
+            <span class="diff-badge ${diffCls}">${leg.difficulty}</span>
+          </div>
           ${lockNoteHtml}
-
-          &lt;div class=&quot;horse-list&quot;&gt;${rowsHtml}&lt;/div&gt;
-
+          <div class="horse-list">${rowsHtml}</div>
         `;
-
-        card.querySelectorAll(&quot;.horse-row&quot;).forEach(el =&gt; {
-
-          el.onclick = () =&gt; toggleHorse(Number(el.dataset.leg), Number(el.dataset.num));
-
+        card.querySelectorAll(".horse-row").forEach(el => {
+          el.onclick = () => toggleHorse(Number(el.dataset.leg), Number(el.dataset.num));
         });
-
         container.appendChild(card);
-
       });
-
     }
-
-
 
     function copyText(txt) {
-
-      if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
-
-        navigator.clipboard.writeText(txt).then(showToast).catch(() =&gt; fallbackCopy(txt));
-
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(showToast).catch(() => fallbackCopy(txt));
       } else {
-
         fallbackCopy(txt);
-
       }
-
     }
-
     function fallbackCopy(txt) {
-
-      const ta = document.createElement(&quot;textarea&quot;);
-
+      const ta = document.createElement("textarea");
       ta.value = txt; document.body.appendChild(ta); ta.select();
-
-      document.execCommand(&quot;copy&quot;); document.body.removeChild(ta);
-
+      document.execCommand("copy"); document.body.removeChild(ta);
       showToast();
-
     }
-
     function showToast() {
-
-      const t = document.getElementById(&quot;toast&quot;);
-
-      t.classList.add(&quot;show&quot;);
-
-      setTimeout(() =&gt; t.classList.remove(&quot;show&quot;), 1800);
-
+      const t = document.getElementById("toast");
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1800);
     }
 
-
-
-    const LEDGER_KEY = &quot;win5_standalone_ledger_v1&quot;;
-
+    const LEDGER_KEY = "win5_standalone_ledger_v1";
     function loadLedger() {
-
-      try { return JSON.parse(localStorage.getItem(LEDGER_KEY) || &quot;[]&quot;); } catch { return []; }
-
+      try { return JSON.parse(localStorage.getItem(LEDGER_KEY) || "[]"); } catch { return []; }
     }
-
     function renderLedger() {
-
       const items = loadLedger();
-
-      const inv = items.reduce((s, x) =&gt; s + (x.invest || 0), 0);
-
-      const ret = items.reduce((s, x) =&gt; s + (x.ret || 0), 0);
-
-      const roi = inv &gt; 0 ? Math.round((ret / inv) * 100) + &quot;%&quot; : &quot;-&quot;;
-
-      document.getElementById(&quot;ledgerSummary&quot;).textContent = `${items.length}戦 / 投資${inv.toLocaleString()}円 / 回収${ret.toLocaleString()}円 (${roi})`;
-
+      const inv = items.reduce((s, x) => s + (x.invest || 0), 0);
+      const ret = items.reduce((s, x) => s + (x.ret || 0), 0);
+      const roi = inv > 0 ? Math.round((ret / inv) * 100) + "%" : "-";
+      document.getElementById("ledgerSummary").textContent = `${items.length}戦 / 投資${inv.toLocaleString()}円 / 回収${ret.toLocaleString()}円 (${roi})`;
     }
-
-    document.getElementById(&quot;saveLedgerBtn&quot;).onclick = () =&gt; {
-
-      const inv = parseInt(document.getElementById(&quot;inInvest&quot;).value, 10) || 0;
-
-      const ret = parseInt(document.getElementById(&quot;inReturn&quot;).value, 10) || 0;
-
-      if (inv &lt;= 0) return;
-
+    document.getElementById("saveLedgerBtn").onclick = () => {
+      const inv = parseInt(document.getElementById("inInvest").value, 10) || 0;
+      const ret = parseInt(document.getElementById("inReturn").value, 10) || 0;
+      if (inv <= 0) return;
       const items = loadLedger();
-
       items.push({ date: new Date().toISOString().slice(0,10), invest: inv, ret: ret });
-
       localStorage.setItem(LEDGER_KEY, JSON.stringify(items));
-
-      document.getElementById(&quot;inInvest&quot;).value = &quot;&quot;;
-
-      document.getElementById(&quot;inReturn&quot;).value = &quot;&quot;;
-
+      document.getElementById("inInvest").value = "";
+      document.getElementById("inReturn").value = "";
       renderLedger();
-
     };
-
-    document.getElementById(&quot;resetBtn&quot;).onclick = () =&gt; selectBudgetTier(activeBudget);
-
-
+    document.getElementById("resetBtn").onclick = () => selectBudgetTier(activeBudget);
 
     async function init() {
-
       renderLedger();
-
       try {
-
         const res = await fetch(`./data/win5_data.json?t=${Date.now()}`);
-
-        if (!res.ok) throw new Error(&quot;not found&quot;);
-
+        if (!res.ok) throw new Error("not found");
         const data = await res.json();
-
-        if (!data || !Array.isArray(data.legs) || data.legs.length !== 5) throw new Error(&quot;empty&quot;);
-
+        if (!data || !Array.isArray(data.legs) || data.legs.length !== 5) throw new Error("empty");
         appData = data;
-
       } catch (e) {
-
-        document.getElementById(&quot;demoBanner&quot;).style.display = &quot;block&quot;;
-
+        document.getElementById("demoBanner").style.display = "block";
         appData = SAMPLE_DATA;
-
       }
-
       selectBudgetTier(appData.recommendedBudget || 3600);
-
     }
-
     init();
-
-  &lt;/script&gt;
-
-&lt;/body&gt;
-
-&lt;/html&gt;
-
+  </script>
+</body>
+</html>
