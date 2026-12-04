@@ -121,21 +121,16 @@ def get_benchmark_horse(course_str):
 def get_course_detailed_profile(venue, course_str):
     """
     JRA全競馬場・芝/ダ・距離ごとのコース物理特性を精密に判定する。
-    ・1コーナーまでの距離による枠順有利不利（frameBias: ＋内枠有利 / －外枠有利）
-    ・芝スタートのダート戦（外枠有利）や中京ダート（3-4角タイトで内枠有利）の例外を反映
-    ・同競馬場でも距離による前残り/差し届きの逆転（例:中山芝1800 vs 2000、中京ダ1800 vs 1900）を反映
-    returns dict: {closer_bias, straight_type, frame_bias, steep_hill, turf_start, label}
     """
     c_str = str(course_str or "芝1600m")
     is_dirt = "ダ" in c_str
     m_dist = re.search(r"(\d{3,4})", c_str)
     dist = int(m_dist.group(1)) if m_dist else 1600
 
-    # デフォルト値
     prof = {
         "closer_bias": 0.0,
         "straight_type": "middle",
-        "frame_bias": 0.0,      # +1.0: 内枠有利 / -1.0: 外枠有利
+        "frame_bias": 0.0,
         "steep_hill": venue in ("中山", "阪神", "中京"),
         "turf_start": False,
         "label": f"{venue}{'ダ' if is_dirt else '芝'}{dist}m(標準コース)",
@@ -229,7 +224,6 @@ def get_course_detailed_profile(venue, course_str):
         elif venue in ("札幌", "函館"):
             prof.update({"closer_bias": -0.9, "straight_type": "short", "frame_bias": 0.7, "label": f"{venue}芝(直線短洋芝・内枠逃げ先行有利)"})
     else:
-        # ダートコース（基本は砂被り回避の外枠有利だが、1角極短や中京タイトコーナーは内枠有利になる）
         if venue == "東京":
             if dist == 1300:
                 prof.update({"closer_bias": -0.9, "straight_type": "long", "frame_bias": 0.6, "label": "東京ダ1300m(1角短・内枠逃げ先行有利)"})
@@ -294,10 +288,6 @@ def _is_overseas_run(p_txt):
 
 
 def _infer_past_class_base(p_txt, fallback_base=66.0):
-    """
-    過去走テキストから全クラス共通の絶対能力基準値（基準馬=100.0）を推定する。
-    歴史的名馬=100 / 現役トップG1=88〜95 / 重賞=82〜87 / OP=76〜81 / 3勝=70〜75 / 2勝=64〜69 / 1勝=58〜63 / 未勝利・新馬=50〜57
-    """
     t = str(p_txt or "")
     is_overseas = _is_overseas_run(t)
     if re.search(r"(?<![A-Za-z])(G1|GI|Jpn1|JpnI)(?![I1-3])", t) or "ジャパンC" in t or "天皇賞" in t or "有馬記念" in t or "宝塚記念" in t or "日本ダービー" in t or "菊花賞" in t or "皐月賞" in t or "オークス" in t or "桜花賞" in t or "秋華賞" in t or "安田記念" in t or "マイルCS" in t or "スプリンターズ" in t or "高松宮記念" in t or "フェブラリー" in t or "チャンピオンズC" in t:
@@ -316,7 +306,6 @@ def _infer_past_class_base(p_txt, fallback_base=66.0):
         return 61.5
     if "未勝利" in t or "新馬" in t:
         return 55.0
-    # グレード表記のない特別戦（例: ○○S, ○○賞）は今走クラスを基準に推定
     if re.search(r"[ァ-ヶ一-龥]+S\b|[ァ-ヶ一-龥]+ステークス", t):
         return max(71.5, min(77.5, fallback_base))
     if re.search(r"[ァ-ヶ一-龥]+特別|[ァ-ヶ一-龥]+賞", t):
@@ -325,7 +314,6 @@ def _infer_past_class_base(p_txt, fallback_base=66.0):
 
 
 def _infer_current_race_class_base(race_name, data02_txt="", r_num=10):
-    """今走のクラス基準値（過去走のグレード表記省略時のフォールバック用）"""
     combined = f"{race_name} {data02_txt}"
     if re.search(r"(?<![A-Za-z])(G1|GI)(?![I1-3])", combined) or any(
         k in combined for k in ("ジャパンC", "有馬記念", "天皇賞", "宝塚記念", "ダービー", "菊花賞", "皐月賞", "桜花賞", "オークス", "秋華賞", "マイルCS", "安田記念", "高松宮記念", "スプリンターズ", "フェブラリー", "チャンピオンズC", "エリザベス", "大阪杯", "NHKマイル", "ヴィクトリア", "ホープフル", "朝日杯", "阪神JF")
@@ -355,7 +343,6 @@ def _infer_current_race_class_base(race_name, data02_txt="", r_num=10):
 
 
 def _calc_run_speed_adj(run):
-    """過去走の走破タイムをJRA標準時計と比較し、タイム指数補正（-2.8〜+2.8）を算出"""
     if run.get("isOverseas"):
         return 0.0
     dist = int(run.get("dist", 0) or 0)
@@ -381,15 +368,12 @@ def _calc_run_speed_adj(run):
 
     baba = str(run.get("baba", "良"))
     if is_dirt_run:
-        # ダートは水分を含むほど時計が速くなるため基準時計を引き締め
         baba_shift = {"良": 0.0, "稍": -0.5, "重": -1.1, "不": -1.6}.get(baba, 0.0)
     else:
-        # 芝は道悪ほど時計がかかるため基準時計を緩和
         baba_shift = {"良": 0.0, "稍": +0.6, "重": +1.4, "不": +2.3}.get(baba, 0.0)
 
     adj_std = std_t + baba_shift
-    diff = adj_std - t_sec  # プラスなら基準より速い
-    # 距離が長いほど1秒の価値は薄まるため距離正規化
+    diff = adj_std - t_sec
     norm_diff = diff * (1600.0 / max(1200.0, float(dist)))
     return round(max(-2.8, min(2.8, norm_diff * 1.15)), 2)
 
@@ -469,6 +453,8 @@ def upsert_horse_feature(
     finish_effort=0.0,
     video_bonus=None,
     memo="",
+    trouble_flags=None,
+    excuse_dates=None,
     path=HORSE_FEATURES_PATH,
 ):
     db = {}
@@ -482,10 +468,15 @@ def upsert_horse_feature(
             db = {}
 
     key = _norm_horse_name(horse_name)
+    flags = sorted(set(trouble_flags or []))
     entry = {
         "traffic_disadvantage": int(traffic_disadvantage),
         "corner_radius": float(corner_radius),
         "finish_effort": float(finish_effort),
+        "trouble_flags": flags,
+        "blocked_in_straight": "blocked_in_straight" in flags,
+        "interference": "interference" in flags,
+        "excuse_dates": list(excuse_dates or []),
         "memo": str(memo or "").strip(),
         "updated_at": datetime.datetime.now(JST).strftime("%Y-%m-%d"),
     }
@@ -502,8 +493,18 @@ def upsert_horse_feature(
 
 
 def calc_video_qualitative_bonus(feat):
+    """
+    馬別定性DB（映像・短評・結果解析）から能力補正（-1.5〜+4.0）と解説メモを算出する。
+    ・前壁・詰まり(blocked_in_straight) / 馬群不利(interference) / 外回し / 脚余し / 出遅れを統合。
+    """
     if not isinstance(feat, dict) or not feat:
         return 0.0, ""
+
+    flags = set(feat.get("trouble_flags") or [])
+    if feat.get("blocked_in_straight"):
+        flags.add("blocked_in_straight")
+    if feat.get("interference"):
+        flags.add("interference")
 
     if feat.get("video_bonus") is not None:
         try:
@@ -515,13 +516,17 @@ def calc_video_qualitative_bonus(feat):
         radius = float(feat.get("corner_radius", 1.0) or 1.0)
         effort = float(feat.get("finish_effort", 0.0) or 0.0)
 
-        traffic_map = {0: 0.0, 1: 0.8, 2: 2.2, 3: 2.5}
-        bonus = traffic_map.get(traffic, 2.5 if traffic >= 3 else 0.0)
-        if radius >= 1.5:
+        traffic_map = {0: 0.0, 1: 0.8, 2: 2.2, 3: 2.8}
+        bonus = traffic_map.get(traffic, 2.8 if traffic >= 3 else 0.0)
+        if "blocked_in_straight" in flags and traffic < 3:
+            bonus = max(bonus, 2.6)
+        if "interference" in flags:
+            bonus += 0.6
+        if radius >= 1.5 or "wide_trip" in flags:
             bonus += 1.2
         elif radius >= 1.3:
             bonus += 0.6
-        if effort >= 1.0:
+        if effort >= 1.0 or "left_with_energy" in flags:
             bonus += 1.0
         elif effort <= -1.0:
             bonus -= 0.8
@@ -538,20 +543,177 @@ def calc_video_qualitative_bonus(feat):
 
     bonus = round(min(4.0, max(-1.5, bonus)), 1)
     memo = str(feat.get("memo", "")).strip()
-    if not memo and bonus >= 1.5:
+    if not memo and (bonus >= 1.2 or flags):
         tags = []
-        if int(feat.get("traffic_disadvantage", 0) or 0) >= 2:
-            tags.append("前走直線不利・ドン詰まり")
-        if float(feat.get("corner_radius", 1.0) or 1.0) >= 1.5:
+        if "blocked_in_straight" in flags or int(feat.get("traffic_disadvantage", 0) or 0) >= 2:
+            tags.append("前走直線不利・前壁詰まり")
+        if "interference" in flags:
+            tags.append("馬群接触・不利")
+        if "slow_start" in flags:
+            tags.append("前走出遅れ巻き返し")
+        if float(feat.get("corner_radius", 1.0) or 1.0) >= 1.5 or "wide_trip" in flags:
             tags.append("大外距離ロス")
-        if float(feat.get("finish_effort", 0.0) or 0.0) >= 1.0:
+        if float(feat.get("finish_effort", 0.0) or 0.0) >= 1.0 or "left_with_energy" in flags:
             tags.append("余力残し")
         memo = "・".join(tags)
     return bonus, memo
 
 
+def _get_excuse_dates_for_horse(feat, past_runs):
+    """馬別定性DBから『外的・展開不利（前壁・接触等）で実力負けでない日付』の集合を返す"""
+    if not isinstance(feat, dict) or not feat:
+        return set()
+    excuse_dates = set(str(d).strip() for d in (feat.get("excuse_dates") or []) if str(d).strip())
+    for ev in (feat.get("recentEvents") or []):
+        if not isinstance(ev, dict):
+            continue
+        ev_flags = set(ev.get("flags") or [])
+        if int(ev.get("excuse_level", 0) or 0) >= 2 or bool(ev_flags & {"blocked_in_straight", "interference"}):
+            d = str(ev.get("date", "")).strip()
+            if d:
+                excuse_dates.add(d)
+    # 旧形式のhorse_features.jsonとの互換：updated_atが前走日付と一致しtraffic>=2なら救済対象
+    upd = str(feat.get("updated_at", "")).strip()
+    if upd and (
+        int(feat.get("traffic_disadvantage", 0) or 0) >= 2
+        or bool(feat.get("blocked_in_straight"))
+        or bool(feat.get("interference"))
+        or int(feat.get("excuse_level", 0) or 0) >= 2
+    ):
+        excuse_dates.add(upd)
+    return excuse_dates
+
+
+def calc_axis_stability_score(h, feat=None):
+    """
+    【案1】近5走の着差・3着内・大敗回避から『軸馬としての崩れにくさ（フロア値：0.0〜10.0、基準5.0）』を算出する。
+    ・直近3走をやや重め、4〜5走前をやや軽めに重み付け。
+    ・ビデオ/短評学習で『前壁・馬群不利』が記録されたレースは大敗ペナルティを軽減（実力負けでないため救済）。
+    ・出遅れ癖（複数回）は軸減点、好スタート安定（複数回）は軸加点。
+    returns: (score, tag, meta_dict)
+    """
+    past_runs = h.get("pastRuns", [])[:5]
+    n_runs = len(past_runs)
+    if n_runs < 2:
+        return 5.0, "キャリア浅く安定度未知", {
+            "runs": n_runs,
+            "closeCount": 0,
+            "blowoutRecent3": 0,
+            "excusedRuns": 0,
+            "slowStartCount": 0,
+            "goodStartCount": 0,
+        }
+
+    excuse_dates = _get_excuse_dates_for_horse(feat, past_runs)
+    weights = [1.40, 1.20, 1.00, 0.70, 0.55]
+
+    w_sum = 0.0
+    pts_sum = 0.0
+    close_cnt = 0
+    top3_cnt = 0
+    top5_cnt = 0
+    blowout_recent3 = 0
+    excused_runs = 0
+
+    for i, run in enumerate(past_runs):
+        w = weights[i] if i < len(weights) else 0.55
+        rk = min(18, max(1, int(run.get("rank", 6))))
+        has_mg = bool(run.get("hasMargin", False))
+        mg = float(run.get("margin", 0.0))
+        d_str = str(run.get("dateStr", "")).strip()
+
+        is_excused = bool(d_str and d_str in excuse_dates)
+        if is_excused:
+            excused_runs += 1
+
+        is_top3 = (rk <= 3)
+        is_close = is_top3 or (has_mg and mg <= 0.5)
+        is_top5 = (rk <= 5) or (has_mg and mg <= 0.7)
+        is_blowout = (has_mg and mg >= 1.0) or (rk >= 10)
+
+        if is_top3:
+            top3_cnt += 1
+        if is_close:
+            close_cnt += 1
+        if is_top5:
+            top5_cnt += 1
+
+        run_pt = 5.0
+        if is_top3:
+            run_pt += 3.0 if (not has_mg or mg <= 0.3) else 2.4
+        elif is_close:
+            run_pt += 2.0
+        elif is_top5:
+            run_pt += 0.9
+        elif is_blowout:
+            if is_excused:
+                # 前壁・馬群不利等の明確な不利があったレースは大敗減点を大幅軽減
+                run_pt -= 0.4
+            else:
+                if i < 3:
+                    run_pt -= 3.2
+                    blowout_recent3 += 1
+                else:
+                    run_pt -= 1.4
+        else:
+            if is_excused:
+                run_pt += 0.5
+            else:
+                run_pt -= 1.1 if i < 3 else 0.6
+
+        pts_sum += run_pt * w
+        w_sum += w
+
+    raw_score = pts_sum / max(0.1, w_sum)
+
+    # 5走フル（4〜5走）の連続掲示板ボーナス／サンプル不足（2〜3走）の控えめ補正
+    if n_runs >= 4 and top5_cnt == n_runs and blowout_recent3 == 0:
+        raw_score += 0.65
+    elif n_runs >= 4 and close_cnt >= n_runs - 1 and blowout_recent3 == 0:
+        raw_score += 0.45
+
+    if n_runs < 4:
+        # サンプルが少ない馬は基準5.0側へわずかに縮小し、5走安定馬を優遇
+        shrink = 0.78 if n_runs == 2 else 0.90
+        raw_score = 5.0 + (raw_score - 5.0) * shrink
+
+    # ビデオ・短評学習からのスタート癖・不利巻き返し連動
+    slow_cnt = int((feat or {}).get("slow_start_count", 0) or 0)
+    good_cnt = int((feat or {}).get("good_start_count", 0) or 0)
+    if slow_cnt >= 2:
+        raw_score -= min(1.5, 0.8 + (slow_cnt - 2) * 0.35)
+    if good_cnt >= 2:
+        raw_score += min(0.8, 0.45 + (good_cnt - 2) * 0.2)
+
+    score = round(min(10.0, max(1.0, raw_score)), 1)
+
+    if score >= 7.6 and blowout_recent3 == 0:
+        tag = f"近{n_runs}走超安定({close_cnt}/{n_runs}僅差内)"
+    elif score >= 6.4 and blowout_recent3 == 0:
+        tag = f"近{n_runs}走堅実({close_cnt}/{n_runs}僅差内)"
+    elif excused_runs > 0 and score >= 5.5:
+        tag = f"不利考慮で堅実(救済{excused_runs}走)"
+    elif slow_cnt >= 2:
+        tag = f"出遅れ癖懸念({slow_cnt}回)"
+    elif blowout_recent3 >= 1 or score <= 4.3:
+        tag = f"ムラ駆け注意(近3走大敗{blowout_recent3}回)"
+    else:
+        tag = f"安定度標準({close_cnt}/{n_runs}僅差内)"
+
+    meta = {
+        "runs": n_runs,
+        "closeCount": close_cnt,
+        "top3Count": top3_cnt,
+        "blowoutRecent3": blowout_recent3,
+        "excusedRuns": excused_runs,
+        "slowStartCount": slow_cnt,
+        "goodStartCount": good_cnt,
+    }
+    return score, tag, meta
+
+
 def save_predictions_archive(schedule_days, path=PREDICTIONS_ARCHIVE_PATH):
-    """答え合わせ（scripts/update_stats.py）用に予想スナップショット（信頼度付き）を軽量アーカイブへ保存"""
+    """答え合わせ（scripts/update_stats.py）用に予想スナップショット（信頼度・安定度付き）を軽量アーカイブへ保存"""
     existing = []
     if os.path.exists(path):
         try:
@@ -586,6 +748,8 @@ def save_predictions_archive(schedule_days, path=PREDICTIONS_ARCHIVE_PATH):
                 "paceLabel": r.get("paceLabel", "平均ミドルペース"),
                 "confidence": r.get("confidence", ""),
                 "confidenceScore": c_sc,
+                "isAxisAligned": bool(r.get("isAxisAligned", False)),
+                "axisPromotedByStability": bool(r.get("axisPromotedByStability", False)),
                 "isBuyTarget": is_buy_target_race(r_num, c_sc),
                 "aiBuy": r.get("aiBuy", ""),
                 "budget": r.get("budget", 1000),
@@ -599,6 +763,7 @@ def save_predictions_archive(schedule_days, path=PREDICTIONS_ARCHIVE_PATH):
                         "style": h.get("style", "先行"),
                         "absIndex": h.get("absIndex", h.get("indexScore", 70.0)),
                         "indexScore": h.get("indexScore", 70.0),
+                        "axisStabilityScore": h.get("axisStabilityScore", 5.0),
                         "stretchScore": h.get("stretchScore", 5.0),
                         "paceAdj": h.get("paceAdj", 0.0),
                         "simPlaceRate": h.get("simPlaceRate", 20.0),
@@ -1043,7 +1208,6 @@ def fetch_realtime_odds(race_id):
 
 
 def _extract_sex_age(tr_el):
-    """出馬表の行から性齢（例: 牡4, 牝3, セ5）を確実に抽出する"""
     barei_el = tr_el.select_one("td.Barei, td[class*='Barei'], .Barei")
     if barei_el:
         m = re.search(r"(牡|牝|セ|せん)\s*(\d{1,2})", barei_el.get_text(" ", strip=True))
@@ -1063,7 +1227,6 @@ def _extract_sex_age(tr_el):
 
 
 def _extract_corner_pass(p_txt):
-    """過去走テキストから通過順位列（例: 10-10-8-6）の1角・4角位置と文字列を抽出"""
     for m in re.finditer(r"(?<![0-9./-])(\d{1,2}(?:-\d{1,2}){1,3})(?![0-9./-])", str(p_txt or "")):
         parts = [int(x) for x in m.group(1).split("-")]
         if all(1 <= x <= 18 for x in parts):
@@ -1072,7 +1235,6 @@ def _extract_corner_pass(p_txt):
 
 
 def _build_real_past3_entry(p_td, idx, p_txt, rank_num, pass_str, agari_val):
-    """netkeibaのtd.Past要素から本物の直近走表示用オブジェクトを作る"""
     d1_el = p_td.select_one(".Data01")
     d2_el = p_td.select_one(".Data02")
     d3_el = p_td.select_one(".Data03")
@@ -1349,7 +1511,6 @@ def parse_shutuba_page(race_id):
             else:
                 style = "追込"
         else:
-            # 海外馬・新馬など通過順データがない馬は中立の「差し」扱い（ランダム脚質による不当減点を防止）
             style = "差し"
 
         horses.append({
@@ -1387,11 +1548,7 @@ def parse_shutuba_page(race_id):
 
 def calc_axis_checklist_adj(h, venue="東京", course_str="芝1600m", baba_today="良", race_class_base=68.0, n_horses=14, nige_cnt=1, is_hinba_race=False):
     """
-    『軸馬選びの精度を上げる（減点方式）』＋『JRA全競馬場・距離別コース攻略』を統合した構造補正（-4.5〜+2.5点）。
-    ・1角までの距離・ポケット発走・タイトなコーナーによる距離別枠順有利不利(frame_bias)
-    ・芝スタートのダート戦(turf_start)での外枠加速優位、中京ダートの内枠優位
-    ・急坂コース（中山・阪神・中京）の坂実績チェック
-    ・距離短縮/延長・昇級初戦・初ダ/初芝・同型逃げ・長期休み明け
+    『軸馬選びの精度を上げる（減点方式）』＋『JRA全競馬場・距離別コース攻略』を統合した構造補正（-4.5〜+2.2点）。
     """
     c_prof = get_course_detailed_profile(venue, course_str)
     is_dirt = "ダ" in str(course_str)
@@ -1407,9 +1564,7 @@ def calc_axis_checklist_adj(h, venue="東京", course_str="芝1600m", baba_today
     tags_plus = []
     tags_minus = []
 
-    # 1. 距離別コース形態に基づく枠順有利不利
     if fb >= 0.6:
-        # 1角が近い・タイトコーナー等で内枠が明確に有利なコース（例:中山芝1600/1800, 阪神芝1200/2000, 中京ダ1200/1800）
         if waku <= 3:
             adj += 0.8 * fb
             tags_plus.append("内枠ロスなし有利")
@@ -1417,7 +1572,6 @@ def calc_axis_checklist_adj(h, venue="東京", course_str="芝1600m", baba_today
             adj -= 1.1 * fb
             tags_minus.append("1角距離短く外枠ロス懸念")
     elif fb <= -0.6:
-        # 芝スタートのダートや阪神ダート等、外枠が明確に有利なコース
         abs_fb = abs(fb)
         if waku >= 6:
             adj += 0.9 * abs_fb
@@ -1433,7 +1587,6 @@ def calc_axis_checklist_adj(h, venue="東京", course_str="芝1600m", baba_today
             adj -= 0.6
             tags_minus.append("ダート内枠砂被り懸念")
 
-    # 1.5 急坂コース（中山・阪神・中京）での急坂好走実績チェック
     if c_prof.get("steep_hill") and past_runs:
         steep_good = any(bool(r.get("isSteepHill")) and int(r.get("rank", 9)) <= 3 for r in past_runs)
         steep_tried = any(bool(r.get("isSteepHill")) for r in past_runs)
@@ -1453,7 +1606,6 @@ def calc_axis_checklist_adj(h, venue="東京", course_str="芝1600m", baba_today
     last_class_base = float(last_run.get("classBase", race_class_base))
     last_p1 = int(last_run.get("pass1", 0) or 0)
 
-    # 2. 距離短縮（プラス） / 距離延長（マイナス）
     if last_dist > 0:
         dist_diff = curr_dist - last_dist
         if dist_diff <= -400:
@@ -1469,42 +1621,34 @@ def calc_axis_checklist_adj(h, venue="東京", course_str="芝1600m", baba_today
             adj -= 0.6
             tags_minus.append("距離延長")
 
-    # 3. 昇級初戦チェック（前走下級条件で1着→今回昇級）
     if last_class_base < race_class_base - 1.5 and last_rk == 1:
         adj -= 1.1
         tags_minus.append("昇級初戦の壁")
 
-    # 4. 初ダート / 初芝チェック
     same_surface_runs = [r for r in past_runs if bool(r.get("isDirt", False)) == is_dirt]
     if len(same_surface_runs) == 0 and not last_run.get("isOverseas", False):
         if not is_dirt:
-            # ダート→芝替わりはさらに慎重
             adj -= 1.5
             tags_minus.append("初芝適性未知")
         else:
-            # 芝→ダ替わり：外枠なら軽微、内枠なら減点
             if waku >= 6:
                 adj -= 0.3
             else:
                 adj -= 1.1
                 tags_minus.append("初ダート砂被り未知")
 
-    # 5. 前走逃げ好走の再現性（今回同型逃げ馬が2頭以上ならプレッシャー減点）
     if last_p1 == 1 and last_rk <= 3 and nige_cnt >= 2:
         adj -= 1.0
         tags_minus.append("同型多く前走逃げ再現性懸念")
 
-    # 6. 前走重・不良好走 → 今回良馬場
     if last_baba in ("重", "不") and last_rk <= 3 and baba_today == "良":
         adj -= 0.8
         tags_minus.append("良馬場替わり")
 
-    # 7. ダート混合戦における前走牝馬限定戦
     if is_dirt and (not is_hinba_race) and bool(last_run.get("isHinbaOnly", False)):
         adj -= 1.0
         tags_minus.append("牝馬限定からの混合戦")
 
-    # 8. 6ヶ月以上の長期休み明けチェック
     d_str = str(last_run.get("dateStr", ""))
     if re.match(r"^\d{4}-\d{2}-\d{2}$", d_str):
         try:
@@ -1520,7 +1664,6 @@ def calc_axis_checklist_adj(h, venue="東京", course_str="芝1600m", baba_today
 
 
 def calc_baba_aptitude_adj(h, baba_today="良"):
-    """当日の馬場状態（稍・重・不）に対する各馬の道悪適性補正（-1.8〜+2.2）"""
     if baba_today not in ("稍", "重", "不"):
         return 0.0
     past_runs = h.get("pastRuns", [])
@@ -1550,11 +1693,6 @@ def calc_pci(time_sec, agari, dist):
 
 
 def calc_stretch_momentum(h, straight_type="middle", is_dirt=False):
-    """
-    4コーナー通過後からゴールまでの「勢い（直線で伸びる力・押し切って粘る力）」を評価（0〜10点、基準5.0）。
-    ・4角から順位を上げる『直線伸び』と、4角1〜3番手から押し切る『粘り強さ』を対等に評価。
-    ・海外馬など通過順・上がり3Fが欠損している馬は不当にマイナスにしない。
-    """
     past_runs = h.get("pastRuns", [])
     if not past_runs:
         return 5.5, "直線未知数"
@@ -1587,7 +1725,6 @@ def calc_stretch_momentum(h, straight_type="middle", is_dirt=False):
                 run_pt += 1.5 if straight_type == "long" else 1.1
                 surge_hits += 1
             elif p4 <= 3 and rk <= 2:
-                # 4角先頭〜3番手からそのまま押し切り連対（粘り強さを差し伸びと同等に高く評価）
                 run_pt += 2.4 if straight_type == "short" else 2.1
                 hold_hits += 1
             elif p4 <= 4 and (rk <= 3 or (has_mg and mg <= 0.4)):
@@ -1600,7 +1737,6 @@ def calc_stretch_momentum(h, straight_type="middle", is_dirt=False):
                 run_pt -= 1.5
                 fade_hits += 1
         else:
-            # 通過順欠損（海外G1等）：着順実績に応じて中立〜好評価を付与し不当減点を防ぐ
             if rk == 1:
                 run_pt += 1.8 if is_os else 1.2
                 overseas_good += 1
@@ -1637,7 +1773,7 @@ def calc_stretch_momentum(h, straight_type="middle", is_dirt=False):
 def calc_absolute_ability_index(h, race_class_base=68.0, horse_features=None, straight_type="middle", is_dirt=False):
     """
     全クラス共通・距離カテゴリ別「絶対能力指数」（基準馬＝100.0）を算出する。
-    ・直近3走を中心にクラス格・着順・着差・走破時計（馬場補正）・4角以降の勢い・定性特注を統合。
+    ・前壁・馬群不利が記録されたレースは着順・着差の減点を軽減し、実力評価の目減りを防ぐ。
     ・オッズは一切使用しない（人気と実力の完全分離）。
     """
     past_runs = h.get("pastRuns", [])
@@ -1650,11 +1786,12 @@ def calc_absolute_ability_index(h, race_class_base=68.0, horse_features=None, st
     h["videoBonus"] = video_bonus
     h["videoMemo"] = video_memo
 
+    excuse_dates = _get_excuse_dates_for_horse(feat, past_runs)
+
     if not past_runs:
         base_no_run = max(48.0, min(92.0, float(race_class_base) - 1.5 + video_bonus * 0.5))
         return round(base_no_run, 1)
 
-    # 直近3走を重視する重み付け
     weights = [1.6, 1.25, 0.95, 0.55, 0.40]
     w_sum = 0.0
     rating_w_sum = 0.0
@@ -1667,27 +1804,24 @@ def calc_absolute_ability_index(h, race_class_base=68.0, horse_features=None, st
         mg = float(run.get("margin", 0.0))
         is_os = bool(run.get("isOverseas", False))
         c_base = float(run.get("classBase", race_class_base))
+        d_str = str(run.get("dateStr", "")).strip()
+        is_excused = bool(d_str and d_str in excuse_dates)
 
-        # 格上戦で大敗した馬にクラスの下駄を履かせすぎない補正：
-        # 過去走のクラスが今走より高い場合、好走時のみフル評価し、大敗時は今走クラス水準へ引き戻す
         eff_c_base = c_base
         if c_base > race_class_base:
             class_premium = c_base - race_class_base
             if rk <= 3 or (has_mg and mg <= 0.4):
                 eff_c_base = race_class_base + class_premium * 0.85
-            elif rk <= 5 or (has_mg and mg <= 0.8):
+            elif rk <= 5 or (has_mg and mg <= 0.8) or is_excused:
                 eff_c_base = race_class_base + class_premium * 0.50
             elif rk <= 8 or (has_mg and mg <= 1.2):
                 eff_c_base = race_class_base + class_premium * 0.15
             else:
-                # 格上戦で惨敗（9着以下or1.3秒以上負け）はクラス加点ゼロ
                 eff_c_base = race_class_base - 1.5
         elif c_base < race_class_base and (rk == 1 or (rk == 2 and (not has_mg or mg <= 0.2))):
-            # 下級条件（新馬・未勝利・1勝等）を快勝・惜敗した上がり馬は今走クラス水準へ引き上げ
             step_up_gap = race_class_base - c_base
             eff_c_base = c_base + min(6.5, step_up_gap * 0.72)
 
-        # 着順＋着差によるその1走の達成レーティング
         if rk == 1:
             perf_adj = 2.6
             if has_mg and mg < 0:
@@ -1704,9 +1838,12 @@ def calc_absolute_ability_index(h, race_class_base=68.0, horse_features=None, st
             else:
                 perf_adj = -1.6 - min(7.0, (rk - 5) * 0.75)
 
+        # 前壁・馬群不利が記録されたレースは着順悪化のマイナスを半分に軽減
+        if is_excused and perf_adj < 0:
+            perf_adj *= 0.45
+
         speed_adj = _calc_run_speed_adj(run)
 
-        # 上がり3Fの優秀さ（国内走のみ、過剰に偏らないよう±1.2点）
         ag = float(run.get("agari", 0.0))
         agari_adj = 0.0
         if (not is_os) and 28.0 <= ag <= 46.0:
@@ -1720,10 +1857,8 @@ def calc_absolute_ability_index(h, race_class_base=68.0, horse_features=None, st
             best_recent3 = run_rating
 
     avg_rating = rating_w_sum / max(0.1, w_sum)
-    # 直近3走の最高パフォーマンス（ピーク能力）を22%ブレンドして「一叩き・不利あり実力馬」を拾う
     blended_rating = avg_rating * 0.78 + best_recent3 * 0.22
 
-    # PCI（前走ペース不利による巻き返し補正）
     pci_bonus = 0.0
     last_run = past_runs[0]
     if not last_run.get("isOverseas"):
@@ -1740,7 +1875,6 @@ def calc_absolute_ability_index(h, race_class_base=68.0, horse_features=None, st
         elif last_pci > 53.0 and (last_pass1 >= 7 or style in ("差し", "追込")) and last_rank >= 4:
             pci_bonus = min(1.6, 0.8 + (last_pci - 53.0) * 0.12)
 
-    # 4角以降の勢い（伸び・粘り）を絶対指数へ控えめに統合（メイン軸は実績＋時計）
     stretch_adj = (stretch_score - 5.0) * 0.45
 
     abs_index = blended_rating + stretch_adj + pci_bonus + video_bonus * 0.55
@@ -1798,7 +1932,6 @@ def simulate_race_monte_carlo(race_data, n_trials=1000, horse_features=None):
             waku = int(h.get("waku", 4))
             ability = base_abilities[num]
             st_sc = float(h.get("stretchScore", 5.0))
-            # 絶対能力指数をメイン軸(65〜70%)に保ち、展開・直線勢い・コース適性を30〜35%上乗せ
             stretch_kick = (st_sc - 5.0) * (0.35 if straight_type == "long" else 0.22)
 
             if style == "逃げ":
@@ -1855,11 +1988,9 @@ def simulate_race_monte_carlo(race_data, n_trials=1000, horse_features=None):
     return sim_stats, pace_pct
 
 
-def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""):
+def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name="", is_axis_aligned=False, is_axis_misaligned=False):
     """
-    オッズ（人気）に頼らず、『◎本命だけでなく相手○・▲まで含めた上位3頭の実力断層』で信頼度を厳格判定する。
-    ・S(90+): ◎と○▲の3頭が4番手以下・6番手以下を明確に突き放し、過去走データも十分な超厳選レースのみ。
-    ・A(85+): 上位3頭の安定感と実力断層が揃った勝負レース。
+    オッズ（人気）に頼らず、『◎本命＋相手○▲の上位3頭の実力断層』＋【案4】『能力1位×近5走安定度1位の一致ゲート』で信頼度を厳格判定する。
     """
     if not ranked:
         return "E", 10
@@ -1876,12 +2007,10 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""
     place_r2 = float(taikou.get("simPlaceRate", 25.0))
     place_r3 = float(tanana.get("simPlaceRate", 20.0))
 
-    # 1. ◎本命＋相手○▲の3着内安定感（相手が頼りないレースは高得点にしない）
     score = 26.0 + (place_r1 - 30.0) * 0.50 + (win_r1 - 10.0) * 0.35
     opp_place_avg = (place_r2 + place_r3) / 2.0
     score += max(-6.0, min(14.0, (opp_place_avg - 30.0) * 0.45))
 
-    # 2. 実力断層チェック（◎と4着以下、および上位3頭平均と6番手の差）
     idx_gap_1_4 = float(honmei.get("indexScore", 70.0)) - float(fourth.get("indexScore", 70.0))
     tot_gap_1_4 = float(honmei.get("totalScore", 70.0)) - float(fourth.get("totalScore", 70.0))
     top3_avg_tot = (
@@ -1899,7 +2028,6 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""
     elif tot_gap_1_4 <= 4.5 or top3_vs_6th <= 3.8:
         score -= 10.0
 
-    # 3. 展開の読みやすさ＆4角以降の勢い（◎○両方の粘り・伸び）
     dom_pace_pct = max(pace_pct.get("high", 33), pace_pct.get("middle", 34), pace_pct.get("slow", 33))
     if dom_pace_pct >= 62:
         score += 4.0
@@ -1912,6 +2040,18 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""
     elif axis_adj_1 <= -1.0:
         score -= 3.5
 
+    # 【案4】能力1位 × 近5走安定度1位の一致／不一致を信頼度へ反映
+    axis_stab_1 = float(honmei.get("axisStabilityScore", 5.0))
+    if is_axis_aligned:
+        score += 3.5
+    elif is_axis_misaligned:
+        score -= 5.0
+
+    if axis_stab_1 >= 7.5:
+        score += 2.0
+    elif axis_stab_1 <= 4.2:
+        score -= 4.5
+
     stretch_1 = float(honmei.get("stretchScore", 5.0))
     stretch_2 = float(taikou.get("stretchScore", 5.0))
     if stretch_1 >= 6.8 and stretch_2 >= 6.0:
@@ -1921,7 +2061,6 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""
     elif stretch_1 <= 4.0:
         score -= 8.0
 
-    # 4. 不確定要素への厳格な減点（過去走不足・多頭数・2歳/未勝利/新馬）
     avg_past = sum(len(h.get("pastRuns", [])) for h in horses) / max(1, n_horses)
     top3_min_past = min(len(honmei.get("pastRuns", [])), len(taikou.get("pastRuns", [])), len(tanana.get("pastRuns", [])))
     if avg_past < 1.8 or top3_min_past < 2:
@@ -1941,7 +2080,7 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""
     if is_upset_race:
         score -= 5.0
 
-    # Sランク(90+)の厳格ゲート：◎と○▲の両方が抜けており、断層・過去走数が揃った場合のみ解禁
+    # Sランク(90+)の厳格ゲート：能力×安定度の不一致・不安定軸はS昇格をブロック
     can_be_90plus = (
         place_r1 >= 65.0
         and win_r1 >= 25.0
@@ -1952,17 +2091,19 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""
         and top3_min_past >= 3
         and stretch_1 >= 5.8
         and axis_adj_1 >= -0.8
+        and axis_stab_1 >= 6.0
+        and (not is_axis_misaligned)
         and not any(k in r_txt for k in ("新馬", "未勝利"))
     )
     if not can_be_90plus:
         score = min(score, 84.0)
 
-    # A+買い目対象(85+)の厳格ゲート：相手○▲の安定感または上位3頭の断層が不十分な混戦は84点止まり
     can_be_85plus = (
         place_r1 >= 56.0
         and opp_place_avg >= 36.0
         and top3_vs_6th >= 3.2
         and avg_past >= 2.2
+        and axis_stab_1 >= 5.0
     )
     if not can_be_85plus:
         score = min(score, 83.0)
@@ -1986,10 +2127,6 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""
 
 
 def allocate_dutching_kelly(bet_groups, total_budget=1000):
-    """
-    本線重視のダッチング＆マイルドケリー配分（合計1,000円）。
-    大穴1点に予算を吸い取られず、的中確率の高い本線（馬連・ワイド・三連複）を厚く保つ。
-    """
     if not bet_groups:
         return []
 
@@ -2132,11 +2269,16 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
         style = h.get("style", "先行")
         waku = int(h.get("waku", 4))
 
-        # 全クラス共通・絶対能力指数（基準馬=100）をメイン軸(65〜70%)に据える
         abs_idx = calc_absolute_ability_index(
             h, race_class_base=race_class_base, horse_features=horse_features,
             straight_type=straight_type, is_dirt=is_dirt
         )
+        feat = (horse_features or {}).get(_norm_horse_name(h.get("name", "")), {})
+        stab_score, stab_tag, stab_meta = calc_axis_stability_score(h, feat=feat)
+        h["axisStabilityScore"] = stab_score
+        h["axisStabilityTag"] = stab_tag
+        h["axisStabilityMeta"] = stab_meta
+
         pace_adj = pace_favor.get(style, 0.0)
         stretch_flow_adj = (float(h.get("stretchScore", 5.0)) - 5.0) * (0.40 if straight_type == "long" else 0.28)
 
@@ -2224,19 +2366,56 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
 
     is_high_pace_collapse = (front_cnt >= 4) and (pace_pct["high"] >= 35 or pace_label == "差し有利ハイペース")
 
-    # 純粋な実力スコア順で◎○▲を決定（オッズやEVの低さで実力1位を降格させない）
+    # 1) まず純粋な総合実力スコア順で並べる
     ranked = sorted(horses, key=lambda x: x["totalScore"], reverse=True)
+    ability_top_num = ranked[0]["num"] if ranked else 0
+
+    # 2) 【案1】総合上位3頭の中で「近5走安定度」が明確に優れる馬が僅差にいれば◎へ繰り上げ
+    top3_pool = ranked[:min(3, len(ranked))]
+    stability_top_in_top3 = max(top3_pool, key=lambda x: (x.get("axisStabilityScore", 5.0), x["totalScore"])) if top3_pool else None
+
+    axis_promoted_by_stability = False
+    if len(ranked) >= 2 and stability_top_in_top3 is not None and stability_top_in_top3["num"] != ranked[0]["num"]:
+        top1 = ranked[0]
+        score_gap = top1["totalScore"] - stability_top_in_top3["totalScore"]
+        stab_gap = float(stability_top_in_top3.get("axisStabilityScore", 5.0)) - float(top1.get("axisStabilityScore", 5.0))
+        if (
+            score_gap <= 1.8
+            and stab_gap >= 1.5
+            and float(stability_top_in_top3.get("axisStabilityScore", 5.0)) >= 6.8
+            and len(stability_top_in_top3.get("pastRuns", [])) >= 3
+        ):
+            ranked.remove(stability_top_in_top3)
+            ranked.insert(0, stability_top_in_top3)
+            axis_promoted_by_stability = True
 
     honmei = ranked[0]
     taikou = ranked[1] if len(ranked) > 1 else ranked[0]
     tanana = ranked[2] if len(ranked) > 2 else taikou
+
+    # 3) 【案4】能力1位 × 近5走安定度1位の一致判定
+    honmei_stab = float(honmei.get("axisStabilityScore", 5.0))
+    best_top3_stab = float(stability_top_in_top3.get("axisStabilityScore", 5.0)) if stability_top_in_top3 else honmei_stab
+    is_axis_aligned = (
+        honmei["num"] == ability_top_num
+        and stability_top_in_top3 is not None
+        and honmei["num"] == stability_top_in_top3["num"]
+        and honmei_stab >= 6.2
+    )
+    is_axis_misaligned = (
+        honmei_stab < 5.2
+        or (
+            stability_top_in_top3 is not None
+            and honmei["num"] != stability_top_in_top3["num"]
+            and (best_top3_stab - honmei_stab) >= 1.2
+        )
+    )
 
     by_index = sorted(horses, key=lambda x: x["indexScore"], reverse=True)
     top6_ability_nums = {x["num"] for x in by_index[:6]}
     top6_total_nums = {x["num"] for x in ranked[:6]}
 
     remaining = ranked[3:] if len(ranked) > 3 else []
-    # ☆穴馬は「実力がある程度伴う（指数上位8頭以内or動画特注）」中穴から選出（極端な能力不足馬を避ける）
     top8_ability_nums = {x["num"] for x in by_index[:8]}
     ana_candidates = [
         h for h in remaining
@@ -2263,9 +2442,6 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
     star_horse = ana_candidates[0] if ana_candidates else (ranked[3] if len(ranked) > 3 else tanana)
     himo_pool = [h for h in ranked[3:] if h["num"] != star_horse["num"]]
 
-    # 人気上位と実力上位を完全分離：
-    # ・実力上位（絶対能力指数または総合実力スコアが上位6頭以内）の馬はオッズ・EVに関係なく絶対に消さない。
-    # ・「人気上位（1〜3番人気）なのに実力スコア自体が下位（7位以下）」の過剰人気馬だけを危険な人気馬として除外。
     danger_pop_lines = []
     danger_nums = set()
 
@@ -2296,7 +2472,6 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
             f"【過剰人気・実力下位】{h['num']}番{h['name']}({h['popularity']}番人気/{h['odds']}倍): {reason_txt}のため消し"
         )
 
-    # ヒモ（△）は純粋な実力スコア順で上位から選出（人気バイアスを入れない）
     himo_horses = [h for h in himo_pool if h["num"] not in danger_nums][:4]
 
     by_pace = sorted(
@@ -2416,19 +2591,6 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
                             combos.append(_combo_trio(key[0], key[1], key[2]))
         return combos
 
-    def _trio_1axis_combos(axis, opps):
-        seen = set()
-        combos = []
-        for i in range(len(opps)):
-            for j in range(i + 1, len(opps)):
-                a, b, c = axis, opps[i], opps[j]
-                if len({a, b, c}) == 3:
-                    key = tuple(sorted([a, b, c]))
-                    if key not in seen:
-                        seen.add(key)
-                        combos.append(_combo_trio(key[0], key[1], key[2]))
-        return combos
-
     def _make_group(name, combos, priority=1.0):
         pts = max(1, len(combos))
         inv_sum = sum(1.0 / max(c[0], 1.01) for c in combos)
@@ -2449,7 +2611,6 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
         opps_ordered = _uniq(opps_ordered + all_fallback_nums)
 
     h4 = himo_nums[0] if len(himo_nums) >= 1 else (opps_ordered[2] if len(opps_ordered) > 2 else hs)
-    h5 = himo_nums[1] if len(himo_nums) >= 2 else (opps_ordered[3] if len(opps_ordered) > 3 else hs)
 
     ability_gap = honmei["indexScore"] - taikou["indexScore"]
     z_gap_1_2 = honmei["zScore"] - taikou["zScore"]
@@ -2458,6 +2619,7 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
     is_dominant_1strong = (
         (ability_gap >= 3.2 or z_gap_1_2 >= 3.5 or (o1 <= 3.5 and honmei["simWinRate"] >= 22.0))
         and o1 <= 5.0
+        and not axis_promoted_by_stability
     )
     is_upset_race = (
         o1 >= 8.0
@@ -2465,27 +2627,31 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
         or (is_high_pace_collapse and o1 >= 5.5)
     )
 
-    conf_rank, conf_score = calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=race_data.get("raceName", ""))
+    conf_rank, conf_score = calc_honest_confidence(
+        horses, ranked, pace_pct, is_upset_race,
+        race_name=race_data.get("raceName", ""),
+        is_axis_aligned=is_axis_aligned,
+        is_axis_misaligned=is_axis_misaligned,
+    )
 
     is_extra_buy = (conf_rank == "S" and conf_score >= 90)
     extra_buy_reason = ""
     if is_extra_buy:
         extra_buy_reason = (
             f"🔥【追加購入推奨・ジェミ特選】信頼度S({conf_score}点)の絶対的自信レース！"
-            f"基準馬{bench['name']}(100)比で絶対能力指数{honmei['indexScore']}の◎{h1}番{honmei['name']}が"
-            f"試走3着内率({honmei['simPlaceRate']}%)・4角以降の勢い({honmei.get('stretchTag', '')})ともに抜けており、"
-            f"通常予算(1,000円)に加えての追加購入をおすすめします。"
+            f"基準馬{bench['name']}(100)比で絶対能力指数{honmei['indexScore']}・近5走安定度{honmei_stab}の◎{h1}番{honmei['name']}が"
+            f"能力×安定度とも最上位で、通常予算(1,000円)に加えての追加購入をおすすめします。"
         )
 
     h1_stretch = honmei.get("stretchTag", "直線標準")
+    h1_stab_tag = honmei.get("axisStabilityTag", "安定度標準")
     bench_desc = f"基準馬{bench['name']}(100)対比で絶対能力指数{honmei['indexScore']}"
-    is_high_conf = (conf_score >= 85)  # 自信レース(A85+ / S90+)は三連複の割合を引き上げる
+    is_high_conf = (conf_score >= 85)
 
     core_opps = _uniq([x for x in [h2, h3] if x != h1])[:2]
     bet_groups = []
 
     if is_dominant_1strong:
-        # 1強型：ワイド＋馬単のダブル的中を軸にしつつ、自信レース(85+)は三連複の割合を引き上げる
         if is_high_conf:
             strategy_name = "1強・ワイド＆馬単＋三連複厚め型"
             col3 = _uniq([x for x in core_opps + [h4, hs] + opps_ordered if x != h1])[:4]
@@ -2501,7 +2667,7 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
             ]
             comment = (
                 f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
-                f"{bench_desc}・直近3走の勢い({h1_stretch})が抜けた◎{h1}番{honmei['name']}({honmei['style']})が1強。"
+                f"{bench_desc}・{h1_stab_tag}・勢い({h1_stretch})が抜けた◎{h1}番{honmei['name']}({honmei['style']})が1強。"
                 f"信頼度{conf_rank}({conf_score}点)の自信レースのため、○{h2}番・▲{h3}番への【ワイド＆馬単ダブル的中】を押さえつつ、"
                 f"配当妙味の高い【三連複F({len(trio_combos)}点)】の比率を高めてトリプル的中を狙う。"
             )
@@ -2521,12 +2687,11 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
             ]
             comment = (
                 f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
-                f"{bench_desc}・直近3走の勢い({h1_stretch})が抜けた◎{h1}番{honmei['name']}({honmei['style']})が1強。"
+                f"{bench_desc}・{h1_stab_tag}・勢い({h1_stretch})が抜けた◎{h1}番{honmei['name']}({honmei['style']})が1強。"
                 f"○{h2}番(指数{taikou['indexScore']})・▲{h3}番(指数{tanana['indexScore']})への【ワイド本線＋馬単本線】を厚めに重ねてダブル的中を狙い、"
                 f"厳選【三連複F({len(trio_combos)}点)】で上乗せを図る。"
             )
     elif is_upset_race:
-        # 波乱型：同じ相手へのワイド＋馬連で高配当ダブル的中を狙い、自信度に応じて三連複を可変
         if is_high_conf:
             strategy_name = "波乱・ワイド＆馬連＋三連複厚め型"
             col3 = _uniq([x for x in core_opps + [hs, h4] + opps_ordered if x != h1])[:4]
@@ -2542,7 +2707,7 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
             ]
             comment = (
                 f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
-                f"波乱含みだが信頼度{conf_rank}({conf_score}点)の自信戦。{bench_desc}・直近3走の勢い({h1_stretch})で最上位の◎{h1}番{honmei['name']}({honmei['style']})が軸。"
+                f"波乱含みだが信頼度{conf_rank}({conf_score}点)の自信戦。{bench_desc}・{h1_stab_tag}の◎{h1}番{honmei['name']}({honmei['style']})が軸。"
                 f"○{h2}番・▲{h3}番への【ワイド＆馬連ダブル的中】を確保しつつ、高配当の【三連複F({len(trio_combos)}点)】の比率を高めて大きく狙う。"
             )
         else:
@@ -2561,12 +2726,11 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
             ]
             comment = (
                 f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
-                f"波乱含みの一戦だが、{bench_desc}・直近3走の勢い({h1_stretch})で最上位の◎{h1}番{honmei['name']}({honmei['style']})が軸。"
+                f"波乱含みの一戦だが、{bench_desc}・{h1_stab_tag}の◎{h1}番{honmei['name']}({honmei['style']})が軸。"
                 f"実力上位○{h2}番・▲{h3}番への【ワイド本線＋同相手馬連】を厚めに組んで的中率と爆発力を両立しつつ、"
                 f"穴☆{hs}番を絡めた厳選【三連複F({len(trio_combos)}点)】で高配当を狙う。"
             )
     else:
-        # 堅実型：ワイド＋馬連のダブル的中が基本、自信レース(85+)は三連複の割合を厚くする
         if is_high_conf:
             strategy_name = "堅実・ワイド＆馬連＋三連複厚め型"
             col3 = _uniq([x for x in core_opps + [h4, hs] + opps_ordered if x != h1])[:4]
@@ -2582,7 +2746,7 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
             ]
             comment = (
                 f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
-                f"信頼度{conf_rank}({conf_score}点)の勝負レース！{bench_desc}・直近3走の勢い({h1_stretch})が光る◎{h1}番{honmei['name']}({honmei['style']})が軸。"
+                f"信頼度{conf_rank}({conf_score}点)の勝負レース！{bench_desc}・{h1_stab_tag}が光る◎{h1}番{honmei['name']}({honmei['style']})が軸。"
                 f"実力上位○{h2}番(指数{taikou['indexScore']})・▲{h3}番(指数{tanana['indexScore']})への【ワイド＆馬連ダブル】で手堅く押さえつつ、"
                 f"配当妙味の高い【三連複F({len(trio_combos)}点)】の比率を高めて大きく回収を狙う。"
             )
@@ -2602,10 +2766,15 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
             ]
             comment = (
                 f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
-                f"{bench_desc}・直近3走の勢い({h1_stretch})と試走3着内率{honmei['simPlaceRate']}%が光る◎{h1}番{honmei['name']}({honmei['style']})が軸。"
+                f"{bench_desc}・{h1_stab_tag}と試走3着内率{honmei['simPlaceRate']}%が光る◎{h1}番{honmei['name']}({honmei['style']})が軸。"
                 f"実力上位○{h2}番(指数{taikou['indexScore']})・▲{h3}番(指数{tanana['indexScore']})への【ワイド本線＋同相手馬連】を厚めに絡めてダブル的中を狙い、"
                 f"厳選【三連複F({len(trio_combos)}点)】で跳ねを狙う。"
             )
+
+    if axis_promoted_by_stability:
+        comment += f"（※能力僅差のため近5走安定度{honmei_stab}の{h1}番を軸◎へ繰り上げ）"
+    elif is_axis_aligned:
+        comment += f"（能力1位×近5走安定度1位が一致した堅実軸）"
 
     if conf_score < 35:
         comment += f"（※上位の能力差が極めて小さい大混戦・信頼度{conf_score}点のため、無理な厚張りは禁物）"
@@ -2621,7 +2790,7 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
     for fh in [honmei, taikou, tanana, star_horse]:
         vb = float(fh.get("videoBonus", 0.0))
         vm = str(fh.get("videoMemo", "")).strip()
-        if vb >= 1.5 or vm:
+        if vb >= 1.2 or vm:
             tag_memo = vm or "前走不利・距離ロスによる巻き返し期待"
             video_notes.append(f"【動画・定性特注】{fh['num']}番{fh['name']}({fh['markJemi']} / 能力+{vb:.1f}点): {tag_memo}")
 
@@ -2665,6 +2834,8 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
     race_data["strategyTag"] = strategy_tag
     race_data["confidence"] = conf_rank
     race_data["confidenceScore"] = conf_score
+    race_data["isAxisAligned"] = is_axis_aligned
+    race_data["axisPromotedByStability"] = axis_promoted_by_stability
     race_data["isBuyTarget"] = is_buy_target_race(r_num_val, conf_score)
     race_data["isEarlyPick"] = (r_num_val <= 8 and conf_score >= MIN_BUY_SCORE_EARLY)
     race_data["extraBuyRecommended"] = is_extra_buy
@@ -2760,7 +2931,7 @@ def build_win5_prediction(races, all_win5_sets=None, jra_win5_targets=None):
         })
 
     summary_title = f"【AI厳選WIN5戦略】計{total_combos}点 (実力突出1頭固定×2戦 + 2頭押さえ×3戦) / 予算{total_combos*100}円"
-    concept_str = "全クラス共通の絶対能力指数（基準馬100対比）と直近3走の伸び・粘りを軸に、人気に惑わされず純粋な実力上位馬を選出。"
+    concept_str = "全クラス共通の絶対能力指数（基準馬100対比）と近5走安定度・不利救済を軸に、人気に惑わされず純粋な実力上位馬を選出。"
 
     return {
         "title": summary_title,
@@ -2779,7 +2950,7 @@ def build_win5_prediction(races, all_win5_sets=None, jra_win5_targets=None):
 
 
 def main():
-    print("🚀 ジェミ予想 AI Predictor 進化版データ生成（全クラス共通・基準馬100絶対能力指数＋実力本位最適化）を開始します...")
+    print("🚀 ジェミ予想 AI Predictor 進化版データ生成（近5走軸安定度＋不利救済＋能力×安定度一致ゲート）を開始します...")
     stats_obj = build_complete_stats()
     horse_features = load_horse_features()
     model_weights, venue_bias = load_model_weights()
