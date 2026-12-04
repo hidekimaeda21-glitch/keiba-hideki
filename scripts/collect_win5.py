@@ -155,32 +155,40 @@ def fetch_netkeiba_win5_info():
     return win5_sets, carryover
 
 
-def get_next_win5_date_str():
+def get_next_win5_date_str(jra_by_md=None):
+    """
+    2026年4月からのWIN5土曜日通年発売・祝日開催に対応。
+    現在時刻から最も近いJRA公式WIN5発売開催日（当日16時前なら当日、16時以降なら翌開催日）を返す。
+    """
     now = datetime.datetime.now(JST)
-    wd = now.weekday()  # Mon=0 ... Sun=6
-    if wd == 6 and now.hour < 16:
-        target = now
-    else:
-        days_to_sun = (6 - wd) % 7
-        if days_to_sun == 0:
-            days_to_sun = 7
-        target = now + datetime.timedelta(days=days_to_sun)
-    return target.strftime("%Y%m%d"), target
+    start_offset = 0 if now.hour < 16 else 1
+
+    # 1) JRA公式WIN5対象レース一覧に掲載されている直近開催日を最優先で採用（土・日・祝すべて対応）
+    if jra_by_md:
+        for offset in range(start_offset, 15):
+            cand = now + datetime.timedelta(days=offset)
+            if (cand.month, cand.day) in jra_by_md:
+                return cand.strftime("%Y%m%d"), cand
+
+    # 2) フォールバック: 直近の土曜・日曜
+    for offset in range(start_offset, 8):
+        cand = now + datetime.timedelta(days=offset)
+        if cand.weekday() in (5, 6):
+            return cand.strftime("%Y%m%d"), cand
+    return now.strftime("%Y%m%d"), now
 
 
 def discover_win5_race_ids():
-    """対象日曜日(d_str)の開催レース一覧とJRA公式WIN5日程を最優先で照合し、土曜レースの混入を防ぐ"""
+    """直近のWIN5発売開催日（土・日・祝すべて対応）のレース一覧とJRA公式WIN5日程を照合"""
     jra_by_md = fetch_jra_win5_schedule()
     nk_sets, carryover = fetch_netkeiba_win5_info()
-    d_str, dt_obj = get_next_win5_date_str()
+    d_str, dt_obj = get_next_win5_date_str(jra_by_md=jra_by_md)
 
-    # 1) 対象日曜日(d_str)の開催レースID一覧を取得（他曜日の混入を物理的に遮断）
     list_url = f"https://race.netkeiba.com/top/race_list_sub.html?kaisai_date={d_str}"
     html = fetch_html(list_url, default_enc="utf-8")
     r_ids = sorted(list(set(re.findall(r"race_id=(\d{12})", html or ""))))
     day_id_set = set(r_ids)
 
-    # 2) 最優先: JRA公式WIN5日程（月日×場×R番号）と対象日曜日のrace_idを完全照合
     if r_ids:
         md_key = (dt_obj.month, dt_obj.day)
         jra_targets = jra_by_md.get(md_key)
@@ -190,13 +198,11 @@ def discover_win5_race_ids():
             if len(matched) == 5:
                 return d_str, dt_obj, matched, carryover
 
-    # 3) 次点: netkeiba WIN5候補のうち、全5レースが対象日曜日(day_id_set)に属するセットのみ採用
     if day_id_set and nk_sets:
         for cand in nk_sets:
             if len(cand) == 5 and all(rid in day_id_set for rid in cand):
                 return d_str, dt_obj, cand, carryover
 
-    # 4) フォールバック: 対象日曜日の10R〜11Rから後半5レースを選出
     if r_ids:
         cands = [rid for rid in r_ids if int(rid[-2:]) in (10, 11)]
         cands.sort(key=lambda x: (int(x[-2:]), x))
@@ -752,7 +758,7 @@ def main():
         grade, verdict, rec_budget = judge_week_grade(legs, budgets_out, carryover=carryover)
     else:
         budgets_out = {}
-        grade, verdict, rec_budget = "C", "出馬表確定待ち（土曜夕方〜日曜朝に自動更新されます）", 3600
+        grade, verdict, rec_budget = "C", "出馬表確定待ち（金曜夕方〜当日朝に自動更新されます）", 3600
 
     out_obj = {
         "targetDate": target_date_disp,
