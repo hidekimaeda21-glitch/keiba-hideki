@@ -1,5 +1,316 @@
 [
   {
+    "date": "2026-12-05 16:34",
+    "racesEvaluated": 13,
+    "beforeTop3Rate": 33.3,
+    "afterTop3Rate": 30.8,
+    "beforeWinInTop3": 30.8,
+    "afterWinInTop3": 30.8,
+    "weightChanges": {
+      "w_abs_index": 0.0,
+      "w_stretch": -0.074,
+      "w_pace": 0.005,
+      "w_sim": -0.133,
+      "w_closer_bias": -0.025,
+      "w_front_hold": 0.021,
+      "w_inner_frame": 0.024
+    },
+    "updatedWeights": {
+      "w_abs_index": 0.85,
+      "w_stretch": 0.926,
+      "w_pace": 0.994,
+      "w_sim": 0.65,
+      "w_closer_bias": 0.946,
+      "w_front_hold": 1.049,
+      "w_inner_frame": 0.99
+    },
+    "venueBias": {
+      "東京_ダ": 0.043,
+      "東京_芝": 0.086,
+      "中山_芝": -0.008,
+      "中山_ダ": 0.005,
+      "阪神_ダ": -0.021,
+      "阪神_芝": 0.092,
+      "中京_芝": 0.026,
+      "中京_ダ": 0.029
+    },
+    "raceDiagnostics": [
+      {
+        "raceId": "202606050109",
+        "race": "中山9R 葉牡丹賞",
+        "predTop3": [
+          3,
+          6,
+          8
+        ],
+        "actualTop3": [
+          3,
+          7,
+          4
+        ],
+        "honmei": "3番ホウオウワールド(1着)",
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      },
+      {
+        "raceId": "202606050110",
+        "race": "中山10R 鹿島特別",
+        "predTop3": [
+          1,
+          2,
+          8
+        ],
+        "actualTop3": [
+          4,
+          1,
+          11
+        ],
+        "honmei": "1番ドゥマーヴェリック(2着)",
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      },
+      {
+        "raceId": "202606050111",
+        "race": "中山11R ステイヤーズS",
+        "predTop3": [
+          3,
+          9,
+          13
+        ],
+        "actualTop3": [
+          9,
+          8,
+          12
+        ],
+        "honmei": "9番ローシャムパーク(1着)",
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      },
+      {
+        "raceId": "202606050112",
+        "race": "中山12R 3歳以上2勝クラス",
+        "predTop3": [
+          2,
+          7,
+          8
+        ],
+        "actualTop3": [
+          1,
+          2,
+          4
+        ],
+        "honmei": "8番ホワイトドラゴン(9着)",
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "内枠有利の馬場バイアス（1〜3着が内枠集中）"
+        ]
+      },
+      {
+        "raceId": "202609050107",
+        "race": "阪神7R 3歳以上1勝クラス",
+        "predTop3": [
+          3,
+          4,
+          7
+        ],
+        "actualTop3": [
+          7,
+          6,
+          11
+        ],
+        "honmei": "4番アチーヴァー(6着)",
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "稍",
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      },
+      {
+        "raceId": "202609050109",
+        "race": "阪神9R 3歳以上2勝クラス",
+        "predTop3": [
+          11,
+          12,
+          16
+        ],
+        "actualTop3": [
+          1,
+          4,
+          12
+        ],
+        "honmei": "12番キャッチアシーフ(3着)",
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "稍",
+        "gapReasons": [
+          "内枠有利の馬場バイアス（1〜3着が内枠集中）"
+        ]
+      },
+      {
+        "raceId": "202609050110",
+        "race": "阪神10R 妙見山S",
+        "predTop3": [
+          2,
+          12,
+          14
+        ],
+        "actualTop3": [
+          6,
+          8,
+          9
+        ],
+        "honmei": "14番クロナ(12着)",
+        "hitInTop3": 0,
+        "actualPace": "-",
+        "actualBaba": "稍",
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      },
+      {
+        "raceId": "202609050111",
+        "race": "阪神11R 鳴尾記念",
+        "predTop3": [
+          6,
+          14,
+          15
+        ],
+        "actualTop3": [
+          5,
+          1,
+          10
+        ],
+        "honmei": "15番サトノシャイニング(7着)",
+        "hitInTop3": 0,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "内枠有利の馬場バイアス（1〜3着が内枠集中）"
+        ]
+      },
+      {
+        "raceId": "202609050112",
+        "race": "阪神12R 3歳以上1勝クラス",
+        "predTop3": [
+          5,
+          7,
+          9
+        ],
+        "actualTop3": [
+          6,
+          5,
+          12
+        ],
+        "honmei": "9番マイリトルヒーロー(5着)",
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      },
+      {
+        "raceId": "202607040109",
+        "race": "中京9R こうやまき賞",
+        "predTop3": [
+          3,
+          7,
+          8
+        ],
+        "actualTop3": [
+          4,
+          8,
+          3
+        ],
+        "honmei": "7番スーサンコルティナ(5着)",
+        "hitInTop3": 2,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      },
+      {
+        "raceId": "202607040110",
+        "race": "中京10R 中京日経賞",
+        "predTop3": [
+          6,
+          8,
+          9
+        ],
+        "actualTop3": [
+          1,
+          8,
+          5
+        ],
+        "honmei": "8番アンティスマ(2着)",
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "内枠有利の馬場バイアス（1〜3着が内枠集中）"
+        ]
+      },
+      {
+        "raceId": "202607040111",
+        "race": "中京11R 飛騨S",
+        "predTop3": [
+          1,
+          2,
+          9
+        ],
+        "actualTop3": [
+          8,
+          3,
+          5
+        ],
+        "honmei": "1番アウフヘーベン(4着)",
+        "hitInTop3": 0,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      },
+      {
+        "raceId": "202607040112",
+        "race": "中京12R 3歳以上1勝クラス",
+        "predTop3": [
+          1,
+          8,
+          18
+        ],
+        "actualTop3": [
+          11,
+          1,
+          14
+        ],
+        "honmei": "1番フロンティエール(2着)",
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "良",
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-11-30 19:50",
     "racesEvaluated": 6,
     "beforeTop3Rate": 27.8,
