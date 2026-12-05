@@ -22,10 +22,15 @@ VENUE_MAP = {
 
 WEEKDAY_JP = ["月", "火", "水", "木", "金", "土", "日"]
 
-# 既存ジェミ予想（today.json / stats.json等）とは完全分離。horse_features.jsonのみ読み取り専用で参照。
+# 既存ジェミ予想とは完全分離。horse_features.json / model_weights.json のみ読み取り専用で参照。
 HORSE_FEATURES_PATH = "data/horse_features.json"
+MODEL_WEIGHTS_PATH = "data/model_weights.json"
 WIN5_DATA_PATH = "data/win5_data.json"
 BUDGET_TIERS = [800, 1600, 3600, 7200, 14400]
+
+# ② 騎手力評価（リーディング上位・大舞台で勝ち切る力の高いトップ騎手）
+TOP_JOCKEYS_S = ("ルメール", "川田", "モレイラ", "レーン", "ムーア", "Ｃデムー", "Cデムー")
+TOP_JOCKEYS_A = ("戸崎", "松山", "坂井", "横山武", "武豊", "岩田望", "Ｍデムー", "Mデムー", "マーカン", "菅原明", "西村淳", "鮫島駿", "横山典")
 
 STANDARD_TIMES_TURF = {
     1000: 56.2, 1200: 68.5, 1400: 81.2, 1500: 88.0, 1600: 93.8,
@@ -78,6 +83,22 @@ def load_horse_features_readonly(path=HORSE_FEATURES_PATH):
         return {}
 
 
+def load_venue_bias_readonly(path=MODEL_WEIGHTS_PATH):
+    """③ ジェミ予想側が学習した競馬場別バイアス(venueBias)を読み取り専用で参照"""
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+        if isinstance(raw, dict) and isinstance(raw.get("venueBias"), dict):
+            vb = {str(k): float(v) for k, v in raw["venueBias"].items()}
+            print(f"  -> 学習済み馬場バイアス読み込み完了: {len(vb)}コース")
+            return vb
+    except Exception:
+        pass
+    return {}
+
+
 def load_existing_win5_history(path=WIN5_DATA_PATH):
     default_hist = {
         "totalWeeks": 0,
@@ -97,6 +118,157 @@ def load_existing_win5_history(path=WIN5_DATA_PATH):
     except Exception:
         pass
     return default_hist
+
+
+def get_course_detailed_profile(venue, course_str):
+    """① JRA全競馬場・芝/ダ・距離ごとのコース物理特性（枠順・差し有利度・急坂）"""
+    c_str = str(course_str or "芝1600m")
+    is_dirt = "ダ" in c_str
+    m_dist = re.search(r"(\d{3,4})", c_str)
+    dist = int(m_dist.group(1)) if m_dist else 1600
+
+    prof = {
+        "closer_bias": 0.0,
+        "straight_type": "middle",
+        "frame_bias": 0.0,
+        "steep_hill": venue in ("中山", "阪神", "中京"),
+        "turf_start": False,
+    }
+
+    if not is_dirt:
+        if venue == "東京":
+            if dist == 1400:
+                prof.update({"closer_bias": -0.3, "straight_type": "long", "frame_bias": 0.3})
+            elif dist == 1600:
+                prof.update({"closer_bias": 1.0, "straight_type": "long", "frame_bias": 0.2})
+            elif dist == 1800:
+                prof.update({"closer_bias": 0.7, "straight_type": "long", "frame_bias": 0.2})
+            elif dist == 2000:
+                prof.update({"closer_bias": -0.6, "straight_type": "long", "frame_bias": 1.0})
+            elif dist == 2400:
+                prof.update({"closer_bias": 0.5, "straight_type": "long", "frame_bias": 0.5})
+            elif dist >= 2500:
+                prof.update({"closer_bias": 0.9, "straight_type": "long", "frame_bias": 0.2})
+            else:
+                prof.update({"closer_bias": 0.8, "straight_type": "long", "frame_bias": 0.3})
+        elif venue == "中山":
+            if dist == 1200:
+                prof.update({"closer_bias": -0.7, "straight_type": "short", "frame_bias": 0.8})
+            elif dist == 1600:
+                prof.update({"closer_bias": -0.6, "straight_type": "short", "frame_bias": 1.0})
+            elif dist == 1800:
+                prof.update({"closer_bias": -1.1, "straight_type": "short", "frame_bias": 1.0})
+            elif dist == 2000:
+                prof.update({"closer_bias": 0.4, "straight_type": "short", "frame_bias": 0.4})
+            elif dist == 2200:
+                prof.update({"closer_bias": -0.2, "straight_type": "short", "frame_bias": 0.3})
+            elif dist >= 2500:
+                prof.update({"closer_bias": -0.4, "straight_type": "short", "frame_bias": 0.8})
+            else:
+                prof.update({"closer_bias": -0.7, "straight_type": "short", "frame_bias": 0.6})
+        elif venue == "阪神":
+            if dist == 1200:
+                prof.update({"closer_bias": -1.0, "straight_type": "short", "frame_bias": 0.9})
+            elif dist == 1400:
+                prof.update({"closer_bias": -0.6, "straight_type": "middle", "frame_bias": 0.8})
+            elif dist == 1600:
+                prof.update({"closer_bias": -0.2, "straight_type": "long", "frame_bias": 0.2})
+            elif dist == 1800:
+                prof.update({"closer_bias": 0.5, "straight_type": "long", "frame_bias": 0.0})
+            elif dist == 2000:
+                prof.update({"closer_bias": -0.8, "straight_type": "short", "frame_bias": 0.8})
+            elif dist == 2200:
+                prof.update({"closer_bias": 0.5, "straight_type": "middle", "frame_bias": 0.2})
+            elif dist >= 2400:
+                prof.update({"closer_bias": 1.0, "straight_type": "long", "frame_bias": 0.1})
+            else:
+                prof.update({"closer_bias": 0.2, "straight_type": "middle", "frame_bias": 0.3})
+        elif venue == "中京":
+            if dist == 1200:
+                prof.update({"closer_bias": -0.3, "straight_type": "long", "frame_bias": 0.8})
+            elif dist == 1400:
+                prof.update({"closer_bias": 0.8, "straight_type": "long", "frame_bias": 0.8})
+            elif dist == 1600:
+                prof.update({"closer_bias": -0.4, "straight_type": "long", "frame_bias": 0.9})
+            elif dist == 2000:
+                prof.update({"closer_bias": -0.9, "straight_type": "long", "frame_bias": 0.7})
+            elif dist >= 2200:
+                prof.update({"closer_bias": 0.8, "straight_type": "long", "frame_bias": 0.5})
+            else:
+                prof.update({"closer_bias": 0.4, "straight_type": "long", "frame_bias": 0.7})
+        elif venue == "京都":
+            if dist == 1200:
+                prof.update({"closer_bias": -1.0, "straight_type": "short", "frame_bias": 0.9})
+            elif dist == 1400:
+                prof.update({"closer_bias": 0.3, "straight_type": "long", "frame_bias": 0.3})
+            elif dist == 1600:
+                prof.update({"closer_bias": 0.8, "straight_type": "long", "frame_bias": 0.4})
+            elif dist == 1800:
+                prof.update({"closer_bias": 0.8, "straight_type": "long", "frame_bias": 0.1})
+            elif dist == 2000:
+                prof.update({"closer_bias": -0.9, "straight_type": "short", "frame_bias": 0.8})
+            elif dist in (2200, 2400):
+                prof.update({"closer_bias": 0.4, "straight_type": "long", "frame_bias": 0.2})
+            elif dist >= 3000:
+                prof.update({"closer_bias": 0.0, "straight_type": "long", "frame_bias": 1.0})
+            else:
+                prof.update({"closer_bias": 0.2, "straight_type": "middle", "frame_bias": 0.3})
+        elif venue == "新潟":
+            prof.update({"closer_bias": 1.1 if dist >= 1600 else 0.5, "straight_type": "long", "frame_bias": 0.1})
+        elif venue in ("福島", "小倉", "札幌", "函館"):
+            prof.update({"closer_bias": -0.9, "straight_type": "short", "frame_bias": 0.7})
+    else:
+        if venue == "東京":
+            if dist == 1300:
+                prof.update({"closer_bias": -0.9, "straight_type": "long", "frame_bias": 0.6})
+            elif dist == 1400:
+                prof.update({"closer_bias": 0.7, "straight_type": "long", "frame_bias": -0.2})
+            elif dist == 1600:
+                prof.update({"closer_bias": 0.4, "straight_type": "long", "frame_bias": -0.9, "turf_start": True})
+            elif dist >= 2100:
+                prof.update({"closer_bias": -0.7, "straight_type": "long", "frame_bias": 0.2})
+            else:
+                prof.update({"closer_bias": 0.3, "straight_type": "long", "frame_bias": -0.4})
+        elif venue == "中山":
+            if dist == 1200:
+                prof.update({"closer_bias": -0.8, "straight_type": "short", "frame_bias": -1.0, "turf_start": True})
+            elif dist == 1800:
+                prof.update({"closer_bias": -0.5, "straight_type": "short", "frame_bias": -0.4})
+            else:
+                prof.update({"closer_bias": -0.6, "straight_type": "short", "frame_bias": -0.3})
+        elif venue == "阪神":
+            if dist == 1200:
+                prof.update({"closer_bias": -1.1, "straight_type": "short", "frame_bias": -0.9})
+            elif dist == 1400:
+                prof.update({"closer_bias": 0.6, "straight_type": "middle", "frame_bias": -1.0, "turf_start": True})
+            elif dist == 1800:
+                prof.update({"closer_bias": -1.0, "straight_type": "short", "frame_bias": -0.5})
+            elif dist >= 2000:
+                prof.update({"closer_bias": -0.4, "straight_type": "middle", "frame_bias": -0.9, "turf_start": True})
+        elif venue == "中京":
+            if dist == 1200:
+                prof.update({"closer_bias": -0.2, "straight_type": "long", "frame_bias": 0.8})
+            elif dist == 1400:
+                prof.update({"closer_bias": 0.7, "straight_type": "long", "frame_bias": -0.7, "turf_start": True})
+            elif dist == 1800:
+                prof.update({"closer_bias": -0.8, "straight_type": "long", "frame_bias": 0.7})
+            elif dist >= 1900:
+                prof.update({"closer_bias": 0.8, "straight_type": "long", "frame_bias": 0.5})
+        elif venue == "京都":
+            if dist == 1200:
+                prof.update({"closer_bias": -0.9, "straight_type": "short", "frame_bias": -0.3})
+            elif dist == 1400:
+                prof.update({"closer_bias": 0.2, "straight_type": "middle", "frame_bias": -0.9, "turf_start": True})
+            elif dist == 1800:
+                prof.update({"closer_bias": -1.0, "straight_type": "short", "frame_bias": -0.2})
+            elif dist >= 1900:
+                prof.update({"closer_bias": 0.8, "straight_type": "middle", "frame_bias": -0.3})
+        elif venue in ("福島", "小倉", "札幌", "函館"):
+            prof.update({"closer_bias": -1.0, "straight_type": "short", "frame_bias": -0.4})
+        elif venue == "新潟":
+            prof.update({"closer_bias": -0.3, "straight_type": "middle", "frame_bias": -0.4})
+
+    return prof
 
 
 def fetch_jra_win5_schedule():
@@ -156,10 +328,6 @@ def fetch_netkeiba_win5_info():
 
 
 def get_target_win5_dates(jra_by_md=None, max_days=3):
-    """
-    2026年4月からのWIN5土曜日通年発売・祝日開催に対応。
-    今日から直近のWIN5発売開催日（最大3日分）をリストで返す。
-    """
     now = datetime.datetime.now(JST)
     results = []
 
@@ -299,6 +467,17 @@ def _extract_corner_pass(txt):
     return 0, 0
 
 
+def _extract_weight(tr_el):
+    """出馬表の行から斤量(kg)を抽出"""
+    for td in tr_el.select("td"):
+        txt = td.get_text(strip=True)
+        if re.match(r"^\d{2}\.\d$", txt):
+            val = float(txt)
+            if 48.0 <= val <= 64.0:
+                return val
+    return 56.0
+
+
 def parse_win5_race(race_id):
     url_basic = f"https://race.netkeiba.com/race/shutuba.html?race_id={race_id}"
     html = fetch_html(url_basic, default_enc="euc_jp")
@@ -318,6 +497,7 @@ def parse_win5_race(race_id):
     data01 = soup.select_one(".RaceData01").get_text(" ", strip=True) if soup.select_one(".RaceData01") else ""
     data02 = soup.select_one(".RaceData02").get_text(" ", strip=True) if soup.select_one(".RaceData02") else ""
     class_base = _infer_class_base(f"{r_name} {data02}", fallback=77.0 if r_num >= 11 else 71.0)
+    is_handicap = ("ハンデ" in data02) or ("ハンデ" in r_name)
 
     m_time = re.search(r"(\d{1,2}:\d{2})\s*発走", data01)
     start_time = m_time.group(1) if m_time else f"{14 + (r_num - 10)}:50"
@@ -360,6 +540,7 @@ def parse_win5_race(race_id):
                 m_dt = re.search(r"(\d{4})\.(\d{2})\.(\d{2})", pt)
                 d_iso = f"{m_dt.group(1)}-{m_dt.group(2)}-{m_dt.group(3)}" if m_dt else ""
                 m_bb = re.search(r"(良|稍|重|不)", pt)
+                is_steep = any(v in pt for v in ("中山", "阪神", "中京"))
                 runs.append({
                     "rank": rk,
                     "dist": dist,
@@ -373,6 +554,7 @@ def parse_win5_race(race_id):
                     "pass4": p4,
                     "classBase": _infer_class_base(pt, fallback=class_base),
                     "dateStr": d_iso,
+                    "isSteepHill": is_steep,
                 })
             if runs:
                 past_map[nm] = {"runs": runs, "c_pos": c_pos}
@@ -395,6 +577,7 @@ def parse_win5_race(race_id):
         waku = int(waku_el.get_text(strip=True)) if (waku_el and waku_el.get_text(strip=True).isdigit()) else min(8, (uma - 1) // 2 + 1)
         j_el = tr.select_one(".Jockey a, .Jockey")
         jockey = re.sub(r"[▲△☆◇★\s]+", "", j_el.get_text(strip=True))[:4] if j_el else "未定"
+        weight_kg = _extract_weight(tr)
         odds = odds_map.get(uma, 0.0)
         if odds <= 0:
             o_el = tr.select_one("td[class*='Popular'] span, span[id*='odds']")
@@ -416,6 +599,7 @@ def parse_win5_race(race_id):
             "waku": waku,
             "name": h_name,
             "jockey": jockey,
+            "weight": weight_kg,
             "odds": round(odds, 1),
             "style": style,
             "pastRuns": pinfo["runs"],
@@ -432,17 +616,146 @@ def parse_win5_race(race_id):
         "course": course_str,
         "baba": baba,
         "classBase": class_base,
+        "isHandicap": is_handicap,
         "startTime": start_time,
         "horses": horses,
     }
 
 
-def calc_win5_victory_index(h, race_class_base=74.0, is_dirt=False, horse_features=None):
+def calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt):
+    """
+    ① コース特性・枠順・ローテーション・道悪適性 ＋ ② 騎手力・斤量(ハンデ)の統合補正
+    """
+    venue = race_data.get("venue", "東京")
+    course_str = race_data.get("course", "芝1600m")
+    baba_today = race_data.get("baba", "良")
+    race_class_base = float(race_data.get("classBase", 74.0))
+    is_handicap = bool(race_data.get("isHandicap", False))
+
+    c_prof = get_course_detailed_profile(venue, course_str)
+    is_dirt = "ダ" in course_str
+    m_dist = re.search(r"(\d{3,4})", course_str)
+    curr_dist = int(m_dist.group(1)) if m_dist else 1600
+
+    waku = int(h.get("waku", 4) or 4)
+    num = int(h.get("num", 1) or 1)
+    style = str(h.get("style", "先行"))
+    jockey = str(h.get("jockey", ""))
+    weight = float(h.get("weight", 56.0) or 56.0)
+    runs = h.get("pastRuns", [])
+    fb = float(c_prof.get("frame_bias", 0.0))
+
+    adj = 0.0
+    extra_tags = []
+
+    # 1) 枠順・コースバイアス補正
+    if fb >= 0.6:
+        if waku <= 3:
+            adj += 0.75 * fb
+            extra_tags.append("内枠有利")
+        elif waku >= 7 or (n_horses >= 16 and num >= 13):
+            adj -= 0.95 * fb
+    elif fb <= -0.6:
+        abs_fb = abs(fb)
+        if waku >= 6:
+            adj += 0.80 * abs_fb
+            extra_tags.append("外枠有利")
+        elif waku <= 2 and style != "逃げ":
+            adj -= 0.85 * abs_fb
+
+    # 急坂コース実績
+    if c_prof.get("steep_hill") and runs:
+        if any(bool(r.get("isSteepHill")) and int(r.get("rank", 9)) <= 3 for r in runs):
+            adj += 0.35
+
+    # 2) 騎手力補正（トップ騎手は勝ち切り力が高いため加点）
+    if any(k in jockey for k in TOP_JOCKEYS_S):
+        adj += 0.90
+        extra_tags.append("トップ騎手")
+    elif any(k in jockey for k in TOP_JOCKEYS_A):
+        adj += 0.45
+
+    # 3) 斤量・ハンデ戦補正
+    if is_handicap:
+        if weight <= 53.0:
+            adj += 0.65
+            extra_tags.append(f"軽斤量({weight:.0f}kg)")
+        elif weight >= 58.5:
+            adj -= 0.70
+
+    # 4) 道悪適性補正
+    if baba_today in ("稍", "重", "不") and runs:
+        heavy_runs = [r for r in runs if str(r.get("baba", "良")) in ("稍", "重", "不")]
+        if heavy_runs:
+            h_pts = 0.0
+            for r in heavy_runs[:4]:
+                rk = int(r.get("rank", 6))
+                if rk <= 2:
+                    h_pts += 1.3
+                elif rk == 3:
+                    h_pts += 0.6
+                elif rk >= 8:
+                    h_pts -= 0.9
+            mult = 1.2 if baba_today in ("重", "不") else 0.8
+            baba_adj = max(-1.5, min(1.8, (h_pts / len(heavy_runs)) * mult))
+            adj += baba_adj
+            if baba_adj >= 0.8:
+                extra_tags.append("道悪巧者")
+
+    # 5) ローテーション・条件替わり減点
+    if runs:
+        last = runs[0]
+        last_dist = int(last.get("dist", 0) or 0)
+        last_rk = int(last.get("rank", 6) or 6)
+        last_baba = str(last.get("baba", "良"))
+        last_class = float(last.get("classBase", race_class_base))
+        last_p1 = int(last.get("pass1", 0) or 0)
+
+        if last_dist > 0:
+            diff = curr_dist - last_dist
+            if diff <= -400:
+                adj += 0.9
+                extra_tags.append("距離短縮")
+            elif diff <= -200:
+                adj += 0.45
+            elif diff >= 400:
+                adj -= 1.0
+            elif diff >= 200:
+                adj -= 0.45
+
+        if last_class < race_class_base - 1.5 and last_rk == 1:
+            adj -= 0.9
+
+        same_surf = [r for r in runs if bool(r.get("isDirt", False)) == is_dirt]
+        if len(same_surf) == 0:
+            adj -= 1.2 if not is_dirt else (0.2 if waku >= 6 else 0.9)
+
+        if last_p1 == 1 and last_rk <= 3 and nige_cnt >= 2:
+            adj -= 0.8
+
+        if last_baba in ("重", "不") and last_rk <= 3 and baba_today == "良":
+            adj -= 0.6
+
+        d_str = str(last.get("dateStr", ""))
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", d_str):
+            try:
+                dt_last = datetime.datetime.strptime(d_str, "%Y-%m-%d").replace(tzinfo=JST)
+                if (datetime.datetime.now(JST) - dt_last).days >= 180:
+                    adj -= 0.9
+            except Exception:
+                pass
+
+    return round(max(-4.0, min(3.0, adj)), 2), extra_tags
+
+
+def calc_win5_victory_index(h, race_data, n_horses, nige_cnt, horse_features=None, learned_front_bias=0.0):
     """
     WIN5専用『1着勝ち切り指数』：
-    ・ピーク上限値（45%ブレンド）・近5走の1着勝ち切り実績・上がり鋭さ/押し切り力・前走不利の巻き返しを重視。
-    ・前走不利加点は差し馬偏重を防ぐため係数0.45・上限+1.8ptに適正化。
+    ・ピーク上限値(45%)・近5走勝ち切り実績・上がり鋭さ・前走不利(適正化済)
+    ・①コース/枠順/ローテ/道悪 ＋ ②騎手/斤量 ＋ ③学習済み馬場バイアス を統合
     """
+    race_class_base = float(race_data.get("classBase", 74.0))
+    is_dirt = "ダ" in race_data.get("course", "")
     runs = h.get("pastRuns", [])[:5]
     feat = (horse_features or {}).get(_norm_name(h.get("name", "")), {})
     v_bonus = float(feat.get("video_bonus", 0.0) or 0.0)
@@ -451,8 +764,15 @@ def calc_win5_victory_index(h, race_class_base=74.0, is_dirt=False, horse_featur
     if feat.get("updated_at") and (feat.get("blocked_in_straight") or feat.get("interference") or int(feat.get("traffic_disadvantage", 0) or 0) >= 2):
         excuse_dates.add(str(feat["updated_at"]))
 
+    cond_adj, extra_tags = calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt)
+
+    # ③ 学習済み馬場バイアス（プラス＝前残り傾向、マイナス＝差し傾向）
+    style = str(h.get("style", "先行"))
+    vb_adj = (0.7 if style in ("逃げ", "先行") else -0.4) * learned_front_bias * 2.0
+
     if not runs:
-        return round(race_class_base - 2.0 + min(1.0, v_bonus * 0.35), 1), 0, v_memo, ["データ少"]
+        sc = round(min(99.5, max(45.0, race_class_base - 2.0 + min(1.0, v_bonus * 0.35) + cond_adj + vb_adj)), 1)
+        return sc, 0, v_memo, (extra_tags[:2] or ["データ少"])
 
     weights = [1.5, 1.25, 1.0, 0.7, 0.55]
     w_sum = 0.0
@@ -511,7 +831,7 @@ def calc_win5_victory_index(h, race_class_base=74.0, is_dirt=False, horse_featur
     if int(feat.get("slow_start_count", 0) or 0) >= 2:
         rebound_bonus -= 0.9
 
-    score = round(min(99.5, max(45.0, blended + win_bonus + rebound_bonus)), 1)
+    score = round(min(99.5, max(45.0, blended + win_bonus + rebound_bonus + cond_adj + vb_adj)), 1)
 
     tags = []
     if decisive_wins >= 1:
@@ -522,22 +842,35 @@ def calc_win5_victory_index(h, race_class_base=74.0, is_dirt=False, horse_featur
         tags.append("近5走1勝")
     if v_bonus >= 1.5:
         tags.append("前走不利巻き返し")
+    for et in extra_tags:
+        if et not in tags and len(tags) < 3:
+            tags.append(et)
     if not tags:
         tags.append("善戦・相手候補")
 
     return score, win_cnt, v_memo, tags
 
 
-def evaluate_win5_leg(race_data, horse_features=None):
+def evaluate_win5_leg(race_data, horse_features=None, venue_bias=None):
     horses = race_data["horses"]
-    is_dirt = "ダ" in race_data.get("course", "")
-    class_base = float(race_data.get("classBase", 74.0))
+    n_horses = len(horses)
+    venue = race_data.get("venue", "東京")
+    course = race_data.get("course", "芝1600m")
+    is_dirt = "ダ" in course
     rid = str(race_data.get("raceId", "0"))
     rng = random.Random(int(rid[-6:]) if rid[-6:].isdigit() else 77)
 
+    c_prof = get_course_detailed_profile(venue, course)
+    closer_bias = float(c_prof.get("closer_bias", 0.0))
+    vb_key = f"{venue}_{'ダ' if is_dirt else '芝'}"
+    learned_front_bias = float((venue_bias or {}).get(vb_key, 0.0))
+    nige_cnt = sum(1 for h in horses if h.get("style") == "逃げ")
+
     for h in horses:
         w_idx, w_cnt, v_memo, tags = calc_win5_victory_index(
-            h, race_class_base=class_base, is_dirt=is_dirt, horse_features=horse_features
+            h, race_data, n_horses, nige_cnt,
+            horse_features=horse_features,
+            learned_front_bias=learned_front_bias
         )
         h["winIndex"] = w_idx
         h["winCount5"] = w_cnt
@@ -546,7 +879,6 @@ def evaluate_win5_leg(race_data, horse_features=None):
 
     n_trials = 1000
     win_counts = {h["num"]: 0 for h in horses}
-    nige_cnt = sum(1 for h in horses if h.get("style") == "逃げ")
     pace_mean = (nige_cnt - 1) * 0.55
 
     for _ in range(n_trials):
@@ -555,7 +887,12 @@ def evaluate_win5_leg(race_data, horse_features=None):
         best_num = horses[0]["num"]
         for h in horses:
             st = h.get("style", "先行")
-            p_eff = (-pace * 0.7 if st == "逃げ" else (-pace * 0.25 if st == "先行" else pace * 0.6))
+            if st == "逃げ":
+                p_eff = -pace * 0.75 - closer_bias * 0.35 + learned_front_bias * 1.2
+            elif st == "先行":
+                p_eff = -pace * 0.25 - closer_bias * 0.15 + learned_front_bias * 0.8
+            else:
+                p_eff = pace * 0.60 + closer_bias * 0.45 - learned_front_bias * 0.8
             val = h["winIndex"] + p_eff + rng.gauss(0.0, 3.0)
             if val > best_val:
                 best_val = val
@@ -565,6 +902,8 @@ def evaluate_win5_leg(race_data, horse_features=None):
     for h in horses:
         h["winProb"] = round(win_counts[h["num"]] / n_trials, 4)
         h["winRate"] = round(h["winProb"] * 100.0, 1)
+        eff_odds = min(float(h.get("odds", 10.0) or 10.0), 40.0)
+        h["ev"] = round(h["winProb"] * eff_odds, 2)
 
     ranked = sorted(horses, key=lambda x: (x["winProb"], x["winIndex"]), reverse=True)
     top1 = ranked[0]
@@ -576,7 +915,6 @@ def evaluate_win5_leg(race_data, horse_features=None):
     top1_odds = float(top1.get("odds", 99.0) or 99.0)
     top1_odds_rank = odds_rank_map.get(top1["num"], 99)
 
-    # 超1強ゲート：単勝3.5倍以下かつオッズ2番人気以内を必須条件に追加
     is_super_lock = (
         top1["winRate"] >= 45.0
         and gap12 >= 4.0
@@ -603,10 +941,10 @@ def evaluate_win5_leg(race_data, horse_features=None):
 
     return {
         "raceId": race_data["raceId"],
-        "venue": race_data["venue"],
+        "venue": venue,
         "rNum": race_data["rNum"],
         "raceName": race_data["raceName"],
-        "course": race_data["course"],
+        "course": course,
         "baba": race_data["baba"],
         "startTime": race_data["startTime"],
         "difficulty": difficulty,
@@ -625,6 +963,7 @@ def evaluate_win5_leg(race_data, horse_features=None):
                 "winIndex": h["winIndex"],
                 "winRate": h["winRate"],
                 "winProb": h["winProb"],
+                "ev": h["ev"],
                 "winCount5": h["winCount5"],
                 "tags": h["tags"],
                 "videoMemo": h["videoMemo"],
@@ -632,6 +971,28 @@ def evaluate_win5_leg(race_data, horse_features=None):
             for h in ranked[:6]
         ],
     }
+
+
+def _select_horses_for_leg(leg, k, budget_yen):
+    """
+    ④ 3,600円以上の予算帯で混戦レースに3頭以上配分する場合、
+    最後の1頭は残り候補の中から「単勝7倍以上かつ期待値(EV)が高い中穴馬」を優先選出する。
+    """
+    cands = leg.get("candidates", [])
+    if k <= 2 or budget_yen < 3600 or leg.get("diffLevel") != "chaotic" or len(cands) <= k:
+        return cands[:k]
+
+    base_picks = list(cands[:k - 1])
+    pool = cands[k - 1:6]
+    value_cands = [c for c in pool if float(c.get("odds", 0.0) or 0.0) >= 7.0 and float(c.get("ev", 0.0) or 0.0) >= 0.85]
+    if value_cands:
+        value_cands.sort(key=lambda x: (float(x.get("ev", 0.0)), float(x.get("winProb", 0.0))), reverse=True)
+        picked = value_cands[0]
+        if "中穴EV妙味" not in picked.get("tags", []):
+            picked["tags"] = (picked.get("tags") or [])[:2] + ["中穴EV妙味"]
+        return base_picks + [picked]
+
+    return cands[:k]
 
 
 def optimize_win5_allocations(legs, budget_tiers=BUDGET_TIERS):
@@ -679,10 +1040,7 @@ def optimize_win5_allocations(legs, budget_tiers=BUDGET_TIERS):
                 * cum_probs[3][alloc[3]]
                 * cum_probs[4][alloc[4]]
             )
-            if not is_small_budget and (1 in alloc):
-                joint_p_eval = joint_p * 0.97
-            else:
-                joint_p_eval = joint_p
+            joint_p_eval = joint_p * 0.97 if (not is_small_budget and (1 in alloc)) else joint_p
 
             if joint_p_eval > best_prob or (abs(joint_p_eval - best_prob) < 1e-6 and pts < best_pts):
                 best_prob = joint_p_eval
@@ -693,21 +1051,17 @@ def optimize_win5_allocations(legs, budget_tiers=BUDGET_TIERS):
             best_alloc = (2, 2, 2, 2, 2) if not is_small_budget else (2, 2, 2, 1, 1)
             best_pts = best_alloc[0] * best_alloc[1] * best_alloc[2] * best_alloc[3] * best_alloc[4]
 
-        true_joint_p = (
-            cum_probs[0][best_alloc[0]]
-            * cum_probs[1][best_alloc[1]]
-            * cum_probs[2][best_alloc[2]]
-            * cum_probs[3][best_alloc[3]]
-            * cum_probs[4][best_alloc[4]]
-        )
-
         picks_per_leg = []
         lines = []
         single_pick_reasons = []
+        true_joint_p = 1.0
 
         for idx, leg in enumerate(legs):
             k = best_alloc[idx]
-            chosen = leg["candidates"][:k]
+            chosen = _select_horses_for_leg(leg, k, b_yen)
+            leg_p = min(0.95, sum(float(c.get("winProb", 0.05)) for c in chosen))
+            true_joint_p *= max(0.02, leg_p)
+
             picks_per_leg.append([c["num"] for c in chosen])
             p_txt = ", ".join(f"{c['num']}番{c['name']}" for c in chosen)
             lines.append(f"第{idx+1}戦 [{leg['venue']}{leg['rNum']}R {leg['raceName']}]: {p_txt}")
@@ -766,8 +1120,9 @@ def judge_week_grade(legs, budgets_out, carryover=0):
 
 
 def main():
-    print("🏆 WIN5専用AIエンジン（scripts/collect_win5.py・複数日切替対応）を開始します...")
+    print("🏆 WIN5専用AIエンジン（コース/枠順/騎手/斤量/馬場バイアス/中穴EV対応）を開始します...")
     horse_features = load_horse_features_readonly()
+    venue_bias = load_venue_bias_readonly()
     history = load_existing_win5_history()
 
     day_list, carryover = discover_win5_days()
@@ -786,7 +1141,7 @@ def main():
             r_raw = parse_win5_race(rid)
             if not r_raw:
                 continue
-            leg_eval = evaluate_win5_leg(r_raw, horse_features=horse_features)
+            leg_eval = evaluate_win5_leg(r_raw, horse_features=horse_features, venue_bias=venue_bias)
             leg_eval["leg"] = idx
             legs.append(leg_eval)
             time.sleep(0.2)
@@ -806,7 +1161,6 @@ def main():
                 "legs": legs,
             })
 
-    # 16時以降は翌開催日があればそちらを初期表示（ボタンで当日にも切替可能）
     default_idx = 0
     if len(schedule_days) >= 2 and now.hour >= 16 and schedule_days[0]["dateCode"] == today_code:
         default_idx = 1
