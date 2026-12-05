@@ -155,60 +155,82 @@ def fetch_netkeiba_win5_info():
     return win5_sets, carryover
 
 
-def get_next_win5_date_str(jra_by_md=None):
+def get_target_win5_dates(jra_by_md=None, max_days=3):
     """
     2026年4月からのWIN5土曜日通年発売・祝日開催に対応。
-    現在時刻から最も近いJRA公式WIN5発売開催日（当日16時前なら当日、16時以降なら翌開催日）を返す。
+    今日から直近のWIN5発売開催日（最大3日分）をリストで返す。
     """
     now = datetime.datetime.now(JST)
-    start_offset = 0 if now.hour < 16 else 1
+    results = []
 
-    # 1) JRA公式WIN5対象レース一覧に掲載されている直近開催日を最優先で採用（土・日・祝すべて対応）
     if jra_by_md:
-        for offset in range(start_offset, 15):
+        for offset in range(0, 15):
             cand = now + datetime.timedelta(days=offset)
             if (cand.month, cand.day) in jra_by_md:
-                return cand.strftime("%Y%m%d"), cand
+                results.append((cand.strftime("%Y%m%d"), cand))
+                if len(results) >= max_days:
+                    break
 
-    # 2) フォールバック: 直近の土曜・日曜
-    for offset in range(start_offset, 8):
-        cand = now + datetime.timedelta(days=offset)
-        if cand.weekday() in (5, 6):
-            return cand.strftime("%Y%m%d"), cand
-    return now.strftime("%Y%m%d"), now
+    if not results:
+        for offset in range(0, 10):
+            cand = now + datetime.timedelta(days=offset)
+            if cand.weekday() in (5, 6):
+                results.append((cand.strftime("%Y%m%d"), cand))
+                if len(results) >= max_days:
+                    break
+
+    if not results:
+        results.append((now.strftime("%Y%m%d"), now))
+
+    return results
 
 
-def discover_win5_race_ids():
-    """直近のWIN5発売開催日（土・日・祝すべて対応）のレース一覧とJRA公式WIN5日程を照合"""
+def discover_win5_days():
+    """直近の複数開催日（土・日・祝）のWIN5対象レースIDをまとめて検出"""
     jra_by_md = fetch_jra_win5_schedule()
     nk_sets, carryover = fetch_netkeiba_win5_info()
-    d_str, dt_obj = get_next_win5_date_str(jra_by_md=jra_by_md)
+    target_dates = get_target_win5_dates(jra_by_md=jra_by_md, max_days=3)
 
-    list_url = f"https://race.netkeiba.com/top/race_list_sub.html?kaisai_date={d_str}"
-    html = fetch_html(list_url, default_enc="utf-8")
-    r_ids = sorted(list(set(re.findall(r"race_id=(\d{12})", html or ""))))
-    day_id_set = set(r_ids)
+    day_list = []
+    seen_race_ids = set()
 
-    if r_ids:
+    for d_str, dt_obj in target_dates:
+        list_url = f"https://race.netkeiba.com/top/race_list_sub.html?kaisai_date={d_str}"
+        html = fetch_html(list_url, default_enc="utf-8")
+        r_ids = sorted(list(set(re.findall(r"race_id=(\d{12})", html or ""))))
+        fresh_ids = [rid for rid in r_ids if rid not in seen_race_ids]
+        if not fresh_ids:
+            continue
+
+        day_id_set = set(fresh_ids)
+        matched_ids = []
+
         md_key = (dt_obj.month, dt_obj.day)
         jra_targets = jra_by_md.get(md_key)
         if jra_targets and len(jra_targets) == 5:
-            vr_map = {(VENUE_MAP.get(rid[4:6], ""), int(rid[-2:])): rid for rid in r_ids}
+            vr_map = {(VENUE_MAP.get(rid[4:6], ""), int(rid[-2:])): rid for rid in fresh_ids}
             matched = [vr_map[t] for t in jra_targets if t in vr_map]
             if len(matched) == 5:
-                return d_str, dt_obj, matched, carryover
+                matched_ids = matched
 
-    if day_id_set and nk_sets:
-        for cand in nk_sets:
-            if len(cand) == 5 and all(rid in day_id_set for rid in cand):
-                return d_str, dt_obj, cand, carryover
+        if not matched_ids and nk_sets:
+            for cand in nk_sets:
+                if len(cand) == 5 and all(rid in day_id_set for rid in cand):
+                    matched_ids = cand
+                    break
 
-    if r_ids:
-        cands = [rid for rid in r_ids if int(rid[-2:]) in (10, 11)]
-        cands.sort(key=lambda x: (int(x[-2:]), x))
-        return d_str, dt_obj, cands[-5:], carryover
+        if not matched_ids:
+            cands = [rid for rid in fresh_ids if int(rid[-2:]) in (10, 11)]
+            cands.sort(key=lambda x: (int(x[-2:]), x))
+            if len(cands) >= 5:
+                matched_ids = cands[-5:]
 
-    return d_str, dt_obj, [], carryover
+        if len(matched_ids) == 5:
+            for rid in fresh_ids:
+                seen_race_ids.add(rid)
+            day_list.append((d_str, dt_obj, matched_ids))
+
+    return day_list, carryover
 
 
 def fetch_realtime_odds(race_id):
@@ -485,7 +507,6 @@ def calc_win5_victory_index(h, race_class_base=74.0, is_dirt=False, horse_featur
     blended = avg_r * 0.55 + peak_rating * 0.45
 
     win_bonus = min(3.2, win_cnt * 0.95 + decisive_wins * 0.65)
-    # 前走不利巻き返し加点：差し馬偏重・異常値暴発を防ぐため適正化（係数0.45・上限1.8pt）
     rebound_bonus = min(1.8, max(0.0, v_bonus) * 0.45)
     if int(feat.get("slow_start_count", 0) or 0) >= 2:
         rebound_bonus -= 0.9
@@ -550,7 +571,6 @@ def evaluate_win5_leg(race_data, horse_features=None):
     top2 = ranked[1] if len(ranked) > 1 else top1
     gap12 = round(top1["winIndex"] - top2["winIndex"], 1)
 
-    # オッズ人気順を算出（超1強の安全ゲート用）
     odds_sorted = sorted(horses, key=lambda x: x["odds"] if x["odds"] > 0 else 999.0)
     odds_rank_map = {h["num"]: i + 1 for i, h in enumerate(odds_sorted)}
     top1_odds = float(top1.get("odds", 99.0) or 99.0)
@@ -746,50 +766,90 @@ def judge_week_grade(legs, budgets_out, carryover=0):
 
 
 def main():
-    print("🏆 WIN5専用AIエンジン（scripts/collect_win5.py）を開始します...")
+    print("🏆 WIN5専用AIエンジン（scripts/collect_win5.py・複数日切替対応）を開始します...")
     horse_features = load_horse_features_readonly()
     history = load_existing_win5_history()
 
-    d_str, dt_obj, rids, carryover = discover_win5_race_ids()
-    target_date_disp = f"{dt_obj.year}年{dt_obj.month}月{dt_obj.day}日({WEEKDAY_JP[dt_obj.weekday()]})"
-    print(f"  -> 対象日: {target_date_disp} / 検出レース数: {len(rids)} / CO: {carryover:,}円")
+    day_list, carryover = discover_win5_days()
+    now = datetime.datetime.now(JST)
+    today_code = now.strftime("%Y%m%d")
+    updated_str = now.strftime("%Y-%m-%d %H:%M")
 
-    legs = []
-    for idx, rid in enumerate(rids[:5], 1):
-        r_raw = parse_win5_race(rid)
-        if not r_raw:
-            continue
-        leg_eval = evaluate_win5_leg(r_raw, horse_features=horse_features)
-        leg_eval["leg"] = idx
-        legs.append(leg_eval)
-        time.sleep(0.2)
+    schedule_days = []
+    for d_str, dt_obj, rids in day_list:
+        target_date_disp = f"{dt_obj.year}年{dt_obj.month}月{dt_obj.day}日({WEEKDAY_JP[dt_obj.weekday()]})"
+        short_label = f"{dt_obj.month}/{dt_obj.day}({WEEKDAY_JP[dt_obj.weekday()]})"
+        print(f"  -> 対象日: {target_date_disp} / 検出レース数: {len(rids)} / CO: {carryover:,}円")
 
-    if len(legs) == 5:
-        budgets_out = optimize_win5_allocations(legs, BUDGET_TIERS)
-        grade, verdict, rec_budget = judge_week_grade(legs, budgets_out, carryover=carryover)
+        legs = []
+        for idx, rid in enumerate(rids[:5], 1):
+            r_raw = parse_win5_race(rid)
+            if not r_raw:
+                continue
+            leg_eval = evaluate_win5_leg(r_raw, horse_features=horse_features)
+            leg_eval["leg"] = idx
+            legs.append(leg_eval)
+            time.sleep(0.2)
+
+        if len(legs) == 5:
+            budgets_out = optimize_win5_allocations(legs, BUDGET_TIERS)
+            grade, verdict, rec_budget = judge_week_grade(legs, budgets_out, carryover=carryover)
+            schedule_days.append({
+                "dateCode": d_str,
+                "label": short_label,
+                "targetDate": target_date_disp,
+                "carryoverYen": carryover,
+                "weekGrade": grade,
+                "weekVerdict": verdict,
+                "recommendedBudget": rec_budget,
+                "budgets": budgets_out,
+                "legs": legs,
+            })
+
+    # 16時以降は翌開催日があればそちらを初期表示（ボタンで当日にも切替可能）
+    default_idx = 0
+    if len(schedule_days) >= 2 and now.hour >= 16 and schedule_days[0]["dateCode"] == today_code:
+        default_idx = 1
+
+    if schedule_days:
+        primary = schedule_days[default_idx]
+        out_obj = {
+            "targetDate": primary["targetDate"],
+            "dateCode": primary["dateCode"],
+            "updatedAt": updated_str,
+            "carryoverYen": primary["carryoverYen"],
+            "weekGrade": primary["weekGrade"],
+            "weekVerdict": primary["weekVerdict"],
+            "recommendedBudget": primary["recommendedBudget"],
+            "budgetTiers": BUDGET_TIERS,
+            "budgets": primary["budgets"],
+            "legs": primary["legs"],
+            "defaultDayIndex": default_idx,
+            "scheduleDays": schedule_days,
+            "history": history,
+        }
     else:
-        budgets_out = {}
-        grade, verdict, rec_budget = "C", "出馬表確定待ち（金曜夕方〜当日朝に自動更新されます）", 3600
-
-    out_obj = {
-        "targetDate": target_date_disp,
-        "dateCode": d_str,
-        "updatedAt": datetime.datetime.now(JST).strftime("%Y-%m-%d %H:%M"),
-        "carryoverYen": carryover,
-        "weekGrade": grade,
-        "weekVerdict": verdict,
-        "recommendedBudget": rec_budget,
-        "budgetTiers": BUDGET_TIERS,
-        "budgets": budgets_out,
-        "legs": legs,
-        "history": history,
-    }
+        out_obj = {
+            "targetDate": f"{now.year}年{now.month}月{now.day}日({WEEKDAY_JP[now.weekday()]})",
+            "dateCode": today_code,
+            "updatedAt": updated_str,
+            "carryoverYen": carryover,
+            "weekGrade": "C",
+            "weekVerdict": "出馬表確定待ち（金曜夕方〜当日朝に自動更新されます）",
+            "recommendedBudget": 3600,
+            "budgetTiers": BUDGET_TIERS,
+            "budgets": {},
+            "legs": [],
+            "defaultDayIndex": 0,
+            "scheduleDays": [],
+            "history": history,
+        }
 
     os.makedirs("data", exist_ok=True)
     with open(WIN5_DATA_PATH, "w", encoding="utf-8") as f:
         json.dump(out_obj, f, ensure_ascii=False, indent=2)
 
-    print(f"✅ 完了！ {WIN5_DATA_PATH} を出力しました（勝負度: {grade} / 推奨予算: {rec_budget:,}円）")
+    print(f"✅ 完了！ {WIN5_DATA_PATH} を出力しました（収録日数: {len(schedule_days)}日 / 初期表示: {out_obj['targetDate']}）")
 
 
 if __name__ == "__main__":
