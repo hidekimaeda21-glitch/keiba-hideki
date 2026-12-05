@@ -2,7 +2,6 @@ import os
 import re
 import json
 import time
-import math
 import random
 import datetime
 import itertools
@@ -22,13 +21,13 @@ VENUE_MAP = {
 
 WEEKDAY_JP = ["月", "火", "水", "木", "金", "土", "日"]
 
-# 既存ジェミ予想とは完全分離。horse_features.json / model_weights.json のみ読み取り専用で参照。
+# 既存ジェミ予想とは完全分離。horse_features.json / model_weights.json / win5_learning.json を読み取り専用で参照。
 HORSE_FEATURES_PATH = "data/horse_features.json"
 MODEL_WEIGHTS_PATH = "data/model_weights.json"
+WIN5_LEARNING_PATH = "data/win5_learning.json"
 WIN5_DATA_PATH = "data/win5_data.json"
 BUDGET_TIERS = [800, 1600, 3600, 7200, 14400]
 
-# ② 騎手力評価（リーディング上位・大舞台で勝ち切る力の高いトップ騎手）
 TOP_JOCKEYS_S = ("ルメール", "川田", "モレイラ", "レーン", "ムーア", "Ｃデムー", "Cデムー")
 TOP_JOCKEYS_A = ("戸崎", "松山", "坂井", "横山武", "武豊", "岩田望", "Ｍデムー", "Mデムー", "マーカン", "菅原明", "西村淳", "鮫島駿", "横山典")
 
@@ -46,6 +45,17 @@ STANDARD_TIMES_DIRT = {
 
 def _norm_name(name):
     return re.sub(r"\s+", "", str(name or "")).strip()
+
+
+def _odds_tier(odds):
+    o = float(odds or 0.0)
+    if o <= 3.0:
+        return "fav_1_3"
+    if o <= 7.0:
+        return "mid_3_7"
+    if o <= 15.0:
+        return "hole_7_15"
+    return "long_15_plus"
 
 
 def fetch_html(url, default_enc="euc-jp", retries=3):
@@ -70,7 +80,6 @@ def fetch_html(url, default_enc="euc-jp", retries=3):
 
 
 def load_horse_features_readonly(path=HORSE_FEATURES_PATH):
-    """既存の前走不利DBを読み取り専用で参照（書き込みは一切行わない）"""
     if not os.path.exists(path):
         return {}
     try:
@@ -84,7 +93,6 @@ def load_horse_features_readonly(path=HORSE_FEATURES_PATH):
 
 
 def load_venue_bias_readonly(path=MODEL_WEIGHTS_PATH):
-    """③ ジェミ予想側が学習した競馬場別バイアス(venueBias)を読み取り専用で参照"""
     if not os.path.exists(path):
         return {}
     try:
@@ -97,6 +105,35 @@ def load_venue_bias_readonly(path=MODEL_WEIGHTS_PATH):
     except Exception:
         pass
     return {}
+
+
+def load_win5_learning_readonly(path=WIN5_LEARNING_PATH):
+    """WIN5専用学習DB（data/win5_learning.json）から脚質・オッズ帯の学習補正を読み込む"""
+    default_learn = {
+        "styleWinBias": {"逃げ": 0.0, "先行": 0.0, "差し": 0.0, "追込": 0.0},
+        "oddsTierBias": {"fav_1_3": 0.0, "mid_3_7": 0.0, "hole_7_15": 0.0, "long_15_plus": 0.0},
+    }
+    if not os.path.exists(path):
+        return default_learn
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+        if isinstance(raw, dict):
+            st_b = dict(default_learn["styleWinBias"])
+            if isinstance(raw.get("styleWinBias"), dict):
+                for k in st_b:
+                    if k in raw["styleWinBias"]:
+                        st_b[k] = float(raw["styleWinBias"][k])
+            ot_b = dict(default_learn["oddsTierBias"])
+            if isinstance(raw.get("oddsTierBias"), dict):
+                for k in ot_b:
+                    if k in raw["oddsTierBias"]:
+                        ot_b[k] = float(raw["oddsTierBias"][k])
+            print(f"  -> WIN5学習DB読み込み完了: 脚質補正={st_b}")
+            return {"styleWinBias": st_b, "oddsTierBias": ot_b}
+    except Exception:
+        pass
+    return default_learn
 
 
 def load_existing_win5_history(path=WIN5_DATA_PATH):
@@ -121,7 +158,6 @@ def load_existing_win5_history(path=WIN5_DATA_PATH):
 
 
 def get_course_detailed_profile(venue, course_str):
-    """① JRA全競馬場・芝/ダ・距離ごとのコース物理特性（枠順・差し有利度・急坂）"""
     c_str = str(course_str or "芝1600m")
     is_dirt = "ダ" in c_str
     m_dist = re.search(r"(\d{3,4})", c_str)
@@ -297,7 +333,6 @@ def fetch_jra_win5_schedule():
 
 
 def fetch_netkeiba_win5_info():
-    """netkeiba WIN5ページから対象5レースIDとキャリーオーバー金額（あれば）を取得"""
     carryover = 0
     win5_sets = []
     for url in (
@@ -354,7 +389,6 @@ def get_target_win5_dates(jra_by_md=None, max_days=3):
 
 
 def discover_win5_days():
-    """直近の複数開催日（土・日・祝）のWIN5対象レースIDをまとめて検出"""
     jra_by_md = fetch_jra_win5_schedule()
     nk_sets, carryover = fetch_netkeiba_win5_info()
     target_dates = get_target_win5_dates(jra_by_md=jra_by_md, max_days=3)
@@ -468,7 +502,6 @@ def _extract_corner_pass(txt):
 
 
 def _extract_weight(tr_el):
-    """出馬表の行から斤量(kg)を抽出"""
     for td in tr_el.select("td"):
         txt = td.get_text(strip=True)
         if re.match(r"^\d{2}\.\d$", txt):
@@ -623,9 +656,6 @@ def parse_win5_race(race_id):
 
 
 def calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt):
-    """
-    ① コース特性・枠順・ローテーション・道悪適性 ＋ ② 騎手力・斤量(ハンデ)の統合補正
-    """
     venue = race_data.get("venue", "東京")
     course_str = race_data.get("course", "芝1600m")
     baba_today = race_data.get("baba", "良")
@@ -648,7 +678,6 @@ def calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt):
     adj = 0.0
     extra_tags = []
 
-    # 1) 枠順・コースバイアス補正
     if fb >= 0.6:
         if waku <= 3:
             adj += 0.75 * fb
@@ -663,19 +692,16 @@ def calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt):
         elif waku <= 2 and style != "逃げ":
             adj -= 0.85 * abs_fb
 
-    # 急坂コース実績
     if c_prof.get("steep_hill") and runs:
         if any(bool(r.get("isSteepHill")) and int(r.get("rank", 9)) <= 3 for r in runs):
             adj += 0.35
 
-    # 2) 騎手力補正（トップ騎手は勝ち切り力が高いため加点）
     if any(k in jockey for k in TOP_JOCKEYS_S):
         adj += 0.90
         extra_tags.append("トップ騎手")
     elif any(k in jockey for k in TOP_JOCKEYS_A):
         adj += 0.45
 
-    # 3) 斤量・ハンデ戦補正
     if is_handicap:
         if weight <= 53.0:
             adj += 0.65
@@ -683,7 +709,6 @@ def calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt):
         elif weight >= 58.5:
             adj -= 0.70
 
-    # 4) 道悪適性補正
     if baba_today in ("稍", "重", "不") and runs:
         heavy_runs = [r for r in runs if str(r.get("baba", "良")) in ("稍", "重", "不")]
         if heavy_runs:
@@ -702,7 +727,6 @@ def calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt):
             if baba_adj >= 0.8:
                 extra_tags.append("道悪巧者")
 
-    # 5) ローテーション・条件替わり減点
     if runs:
         last = runs[0]
         last_dist = int(last.get("dist", 0) or 0)
@@ -748,12 +772,7 @@ def calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt):
     return round(max(-4.0, min(3.0, adj)), 2), extra_tags
 
 
-def calc_win5_victory_index(h, race_data, n_horses, nige_cnt, horse_features=None, learned_front_bias=0.0):
-    """
-    WIN5専用『1着勝ち切り指数』：
-    ・ピーク上限値(45%)・近5走勝ち切り実績・上がり鋭さ・前走不利(適正化済)
-    ・①コース/枠順/ローテ/道悪 ＋ ②騎手/斤量 ＋ ③学習済み馬場バイアス を統合
-    """
+def calc_win5_victory_index(h, race_data, n_horses, nige_cnt, horse_features=None, learned_front_bias=0.0, win5_learn=None):
     race_class_base = float(race_data.get("classBase", 74.0))
     is_dirt = "ダ" in race_data.get("course", "")
     runs = h.get("pastRuns", [])[:5]
@@ -766,12 +785,17 @@ def calc_win5_victory_index(h, race_data, n_horses, nige_cnt, horse_features=Non
 
     cond_adj, extra_tags = calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt)
 
-    # ③ 学習済み馬場バイアス（プラス＝前残り傾向、マイナス＝差し傾向）
     style = str(h.get("style", "先行"))
     vb_adj = (0.7 if style in ("逃げ", "先行") else -0.4) * learned_front_bias * 2.0
 
+    # WIN5過去結果から学習した脚質・オッズ帯の補正
+    w_learn = win5_learn or {}
+    st_learned = float((w_learn.get("styleWinBias") or {}).get(style, 0.0))
+    ot_learned = float((w_learn.get("oddsTierBias") or {}).get(_odds_tier(h.get("odds", 10.0)), 0.0))
+    learn_adj = round(max(-1.5, min(1.5, st_learned + ot_learned * 0.6)), 2)
+
     if not runs:
-        sc = round(min(99.5, max(45.0, race_class_base - 2.0 + min(1.0, v_bonus * 0.35) + cond_adj + vb_adj)), 1)
+        sc = round(min(99.5, max(45.0, race_class_base - 2.0 + min(1.0, v_bonus * 0.35) + cond_adj + vb_adj + learn_adj)), 1)
         return sc, 0, v_memo, (extra_tags[:2] or ["データ少"])
 
     weights = [1.5, 1.25, 1.0, 0.7, 0.55]
@@ -831,7 +855,7 @@ def calc_win5_victory_index(h, race_data, n_horses, nige_cnt, horse_features=Non
     if int(feat.get("slow_start_count", 0) or 0) >= 2:
         rebound_bonus -= 0.9
 
-    score = round(min(99.5, max(45.0, blended + win_bonus + rebound_bonus + cond_adj + vb_adj)), 1)
+    score = round(min(99.5, max(45.0, blended + win_bonus + rebound_bonus + cond_adj + vb_adj + learn_adj)), 1)
 
     tags = []
     if decisive_wins >= 1:
@@ -842,6 +866,8 @@ def calc_win5_victory_index(h, race_data, n_horses, nige_cnt, horse_features=Non
         tags.append("近5走1勝")
     if v_bonus >= 1.5:
         tags.append("前走不利巻き返し")
+    if st_learned >= 0.4:
+        tags.append("WIN5実績脚質")
     for et in extra_tags:
         if et not in tags and len(tags) < 3:
             tags.append(et)
@@ -851,7 +877,7 @@ def calc_win5_victory_index(h, race_data, n_horses, nige_cnt, horse_features=Non
     return score, win_cnt, v_memo, tags
 
 
-def evaluate_win5_leg(race_data, horse_features=None, venue_bias=None):
+def evaluate_win5_leg(race_data, horse_features=None, venue_bias=None, win5_learn=None):
     horses = race_data["horses"]
     n_horses = len(horses)
     venue = race_data.get("venue", "東京")
@@ -870,7 +896,8 @@ def evaluate_win5_leg(race_data, horse_features=None, venue_bias=None):
         w_idx, w_cnt, v_memo, tags = calc_win5_victory_index(
             h, race_data, n_horses, nige_cnt,
             horse_features=horse_features,
-            learned_front_bias=learned_front_bias
+            learned_front_bias=learned_front_bias,
+            win5_learn=win5_learn,
         )
         h["winIndex"] = w_idx
         h["winCount5"] = w_cnt
@@ -974,10 +1001,6 @@ def evaluate_win5_leg(race_data, horse_features=None, venue_bias=None):
 
 
 def _select_horses_for_leg(leg, k, budget_yen):
-    """
-    ④ 3,600円以上の予算帯で混戦レースに3頭以上配分する場合、
-    最後の1頭は残り候補の中から「単勝7倍以上かつ期待値(EV)が高い中穴馬」を優先選出する。
-    """
     cands = leg.get("candidates", [])
     if k <= 2 or budget_yen < 3600 or leg.get("diffLevel") != "chaotic" or len(cands) <= k:
         return cands[:k]
@@ -1120,9 +1143,10 @@ def judge_week_grade(legs, budgets_out, carryover=0):
 
 
 def main():
-    print("🏆 WIN5専用AIエンジン（コース/枠順/騎手/斤量/馬場バイアス/中穴EV対応）を開始します...")
+    print("🏆 WIN5専用AIエンジン（結果学習連携版）を開始します...")
     horse_features = load_horse_features_readonly()
     venue_bias = load_venue_bias_readonly()
+    win5_learn = load_win5_learning_readonly()
     history = load_existing_win5_history()
 
     day_list, carryover = discover_win5_days()
@@ -1141,7 +1165,12 @@ def main():
             r_raw = parse_win5_race(rid)
             if not r_raw:
                 continue
-            leg_eval = evaluate_win5_leg(r_raw, horse_features=horse_features, venue_bias=venue_bias)
+            leg_eval = evaluate_win5_leg(
+                r_raw,
+                horse_features=horse_features,
+                venue_bias=venue_bias,
+                win5_learn=win5_learn,
+            )
             leg_eval["leg"] = idx
             legs.append(leg_eval)
             time.sleep(0.2)
