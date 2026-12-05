@@ -419,6 +419,7 @@ def calc_win5_victory_index(h, race_class_base=74.0, is_dirt=False, horse_featur
     """
     WIN5専用『1着勝ち切り指数』：
     ・ピーク上限値（45%ブレンド）・近5走の1着勝ち切り実績・上がり鋭さ/押し切り力・前走不利の巻き返しを重視。
+    ・前走不利加点は差し馬偏重を防ぐため係数0.45・上限+1.8ptに適正化。
     """
     runs = h.get("pastRuns", [])[:5]
     feat = (horse_features or {}).get(_norm_name(h.get("name", "")), {})
@@ -429,7 +430,7 @@ def calc_win5_victory_index(h, race_class_base=74.0, is_dirt=False, horse_featur
         excuse_dates.add(str(feat["updated_at"]))
 
     if not runs:
-        return round(race_class_base - 2.0 + v_bonus * 0.5, 1), 0, v_memo, ["データ少"]
+        return round(race_class_base - 2.0 + min(1.0, v_bonus * 0.35), 1), 0, v_memo, ["データ少"]
 
     weights = [1.5, 1.25, 1.0, 0.7, 0.55]
     w_sum = 0.0
@@ -459,7 +460,7 @@ def calc_win5_victory_index(h, race_class_base=74.0, is_dirt=False, horse_featur
         else:
             perf = -1.6 - (min(6.0, max(0.0, mg) * 3.2) if has_mg else min(5.5, (rk - 4) * 0.65))
             if is_excused:
-                perf *= 0.40
+                perf *= 0.55
 
         eff_base = c_base
         if c_base < race_class_base and rk == 1:
@@ -484,7 +485,8 @@ def calc_win5_victory_index(h, race_class_base=74.0, is_dirt=False, horse_featur
     blended = avg_r * 0.55 + peak_rating * 0.45
 
     win_bonus = min(3.2, win_cnt * 0.95 + decisive_wins * 0.65)
-    rebound_bonus = v_bonus * 0.75
+    # 前走不利巻き返し加点：差し馬偏重・異常値暴発を防ぐため適正化（係数0.45・上限1.8pt）
+    rebound_bonus = min(1.8, max(0.0, v_bonus) * 0.45)
     if int(feat.get("slow_start_count", 0) or 0) >= 2:
         rebound_bonus -= 0.9
 
@@ -548,16 +550,25 @@ def evaluate_win5_leg(race_data, horse_features=None):
     top2 = ranked[1] if len(ranked) > 1 else top1
     gap12 = round(top1["winIndex"] - top2["winIndex"], 1)
 
+    # オッズ人気順を算出（超1強の安全ゲート用）
+    odds_sorted = sorted(horses, key=lambda x: x["odds"] if x["odds"] > 0 else 999.0)
+    odds_rank_map = {h["num"]: i + 1 for i, h in enumerate(odds_sorted)}
+    top1_odds = float(top1.get("odds", 99.0) or 99.0)
+    top1_odds_rank = odds_rank_map.get(top1["num"], 99)
+
+    # 超1強ゲート：単勝3.5倍以下かつオッズ2番人気以内を必須条件に追加
     is_super_lock = (
         top1["winRate"] >= 45.0
         and gap12 >= 4.0
         and top1["winCount5"] >= 2
+        and 0.0 < top1_odds <= 3.5
+        and top1_odds_rank <= 2
     )
     super_lock_reason = ""
     if is_super_lock:
         super_lock_reason = (
-            f"{top1['num']}番{top1['name']}が試走1着率{top1['winRate']}%・2位との勝ち切り指数差+{gap12}pt・"
-            f"近5走{top1['winCount5']}勝と頭一つ抜けた超1強のため、例外的に1点固定を許容"
+            f"{top1['num']}番{top1['name']}（単勝{top1_odds}倍・{top1_odds_rank}番人気）が試走1着率{top1['winRate']}%・"
+            f"2位との勝ち切り指数差+{gap12}pt・近5走{top1['winCount5']}勝と頭一つ抜けた超1強のため、例外的に1点固定を許容"
         )
 
     if is_super_lock:
