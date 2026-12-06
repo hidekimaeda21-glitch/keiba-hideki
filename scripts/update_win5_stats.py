@@ -191,8 +191,38 @@ def recalculate_biases(db):
     db["oddsTierBias"] = odds_bias
 
 
+def build_win5_history_summary(db):
+    """data/win5_data.json の history 欄へ書き戻す集計サマリーを生成"""
+    records = db.get("records") or []
+    total_weeks = len(records)
+    hit_weeks = 0
+    total_investment = 0
+    total_return = 0
+
+    for rec in records:
+        rec_key = str(rec.get("recommendedBudget") or 3600)
+        b_res = (rec.get("budgetResults") or {}).get(rec_key) or {}
+        cost = int(b_res.get("cost") or 0)
+        payout = int(b_res.get("payout") or 0)
+        is_hit = bool(b_res.get("hit", False))
+        total_investment += cost
+        total_return += payout
+        if is_hit:
+            hit_weeks += 1
+
+    roi = round((total_return / total_investment) * 100.0, 1) if total_investment > 0 else None
+    return {
+        "totalWeeks": total_weeks,
+        "hitWeeks": hit_weeks,
+        "totalInvestment": total_investment,
+        "totalReturn": total_return,
+        "roi": roi,
+        "records": records,
+    }
+
+
 def main():
-    print("🧠 WIN5 結果学習＆答え合わせ（scripts/update_win5_stats.py）を開始します...")
+    print("🧠 WIN5 結果学習＆履歴自動記録（scripts/update_win5_stats.py）を開始します...")
     if not os.path.exists(WIN5_DATA_PATH):
         print(f"⚠️ {WIN5_DATA_PATH} が見つかりません。終了します。")
         return
@@ -244,7 +274,6 @@ def main():
                 "hitInTop2": is_top2_hit,
             })
 
-            # 候補馬全体の脚質母数と1着馬の脚質・オッズ帯を学習カウントに加算
             for c in cands:
                 st = str(c.get("style", "不明"))
                 if st in db["styleTotalRuns"]:
@@ -263,7 +292,10 @@ def main():
 
         official_payout_100 = fetch_official_win5_payout(d_code)
         budgets_map = day.get("budgets") or {}
+        rec_budget = int(day.get("recommendedBudget") or 3600)
         budget_results = {}
+        hit_budgets = []
+
         for b_key in [str(x) for x in BUDGET_TIERS]:
             b_obj = budgets_map.get(b_key) or {}
             picks_per_leg = b_obj.get("picksPerLeg") or []
@@ -274,7 +306,9 @@ def main():
                     int(leg_results[i]["winnerNum"]) in [int(x) for x in picks_per_leg[i]]
                     for i in range(5)
                 )
-            payout = official_payout_100 * max(1, cost // 100) if (is_hit and official_payout_100 > 0) else 0
+            if is_hit:
+                hit_budgets.append(int(b_key))
+            payout = official_payout_100 if (is_hit and official_payout_100 > 0) else 0
             budget_results[b_key] = {
                 "cost": cost,
                 "hit": is_hit,
@@ -284,7 +318,10 @@ def main():
         rec_entry = {
             "dateCode": d_code,
             "targetDate": day.get("targetDate", d_code),
+            "recommendedBudget": rec_budget,
             "officialPayout100": official_payout_100,
+            "winnerNums": [x["winnerNum"] for x in leg_results],
+            "hitBudgets": hit_budgets,
             "legs": leg_results,
             "budgetResults": budget_results,
         }
@@ -292,17 +329,23 @@ def main():
         db["records"] = db["records"][:60]
         evaluated_set.add(d_code)
         added_days += 1
-        print(f"  ✅ 学習完了: {rec_entry['targetDate']}（1着馬番: {[x['winnerNum'] for x in leg_results]} / 100円払戻: {official_payout_100:,}円）")
+        print(f"  ✅ 記録・学習完了: {rec_entry['targetDate']}（1着馬番: {rec_entry['winnerNums']} / 的中予算帯: {hit_budgets} / 払戻: {official_payout_100:,}円）")
 
     db["evaluatedDays"] = sorted(list(evaluated_set))
     db["updatedAt"] = datetime.datetime.now(JST).strftime("%Y-%m-%d %H:%M")
     recalculate_biases(db)
 
+    # 1) 学習DB（data/win5_learning.json）を保存
     os.makedirs(os.path.dirname(WIN5_LEARNING_PATH) or ".", exist_ok=True)
     with open(WIN5_LEARNING_PATH, "w", encoding="utf-8") as f:
         json.dump(db, f, ensure_ascii=False, indent=2)
 
-    print(f"🏁 WIN5学習DB更新完了: 新規 {added_days}日分 / 学習脚質バイアス={db['styleWinBias']}")
+    # 2) data/win5_data.json の history 欄にも最新履歴を書き戻して保存
+    w5_data["history"] = build_win5_history_summary(db)
+    with open(WIN5_DATA_PATH, "w", encoding="utf-8") as f:
+        json.dump(w5_data, f, ensure_ascii=False, indent=2)
+
+    print(f"🏁 完了: 新規 {added_days}日分を反映 / 累計 {w5_data['history']['totalWeeks']}週分を {WIN5_DATA_PATH} と {WIN5_LEARNING_PATH} に保存しました。")
 
 
 if __name__ == "__main__":
