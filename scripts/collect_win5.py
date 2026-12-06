@@ -58,6 +58,52 @@ def _odds_tier(odds):
     return "long_15_plus"
 
 
+def _calc_feature_decay(feat, now_dt=None):
+    """
+    ① 古い不利データの期限設定（タイムディケイ）：
+    updated_at または memo内の日付から経過日数を算出し、
+    60日以内=1.0、61〜90日=0.5、91日以上=0.0（無効）を返す。
+    """
+    if not isinstance(feat, dict) or not feat:
+        return 0.0
+    now = now_dt or datetime.datetime.now(JST)
+    dt_feat = None
+
+    upd = str(feat.get("updated_at", "") or "").strip()
+    m_iso = re.search(r"(\d{4})-(\d{2})-(\d{2})", upd)
+    if m_iso:
+        try:
+            dt_feat = datetime.datetime(
+                int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3)), tzinfo=JST
+            )
+        except Exception:
+            dt_feat = None
+
+    if dt_feat is None:
+        memo = str(feat.get("memo", "") or "")
+        m_md = re.search(r"(\d{2})/(\d{2})", memo)
+        if m_md:
+            mm, dd = int(m_md.group(1)), int(m_md.group(2))
+            yy = now.year
+            try:
+                cand = datetime.datetime(yy, mm, dd, tzinfo=JST)
+                if cand > now + datetime.timedelta(days=2):
+                    cand = datetime.datetime(yy - 1, mm, dd, tzinfo=JST)
+                dt_feat = cand
+            except Exception:
+                dt_feat = None
+
+    if dt_feat is None:
+        return 0.5
+
+    days_old = (now - dt_feat).days
+    if days_old <= 60:
+        return 1.0
+    if days_old <= 90:
+        return 0.5
+    return 0.0
+
+
 def fetch_html(url, default_enc="euc-jp", retries=3):
     for i in range(retries):
         try:
@@ -777,11 +823,17 @@ def calc_win5_victory_index(h, race_data, n_horses, nige_cnt, horse_features=Non
     is_dirt = "ダ" in race_data.get("course", "")
     runs = h.get("pastRuns", [])[:5]
     feat = (horse_features or {}).get(_norm_name(h.get("name", "")), {})
-    v_bonus = float(feat.get("video_bonus", 0.0) or 0.0)
-    v_memo = str(feat.get("memo", "")).strip()
-    excuse_dates = set(str(d) for d in (feat.get("excuse_dates") or []))
-    if feat.get("updated_at") and (feat.get("blocked_in_straight") or feat.get("interference") or int(feat.get("traffic_disadvantage", 0) or 0) >= 2):
-        excuse_dates.add(str(feat["updated_at"]))
+
+    # ① 古い不利データの期限設定（60日以内=1.0、61〜90日=0.5、91日以上=0.0）
+    decay = _calc_feature_decay(feat)
+    v_bonus = round(float(feat.get("video_bonus", 0.0) or 0.0) * decay, 2)
+    v_memo = str(feat.get("memo", "")).strip() if decay > 0.0 else ""
+
+    excuse_dates = set()
+    if decay > 0.0:
+        excuse_dates = set(str(d) for d in (feat.get("excuse_dates") or []))
+        if feat.get("updated_at") and (feat.get("blocked_in_straight") or feat.get("interference") or int(feat.get("traffic_disadvantage", 0) or 0) >= 2):
+            excuse_dates.add(str(feat["updated_at"]))
 
     cond_adj, extra_tags = calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt)
 
@@ -852,7 +904,7 @@ def calc_win5_victory_index(h, race_data, n_horses, nige_cnt, horse_features=Non
 
     win_bonus = min(3.2, win_cnt * 0.95 + decisive_wins * 0.65)
     rebound_bonus = min(1.8, max(0.0, v_bonus) * 0.45)
-    if int(feat.get("slow_start_count", 0) or 0) >= 2:
+    if decay > 0.0 and int(feat.get("slow_start_count", 0) or 0) >= 2:
         rebound_bonus -= 0.9
 
     score = round(min(99.5, max(45.0, blended + win_bonus + rebound_bonus + cond_adj + vb_adj + learn_adj)), 1)
@@ -920,7 +972,8 @@ def evaluate_win5_leg(race_data, horse_features=None, venue_bias=None, win5_lear
                 p_eff = -pace * 0.25 - closer_bias * 0.15 + learned_front_bias * 0.8
             else:
                 p_eff = pace * 0.60 + closer_bias * 0.45 - learned_front_bias * 0.8
-            val = h["winIndex"] + p_eff + rng.gauss(0.0, 3.0)
+            # ③ 試走のばらつき幅を 3.0 -> 3.8 に調整（現実の競馬に近い確率分布へ）
+            val = h["winIndex"] + p_eff + rng.gauss(0.0, 3.8)
             if val > best_val:
                 best_val = val
                 best_num = h["num"]
@@ -1001,11 +1054,19 @@ def evaluate_win5_leg(race_data, horse_features=None, venue_bias=None, win5_lear
 
 
 def _select_horses_for_leg(leg, k, budget_yen):
+    """
+    ② 中穴差し替えの条件修正：
+    すでに選出馬（上位k-1頭）の中に単勝7倍以上の中穴馬が含まれている場合は差し替えず、
+    上位人気×トップ騎手などの有力馬が不自然に脱落するのを防ぐ。
+    """
     cands = leg.get("candidates", [])
     if k <= 2 or budget_yen < 3600 or leg.get("diffLevel") != "chaotic" or len(cands) <= k:
         return cands[:k]
 
     base_picks = list(cands[:k - 1])
+    if any(float(c.get("odds", 0.0) or 0.0) >= 7.0 for c in base_picks):
+        return cands[:k]
+
     pool = cands[k - 1:6]
     value_cands = [c for c in pool if float(c.get("odds", 0.0) or 0.0) >= 7.0 and float(c.get("ev", 0.0) or 0.0) >= 0.85]
     if value_cands:
@@ -1143,7 +1204,7 @@ def judge_week_grade(legs, budgets_out, carryover=0):
 
 
 def main():
-    print("🏆 WIN5専用AIエンジン（結果学習連携版）を開始します...")
+    print("🏆 WIN5専用AIエンジン（結果学習連携・精度改善版）を開始します...")
     horse_features = load_horse_features_readonly()
     venue_bias = load_venue_bias_readonly()
     win5_learn = load_win5_learning_readonly()
