@@ -1,0 +1,149 @@
+{
+  "updatedAt": "2026-12-06 18:15",
+  "evaluatedDays": [
+    "20261206"
+  ],
+  "styleWinCounts": {
+    "逃げ": 0,
+    "先行": 1,
+    "差し": 1,
+    "追込": 0,
+    "不明": 3
+  },
+  "styleTotalRuns": {
+    "逃げ": 2,
+    "先行": 12,
+    "差し": 13,
+    "追込": 3,
+    "不明": 0
+  },
+  "styleWinBias": {
+    "逃げ": 0.0,
+    "先行": 0.0,
+    "差し": 0.0,
+    "追込": 0.0
+  },
+  "oddsTierWins": {
+    "fav_1_3": 4,
+    "mid_3_7": 0,
+    "hole_7_15": 1,
+    "long_15_plus": 0
+  },
+  "oddsTierBias": {
+    "fav_1_3": 1.5,
+    "mid_3_7": -1.0,
+    "hole_7_15": -0.2,
+    "long_15_plus": -1.0
+  },
+  "paceHistory": [],
+  "records": [
+    {
+      "dateCode": "20261206",
+      "targetDate": "2026年12月6日(日)",
+      "recommendedBudget": 800,
+      "officialPayout100": 0,
+      "winnerNums": [
+        4,
+        3,
+        9,
+        1,
+        11
+      ],
+      "hitBudgets": [],
+      "legs": [
+        {
+          "leg": 1,
+          "raceId": "202606050210",
+          "venue": "中山",
+          "rNum": 10,
+          "raceName": "市川S",
+          "winnerNum": 4,
+          "winnerName": "ハッスルダンク",
+          "winnerStyle": "不明",
+          "winnerOdds": 0.0,
+          "actualPace": "スローペース",
+          "hitInTop2": false
+        },
+        {
+          "leg": 2,
+          "raceId": "202607040210",
+          "venue": "中京",
+          "rNum": 10,
+          "raceName": "志摩特別",
+          "winnerNum": 3,
+          "winnerName": "クールデイトナ",
+          "winnerStyle": "差し",
+          "winnerOdds": 7.4,
+          "actualPace": "ミドルペース",
+          "hitInTop2": true
+        },
+        {
+          "leg": 3,
+          "raceId": "202609050211",
+          "venue": "阪神",
+          "rNum": 11,
+          "raceName": "りんくうS",
+          "winnerNum": 9,
+          "winnerName": "ジョーメッドヴィン",
+          "winnerStyle": "不明",
+          "winnerOdds": 0.0,
+          "actualPace": "スローペース",
+          "hitInTop2": false
+        },
+        {
+          "leg": 4,
+          "raceId": "202606050211",
+          "venue": "中山",
+          "rNum": 11,
+          "raceName": "ラピスラズリS",
+          "winnerNum": 1,
+          "winnerName": "ロードフォアエース",
+          "winnerStyle": "不明",
+          "winnerOdds": 0.0,
+          "actualPace": "スローペース",
+          "hitInTop2": false
+        },
+        {
+          "leg": 5,
+          "raceId": "202607040211",
+          "venue": "中京",
+          "rNum": 11,
+          "raceName": "チャンピオンズC",
+          "winnerNum": 11,
+          "winnerName": "ミッキーファイト",
+          "winnerStyle": "先行",
+          "winnerOdds": 2.4,
+          "actualPace": "スローペース",
+          "hitInTop2": true
+        }
+      ],
+      "budgetResults": {
+        "800": {
+          "cost": 800,
+          "hit": false,
+          "payout": 0
+        },
+        "1600": {
+          "cost": 1600,
+          "hit": false,
+          "payout": 0
+        },
+        "3600": {
+          "cost": 3200,
+          "hit": false,
+          "payout": 0
+        },
+        "7200": {
+          "cost": 7200,
+          "hit": false,
+          "payout": 0
+        },
+        "14400": {
+          "cost": 14400,
+          "hit": false,
+          "payout": 0
+        }
+      }
+    }
+  ]
+}
