@@ -1,0 +1,38 @@
+name: Auto WIN5 Result & Learning
+
+on:
+  schedule:
+    # 土・日・月の 17:00 JST (08:00 UTC) と 19:00 JST (10:00 UTC) に自動実行（祝日開催にも対応）
+    - cron: '0 8,10 * * 0,1,6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-win5-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install requests beautifulsoup4
+
+      - name: Run WIN5 result collection & learning
+        run: |
+          python scripts/update_win5_stats.py
+
+      - name: Commit and push updated WIN5 stats
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data/win5_learning.json data/win5_data.json
+          git diff --staged --quiet || git commit -m "Auto update WIN5 results & learning data"
+          git push
