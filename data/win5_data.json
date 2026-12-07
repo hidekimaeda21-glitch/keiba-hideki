@@ -1,11 +1,11 @@
 {
-  "targetDate": "枠順確定待ち（金曜午前更新）",
-  "dateCode": "20261207",
-  "updatedAt": "2026-12-07 12:50",
+  "targetDate": "2026年12月6日(日)",
+  "dateCode": "20261206",
+  "updatedAt": "2026-12-07 13:01",
   "carryoverYen": 0,
   "weekGrade": "C",
-  "weekVerdict": "⏳ 枠順確定待ち（金曜午前更新）",
-  "recommendedBudget": 3600,
+  "weekVerdict": "⏳ 次週分は枠順確定待ち（金曜午前更新）※現在は前開催分の確定データを表示中",
+  "recommendedBudget": 800,
   "budgetTiers": [
     800,
     1600,
@@ -13,10 +13,1692 @@
     7200,
     14400
   ],
-  "budgets": {},
-  "legs": [],
+  "budgets": {
+    "800": {
+      "targetBudget": 800,
+      "points": 8,
+      "cost": 800,
+      "formation": [
+        2,
+        1,
+        1,
+        4,
+        1
+      ],
+      "formationText": "2 × 1 × 1 × 4 × 1",
+      "allMin2": false,
+      "estHitRate": 2.23,
+      "picksPerLeg": [
+        [
+          16,
+          3
+        ],
+        [
+          3
+        ],
+        [
+          11
+        ],
+        [
+          10,
+          5,
+          7,
+          4
+        ],
+        [
+          13
+        ]
+      ],
+      "singlePickReasons": [
+        {
+          "leg": 2,
+          "reason": "第2戦(中京10R): 予算800円（8点上限）の少額枠のため、5戦中で1着信頼度が上位の3番クールデイトナ（試走1着率38.3%・2位と指数差+0.7pt）を1点固定"
+        },
+        {
+          "leg": 3,
+          "reason": "第3戦(阪神11R): 予算800円（8点上限）の少額枠のため、5戦中で1着信頼度が上位の11番ショウナンアビアス（試走1着率25.1%・2位と指数差+0.1pt）を1点固定"
+        },
+        {
+          "leg": 5,
+          "reason": "第5戦(中京11R): 予算800円（8点上限）の少額枠のため、5戦中で1着信頼度が上位の13番ダブルハートボンド（試走1着率55.0%・2位と指数差+3.1pt）を1点固定"
+        }
+      ],
+      "copyText": "【WIN5 AI 買い目】2 × 1 × 1 × 4 × 1 = 計8点 / 800円 (理論的中率 2.2%)\n第1戦 [中山10R 市川S]: 16番チャーリー, 3番リフレックス\n第2戦 [中京10R 志摩特別]: 3番クールデイトナ\n第3戦 [阪神11R りんくうS]: 11番ショウナンアビアス\n第4戦 [中山11R ラピスラズリS]: 10番ロジケープ, 5番ヒシアイラ, 7番カウスリップ, 4番レッドエヴァンス\n第5戦 [中京11R チャンピオンズC]: 13番ダブルハートボンド\n※1点固定理由: 第2戦(中京10R): 予算800円（8点上限）の少額枠のため、5戦中で1着信頼度が上位の3番クールデイトナ（試走1着率38.3%・2位と指数差+0.7pt）を1点固定 / 第3戦(阪神11R): 予算800円（8点上限）の少額枠のため、5戦中で1着信頼度が上位の11番ショウナンアビアス（試走1着率25.1%・2位と指数差+0.1pt）を1点固定 / 第5戦(中京11R): 予算800円（8点上限）の少額枠のため、5戦中で1着信頼度が上位の13番ダブルハートボンド（試走1着率55.0%・2位と指数差+3.1pt）を1点固定"
+    },
+    "1600": {
+      "targetBudget": 1600,
+      "points": 16,
+      "cost": 1600,
+      "formation": [
+        2,
+        1,
+        2,
+        4,
+        1
+      ],
+      "formationText": "2 × 1 × 2 × 4 × 1",
+      "allMin2": false,
+      "estHitRate": 4.08,
+      "picksPerLeg": [
+        [
+          16,
+          3
+        ],
+        [
+          3
+        ],
+        [
+          11,
+          5
+        ],
+        [
+          10,
+          5,
+          7,
+          4
+        ],
+        [
+          13
+        ]
+      ],
+      "singlePickReasons": [
+        {
+          "leg": 2,
+          "reason": "第2戦(中京10R): 予算1,600円（16点上限）の少額枠のため、5戦中で1着信頼度が上位の3番クールデイトナ（試走1着率38.3%・2位と指数差+0.7pt）を1点固定"
+        },
+        {
+          "leg": 5,
+          "reason": "第5戦(中京11R): 予算1,600円（16点上限）の少額枠のため、5戦中で1着信頼度が上位の13番ダブルハートボンド（試走1着率55.0%・2位と指数差+3.1pt）を1点固定"
+        }
+      ],
+      "copyText": "【WIN5 AI 買い目】2 × 1 × 2 × 4 × 1 = 計16点 / 1,600円 (理論的中率 4.1%)\n第1戦 [中山10R 市川S]: 16番チャーリー, 3番リフレックス\n第2戦 [中京10R 志摩特別]: 3番クールデイトナ\n第3戦 [阪神11R りんくうS]: 11番ショウナンアビアス, 5番プレゼンティーア\n第4戦 [中山11R ラピスラズリS]: 10番ロジケープ, 5番ヒシアイラ, 7番カウスリップ, 4番レッドエヴァンス\n第5戦 [中京11R チャンピオンズC]: 13番ダブルハートボンド\n※1点固定理由: 第2戦(中京10R): 予算1,600円（16点上限）の少額枠のため、5戦中で1着信頼度が上位の3番クールデイトナ（試走1着率38.3%・2位と指数差+0.7pt）を1点固定 / 第5戦(中京11R): 予算1,600円（16点上限）の少額枠のため、5戦中で1着信頼度が上位の13番ダブルハートボンド（試走1着率55.0%・2位と指数差+3.1pt）を1点固定"
+    },
+    "3600": {
+      "targetBudget": 3600,
+      "points": 32,
+      "cost": 3200,
+      "formation": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "formationText": "2 × 2 × 2 × 2 × 2",
+      "allMin2": true,
+      "estHitRate": 4.24,
+      "picksPerLeg": [
+        [
+          16,
+          3
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          11,
+          5
+        ],
+        [
+          10,
+          5
+        ],
+        [
+          13,
+          11
+        ]
+      ],
+      "singlePickReasons": [],
+      "copyText": "【WIN5 AI 買い目】2 × 2 × 2 × 2 × 2 = 計32点 / 3,200円 (理論的中率 4.2%)\n第1戦 [中山10R 市川S]: 16番チャーリー, 3番リフレックス\n第2戦 [中京10R 志摩特別]: 3番クールデイトナ, 6番キスアンドクライ\n第3戦 [阪神11R りんくうS]: 11番ショウナンアビアス, 5番プレゼンティーア\n第4戦 [中山11R ラピスラズリS]: 10番ロジケープ, 5番ヒシアイラ\n第5戦 [中京11R チャンピオンズC]: 13番ダブルハートボンド, 11番ミッキーファイト"
+    },
+    "7200": {
+      "targetBudget": 7200,
+      "points": 72,
+      "cost": 7200,
+      "formation": [
+        3,
+        2,
+        2,
+        3,
+        2
+      ],
+      "formationText": "3 × 2 × 2 × 3 × 2",
+      "allMin2": true,
+      "estHitRate": 8.96,
+      "picksPerLeg": [
+        [
+          16,
+          3,
+          9
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          11,
+          5
+        ],
+        [
+          10,
+          5,
+          7
+        ],
+        [
+          13,
+          11
+        ]
+      ],
+      "singlePickReasons": [],
+      "copyText": "【WIN5 AI 買い目】3 × 2 × 2 × 3 × 2 = 計72点 / 7,200円 (理論的中率 9.0%)\n第1戦 [中山10R 市川S]: 16番チャーリー, 3番リフレックス, 9番エアトベーレ\n第2戦 [中京10R 志摩特別]: 3番クールデイトナ, 6番キスアンドクライ\n第3戦 [阪神11R りんくうS]: 11番ショウナンアビアス, 5番プレゼンティーア\n第4戦 [中山11R ラピスラズリS]: 10番ロジケープ, 5番ヒシアイラ, 7番カウスリップ\n第5戦 [中京11R チャンピオンズC]: 13番ダブルハートボンド, 11番ミッキーファイト"
+    },
+    "14400": {
+      "targetBudget": 14400,
+      "points": 144,
+      "cost": 14400,
+      "formation": [
+        3,
+        2,
+        3,
+        4,
+        2
+      ],
+      "formationText": "3 × 2 × 3 × 4 × 2",
+      "allMin2": true,
+      "estHitRate": 14.03,
+      "picksPerLeg": [
+        [
+          16,
+          3,
+          9
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          11,
+          5,
+          1
+        ],
+        [
+          10,
+          5,
+          7,
+          6
+        ],
+        [
+          13,
+          11
+        ]
+      ],
+      "singlePickReasons": [],
+      "copyText": "【WIN5 AI 買い目】3 × 2 × 3 × 4 × 2 = 計144点 / 14,400円 (理論的中率 14.0%)\n第1戦 [中山10R 市川S]: 16番チャーリー, 3番リフレックス, 9番エアトベーレ\n第2戦 [中京10R 志摩特別]: 3番クールデイトナ, 6番キスアンドクライ\n第3戦 [阪神11R りんくうS]: 11番ショウナンアビアス, 5番プレゼンティーア, 1番ムーヴ\n第4戦 [中山11R ラピスラズリS]: 10番ロジケープ, 5番ヒシアイラ, 7番カウスリップ, 6番マサノカナリア\n第5戦 [中京11R チャンピオンズC]: 13番ダブルハートボンド, 11番ミッキーファイト"
+    }
+  },
+  "legs": [
+    {
+      "raceId": "202606050210",
+      "venue": "中山",
+      "rNum": 10,
+      "raceName": "市川S",
+      "course": "ダ1800m",
+      "baba": "良",
+      "startTime": "14:45",
+      "difficulty": "波乱・大混戦",
+      "diffLevel": "chaotic",
+      "isSuperLock": false,
+      "superLockReason": "",
+      "topGap": 0.9,
+      "candidates": [
+        {
+          "num": 16,
+          "waku": 8,
+          "name": "チャーリー",
+          "jockey": "岩田康",
+          "odds": 3.1,
+          "style": "差し",
+          "winIndex": 75.9,
+          "winRate": 29.0,
+          "winProb": 0.29,
+          "ev": 0.9,
+          "winCount5": 2,
+          "tags": [
+            "圧勝歴あり(近5走2勝)"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 3,
+          "waku": 2,
+          "name": "リフレックス",
+          "jockey": "津村",
+          "odds": 6.4,
+          "style": "先行",
+          "winIndex": 75.0,
+          "winRate": 28.9,
+          "winProb": 0.289,
+          "ev": 1.85,
+          "winCount5": 2,
+          "tags": [
+            "勝ち切り優秀(近5走2勝)"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 9,
+          "waku": 5,
+          "name": "エアトベーレ",
+          "jockey": "嶋田",
+          "odds": 6.6,
+          "style": "差し",
+          "winIndex": 75.4,
+          "winRate": 26.0,
+          "winProb": 0.26,
+          "ev": 1.72,
+          "winCount5": 2,
+          "tags": [
+            "圧勝歴あり(近5走2勝)",
+            "軽斤量(53kg)"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 6,
+          "waku": 3,
+          "name": "トルショー",
+          "jockey": "黛",
+          "odds": 21.1,
+          "style": "差し",
+          "winIndex": 71.9,
+          "winRate": 3.9,
+          "winProb": 0.039,
+          "ev": 0.82,
+          "winCount5": 1,
+          "tags": [
+            "圧勝歴あり(近5走1勝)"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 10,
+          "waku": 5,
+          "name": "リアライズグリント",
+          "jockey": "横山武",
+          "odds": 7.3,
+          "style": "先行",
+          "winIndex": 70.2,
+          "winRate": 2.5,
+          "winProb": 0.025,
+          "ev": 0.18,
+          "winCount5": 1,
+          "tags": [
+            "近5走1勝"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 13,
+          "waku": 7,
+          "name": "チギリ",
+          "jockey": "長浜",
+          "odds": 19.2,
+          "style": "差し",
+          "winIndex": 70.9,
+          "winRate": 2.4,
+          "winProb": 0.024,
+          "ev": 0.46,
+          "winCount5": 2,
+          "tags": [
+            "勝ち切り優秀(近5走2勝)",
+            "軽斤量(51kg)"
+          ],
+          "videoMemo": ""
+        }
+      ],
+      "leg": 1
+    },
+    {
+      "raceId": "202607040210",
+      "venue": "中京",
+      "rNum": 10,
+      "raceName": "志摩特別",
+      "course": "芝1600m",
+      "baba": "良",
+      "startTime": "15:01",
+      "difficulty": "波乱・大混戦",
+      "diffLevel": "chaotic",
+      "isSuperLock": false,
+      "superLockReason": "",
+      "topGap": 0.7,
+      "candidates": [
+        {
+          "num": 3,
+          "waku": 3,
+          "name": "クールデイトナ",
+          "jockey": "三浦",
+          "odds": 7.4,
+          "style": "差し",
+          "winIndex": 74.6,
+          "winRate": 38.3,
+          "winProb": 0.383,
+          "ev": 2.83,
+          "winCount5": 0,
+          "tags": [
+            "前走不利巻き返し",
+            "内枠有利"
+          ],
+          "videoMemo": "04/04 阪神11R(チャーチルダウンズC): 上がり2位(33.7秒)も6着・不発・ドスロー(PCI:108.8)後方届かず"
+        },
+        {
+          "num": 6,
+          "waku": 5,
+          "name": "キスアンドクライ",
+          "jockey": "松山",
+          "odds": 16.5,
+          "style": "差し",
+          "winIndex": 73.9,
+          "winRate": 22.8,
+          "winProb": 0.228,
+          "ev": 3.76,
+          "winCount5": 2,
+          "tags": [
+            "圧勝歴あり(近5走2勝)"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 9,
+          "waku": 7,
+          "name": "イージーライダー",
+          "jockey": "武豊",
+          "odds": 3.1,
+          "style": "差し",
+          "winIndex": 72.9,
+          "winRate": 18.0,
+          "winProb": 0.18,
+          "ev": 0.56,
+          "winCount5": 2,
+          "tags": [
+            "圧勝歴あり(近5走2勝)"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 10,
+          "waku": 7,
+          "name": "ミッキースターダム",
+          "jockey": "坂井",
+          "odds": 10.5,
+          "style": "逃げ",
+          "winIndex": 71.5,
+          "winRate": 8.4,
+          "winProb": 0.084,
+          "ev": 0.88,
+          "winCount5": 1,
+          "tags": [
+            "近5走1勝"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 8,
+          "waku": 6,
+          "name": "ランドプリメーロ",
+          "jockey": "斎藤",
+          "odds": 34.1,
+          "style": "差し",
+          "winIndex": 70.8,
+          "winRate": 4.7,
+          "winProb": 0.047,
+          "ev": 1.6,
+          "winCount5": 1,
+          "tags": [
+            "圧勝歴あり(近5走1勝)"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 5,
+          "waku": 5,
+          "name": "デイジー",
+          "jockey": "戸崎圭",
+          "odds": 7.7,
+          "style": "先行",
+          "winIndex": 70.3,
+          "winRate": 4.1,
+          "winProb": 0.041,
+          "ev": 0.32,
+          "winCount5": 1,
+          "tags": [
+            "近5走1勝"
+          ],
+          "videoMemo": ""
+        }
+      ],
+      "leg": 2
+    },
+    {
+      "raceId": "202609050211",
+      "venue": "阪神",
+      "rNum": 11,
+      "raceName": "りんくうS",
+      "course": "ダ1200m",
+      "baba": "良",
+      "startTime": "15:11",
+      "difficulty": "波乱・大混戦",
+      "diffLevel": "chaotic",
+      "isSuperLock": false,
+      "superLockReason": "",
+      "topGap": 0.1,
+      "candidates": [
+        {
+          "num": 11,
+          "waku": 6,
+          "name": "ショウナンアビアス",
+          "jockey": "北村友",
+          "odds": 9.8,
+          "style": "差し",
+          "winIndex": 82.0,
+          "winRate": 25.1,
+          "winProb": 0.251,
+          "ev": 2.46,
+          "winCount5": 0,
+          "tags": [
+            "前走不利巻き返し",
+            "外枠有利"
+          ],
+          "videoMemo": "09/12 中山11R(ラジオ日本賞): ドスロー(PCI:94.9)後方届かず・7枠外回りロスも0.2秒差"
+        },
+        {
+          "num": 5,
+          "waku": 3,
+          "name": "プレゼンティーア",
+          "jockey": "松本",
+          "odds": 29.3,
+          "style": "逃げ",
+          "winIndex": 81.9,
+          "winRate": 20.9,
+          "winProb": 0.209,
+          "ev": 6.12,
+          "winCount5": 2,
+          "tags": [
+            "圧勝歴あり(近5走2勝)",
+            "軽斤量(52kg)"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 1,
+          "waku": 1,
+          "name": "ムーヴ",
+          "jockey": "西村淳",
+          "odds": 20.3,
+          "style": "追込",
+          "winIndex": 81.3,
+          "winRate": 18.6,
+          "winProb": 0.186,
+          "ev": 3.78,
+          "winCount5": 0,
+          "tags": [
+            "前走不利巻き返し",
+            "中穴EV妙味"
+          ],
+          "videoMemo": "09/12 中山11R(ラジオ日本賞): 上がり1位(34.6秒)も11着・不発・ドスロー(PCI:101.7)後方届かず"
+        },
+        {
+          "num": 7,
+          "waku": 4,
+          "name": "エコロエイト",
+          "jockey": "江田照",
+          "odds": 29.7,
+          "style": "先行",
+          "winIndex": 80.0,
+          "winRate": 7.1,
+          "winProb": 0.071,
+          "ev": 2.11,
+          "winCount5": 1,
+          "tags": [
+            "圧勝歴あり(近5走1勝)"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 8,
+          "waku": 4,
+          "name": "エンヤラヴフェイス",
+          "jockey": "川須",
+          "odds": 13.1,
+          "style": "追込",
+          "winIndex": 79.4,
+          "winRate": 6.8,
+          "winProb": 0.068,
+          "ev": 0.89,
+          "winCount5": 1,
+          "tags": [
+            "近5走1勝"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 10,
+          "waku": 5,
+          "name": "カルプスペルシュ",
+          "jockey": "富田",
+          "odds": 14.0,
+          "style": "先行",
+          "winIndex": 79.1,
+          "winRate": 4.4,
+          "winProb": 0.044,
+          "ev": 0.62,
+          "winCount5": 0,
+          "tags": [
+            "前走不利巻き返し"
+          ],
+          "videoMemo": "12/07 中山11R(ラピスラズリS): ドスロー(PCI:102.1)後方届かず"
+        }
+      ],
+      "leg": 3
+    },
+    {
+      "raceId": "202606050211",
+      "venue": "中山",
+      "rNum": 11,
+      "raceName": "ラピスラズリS",
+      "course": "芝1200m",
+      "baba": "良",
+      "startTime": "15:20",
+      "difficulty": "波乱・大混戦",
+      "diffLevel": "chaotic",
+      "isSuperLock": false,
+      "superLockReason": "",
+      "topGap": 1.0,
+      "candidates": [
+        {
+          "num": 10,
+          "waku": 5,
+          "name": "ロジケープ",
+          "jockey": "丹内",
+          "odds": 5.1,
+          "style": "差し",
+          "winIndex": 86.1,
+          "winRate": 19.5,
+          "winProb": 0.195,
+          "ev": 0.99,
+          "winCount5": 3,
+          "tags": [
+            "圧勝歴あり(近5走3勝)",
+            "前走不利巻き返し"
+          ],
+          "videoMemo": "08/23 札幌11R(キーンランドC): ドスロー(PCI:102.1)後方届かず"
+        },
+        {
+          "num": 5,
+          "waku": 3,
+          "name": "ヒシアイラ",
+          "jockey": "プーシャ",
+          "odds": 7.2,
+          "style": "先行",
+          "winIndex": 85.1,
+          "winRate": 19.0,
+          "winProb": 0.19,
+          "ev": 1.37,
+          "winCount5": 1,
+          "tags": [
+            "圧勝歴あり(近5走1勝)",
+            "内枠有利"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 7,
+          "waku": 4,
+          "name": "カウスリップ",
+          "jockey": "津村",
+          "odds": 13.9,
+          "style": "差し",
+          "winIndex": 86.1,
+          "winRate": 17.6,
+          "winProb": 0.176,
+          "ev": 2.45,
+          "winCount5": 1,
+          "tags": [
+            "圧勝歴あり(近5走1勝)",
+            "前走不利巻き返し",
+            "中穴EV妙味"
+          ],
+          "videoMemo": "04/25 福島11R(福島中央テレビ杯): 上がり3位(36.6秒)も5着・不発・8枠外回りロスも0.5秒差"
+        },
+        {
+          "num": 4,
+          "waku": 2,
+          "name": "レッドエヴァンス",
+          "jockey": "ムーア",
+          "odds": 5.2,
+          "style": "差し",
+          "winIndex": 85.5,
+          "winRate": 16.6,
+          "winProb": 0.166,
+          "ev": 0.86,
+          "winCount5": 1,
+          "tags": [
+            "近5走1勝",
+            "内枠有利",
+            "トップ騎手"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 6,
+          "waku": 3,
+          "name": "マサノカナリア",
+          "jockey": "佐々木",
+          "odds": 20.8,
+          "style": "差し",
+          "winIndex": 84.0,
+          "winRate": 6.5,
+          "winProb": 0.065,
+          "ev": 1.35,
+          "winCount5": 1,
+          "tags": [
+            "近5走1勝",
+            "前走不利巻き返し",
+            "中穴EV妙味"
+          ],
+          "videoMemo": "11/15 東京11R(オーロC): ドスロー(PCI:105.6)後方届かず"
+        },
+        {
+          "num": 12,
+          "waku": 6,
+          "name": "メイショウヨゾラ",
+          "jockey": "田辺",
+          "odds": 14.7,
+          "style": "先行",
+          "winIndex": 82.8,
+          "winRate": 6.1,
+          "winProb": 0.061,
+          "ev": 0.9,
+          "winCount5": 2,
+          "tags": [
+            "勝ち切り優秀(近5走2勝)"
+          ],
+          "videoMemo": ""
+        }
+      ],
+      "leg": 4
+    },
+    {
+      "raceId": "202607040211",
+      "venue": "中京",
+      "rNum": 11,
+      "raceName": "チャンピオンズC",
+      "course": "ダ1800m",
+      "baba": "良",
+      "startTime": "15:40",
+      "difficulty": "上位拮抗（2〜3頭推奨）",
+      "diffLevel": "normal",
+      "isSuperLock": false,
+      "superLockReason": "",
+      "topGap": 3.1,
+      "candidates": [
+        {
+          "num": 13,
+          "waku": 7,
+          "name": "ダブルハートボンド",
+          "jockey": "坂井",
+          "odds": 5.6,
+          "style": "先行",
+          "winIndex": 92.5,
+          "winRate": 55.0,
+          "winProb": 0.55,
+          "ev": 3.08,
+          "winCount5": 2,
+          "tags": [
+            "勝ち切り優秀(近5走2勝)"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 11,
+          "waku": 6,
+          "name": "ミッキーファイト",
+          "jockey": "戸崎圭",
+          "odds": 2.4,
+          "style": "先行",
+          "winIndex": 89.4,
+          "winRate": 12.7,
+          "winProb": 0.127,
+          "ev": 0.3,
+          "winCount5": 2,
+          "tags": [
+            "圧勝歴あり(近5走2勝)"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 5,
+          "waku": 3,
+          "name": "シルバーレシオ",
+          "jockey": "Ｃデムー",
+          "odds": 6.9,
+          "style": "追込",
+          "winIndex": 89.5,
+          "winRate": 9.1,
+          "winProb": 0.091,
+          "ev": 0.63,
+          "winCount5": 3,
+          "tags": [
+            "圧勝歴あり(近5走3勝)",
+            "内枠有利",
+            "トップ騎手"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 10,
+          "waku": 5,
+          "name": "ロードクロンヌ",
+          "jockey": "横山和",
+          "odds": 10.1,
+          "style": "先行",
+          "winIndex": 87.8,
+          "winRate": 5.7,
+          "winProb": 0.057,
+          "ev": 0.58,
+          "winCount5": 2,
+          "tags": [
+            "圧勝歴あり(近5走2勝)"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 15,
+          "waku": 8,
+          "name": "ルヴァレドクール",
+          "jockey": "石川",
+          "odds": 47.0,
+          "style": "先行",
+          "winIndex": 87.6,
+          "winRate": 4.9,
+          "winProb": 0.049,
+          "ev": 1.96,
+          "winCount5": 4,
+          "tags": [
+            "圧勝歴あり(近5走4勝)"
+          ],
+          "videoMemo": ""
+        },
+        {
+          "num": 16,
+          "waku": 8,
+          "name": "ムルソー",
+          "jockey": "松山",
+          "odds": 20.9,
+          "style": "先行",
+          "winIndex": 87.4,
+          "winRate": 3.5,
+          "winProb": 0.035,
+          "ev": 0.73,
+          "winCount5": 1,
+          "tags": [
+            "圧勝歴あり(近5走1勝)"
+          ],
+          "videoMemo": ""
+        }
+      ],
+      "leg": 5
+    }
+  ],
   "defaultDayIndex": 0,
-  "scheduleDays": [],
+  "scheduleDays": [
+    {
+      "dateCode": "20261206",
+      "label": "12/6(日)",
+      "targetDate": "2026年12月6日(日)",
+      "carryoverYen": 0,
+      "weekGrade": "C",
+      "weekVerdict": "⏸️ 見送り／少額推奨：5戦中4戦以上が大混戦。800円で様子見が安全",
+      "recommendedBudget": 800,
+      "budgets": {
+        "800": {
+          "targetBudget": 800,
+          "points": 8,
+          "cost": 800,
+          "formation": [
+            2,
+            1,
+            1,
+            4,
+            1
+          ],
+          "formationText": "2 × 1 × 1 × 4 × 1",
+          "allMin2": false,
+          "estHitRate": 2.23,
+          "picksPerLeg": [
+            [
+              16,
+              3
+            ],
+            [
+              3
+            ],
+            [
+              11
+            ],
+            [
+              10,
+              5,
+              7,
+              4
+            ],
+            [
+              13
+            ]
+          ],
+          "singlePickReasons": [
+            {
+              "leg": 2,
+              "reason": "第2戦(中京10R): 予算800円（8点上限）の少額枠のため、5戦中で1着信頼度が上位の3番クールデイトナ（試走1着率38.3%・2位と指数差+0.7pt）を1点固定"
+            },
+            {
+              "leg": 3,
+              "reason": "第3戦(阪神11R): 予算800円（8点上限）の少額枠のため、5戦中で1着信頼度が上位の11番ショウナンアビアス（試走1着率25.1%・2位と指数差+0.1pt）を1点固定"
+            },
+            {
+              "leg": 5,
+              "reason": "第5戦(中京11R): 予算800円（8点上限）の少額枠のため、5戦中で1着信頼度が上位の13番ダブルハートボンド（試走1着率55.0%・2位と指数差+3.1pt）を1点固定"
+            }
+          ],
+          "copyText": "【WIN5 AI 買い目】2 × 1 × 1 × 4 × 1 = 計8点 / 800円 (理論的中率 2.2%)\n第1戦 [中山10R 市川S]: 16番チャーリー, 3番リフレックス\n第2戦 [中京10R 志摩特別]: 3番クールデイトナ\n第3戦 [阪神11R りんくうS]: 11番ショウナンアビアス\n第4戦 [中山11R ラピスラズリS]: 10番ロジケープ, 5番ヒシアイラ, 7番カウスリップ, 4番レッドエヴァンス\n第5戦 [中京11R チャンピオンズC]: 13番ダブルハートボンド\n※1点固定理由: 第2戦(中京10R): 予算800円（8点上限）の少額枠のため、5戦中で1着信頼度が上位の3番クールデイトナ（試走1着率38.3%・2位と指数差+0.7pt）を1点固定 / 第3戦(阪神11R): 予算800円（8点上限）の少額枠のため、5戦中で1着信頼度が上位の11番ショウナンアビアス（試走1着率25.1%・2位と指数差+0.1pt）を1点固定 / 第5戦(中京11R): 予算800円（8点上限）の少額枠のため、5戦中で1着信頼度が上位の13番ダブルハートボンド（試走1着率55.0%・2位と指数差+3.1pt）を1点固定"
+        },
+        "1600": {
+          "targetBudget": 1600,
+          "points": 16,
+          "cost": 1600,
+          "formation": [
+            2,
+            1,
+            2,
+            4,
+            1
+          ],
+          "formationText": "2 × 1 × 2 × 4 × 1",
+          "allMin2": false,
+          "estHitRate": 4.08,
+          "picksPerLeg": [
+            [
+              16,
+              3
+            ],
+            [
+              3
+            ],
+            [
+              11,
+              5
+            ],
+            [
+              10,
+              5,
+              7,
+              4
+            ],
+            [
+              13
+            ]
+          ],
+          "singlePickReasons": [
+            {
+              "leg": 2,
+              "reason": "第2戦(中京10R): 予算1,600円（16点上限）の少額枠のため、5戦中で1着信頼度が上位の3番クールデイトナ（試走1着率38.3%・2位と指数差+0.7pt）を1点固定"
+            },
+            {
+              "leg": 5,
+              "reason": "第5戦(中京11R): 予算1,600円（16点上限）の少額枠のため、5戦中で1着信頼度が上位の13番ダブルハートボンド（試走1着率55.0%・2位と指数差+3.1pt）を1点固定"
+            }
+          ],
+          "copyText": "【WIN5 AI 買い目】2 × 1 × 2 × 4 × 1 = 計16点 / 1,600円 (理論的中率 4.1%)\n第1戦 [中山10R 市川S]: 16番チャーリー, 3番リフレックス\n第2戦 [中京10R 志摩特別]: 3番クールデイトナ\n第3戦 [阪神11R りんくうS]: 11番ショウナンアビアス, 5番プレゼンティーア\n第4戦 [中山11R ラピスラズリS]: 10番ロジケープ, 5番ヒシアイラ, 7番カウスリップ, 4番レッドエヴァンス\n第5戦 [中京11R チャンピオンズC]: 13番ダブルハートボンド\n※1点固定理由: 第2戦(中京10R): 予算1,600円（16点上限）の少額枠のため、5戦中で1着信頼度が上位の3番クールデイトナ（試走1着率38.3%・2位と指数差+0.7pt）を1点固定 / 第5戦(中京11R): 予算1,600円（16点上限）の少額枠のため、5戦中で1着信頼度が上位の13番ダブルハートボンド（試走1着率55.0%・2位と指数差+3.1pt）を1点固定"
+        },
+        "3600": {
+          "targetBudget": 3600,
+          "points": 32,
+          "cost": 3200,
+          "formation": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "formationText": "2 × 2 × 2 × 2 × 2",
+          "allMin2": true,
+          "estHitRate": 4.24,
+          "picksPerLeg": [
+            [
+              16,
+              3
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              11,
+              5
+            ],
+            [
+              10,
+              5
+            ],
+            [
+              13,
+              11
+            ]
+          ],
+          "singlePickReasons": [],
+          "copyText": "【WIN5 AI 買い目】2 × 2 × 2 × 2 × 2 = 計32点 / 3,200円 (理論的中率 4.2%)\n第1戦 [中山10R 市川S]: 16番チャーリー, 3番リフレックス\n第2戦 [中京10R 志摩特別]: 3番クールデイトナ, 6番キスアンドクライ\n第3戦 [阪神11R りんくうS]: 11番ショウナンアビアス, 5番プレゼンティーア\n第4戦 [中山11R ラピスラズリS]: 10番ロジケープ, 5番ヒシアイラ\n第5戦 [中京11R チャンピオンズC]: 13番ダブルハートボンド, 11番ミッキーファイト"
+        },
+        "7200": {
+          "targetBudget": 7200,
+          "points": 72,
+          "cost": 7200,
+          "formation": [
+            3,
+            2,
+            2,
+            3,
+            2
+          ],
+          "formationText": "3 × 2 × 2 × 3 × 2",
+          "allMin2": true,
+          "estHitRate": 8.96,
+          "picksPerLeg": [
+            [
+              16,
+              3,
+              9
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              11,
+              5
+            ],
+            [
+              10,
+              5,
+              7
+            ],
+            [
+              13,
+              11
+            ]
+          ],
+          "singlePickReasons": [],
+          "copyText": "【WIN5 AI 買い目】3 × 2 × 2 × 3 × 2 = 計72点 / 7,200円 (理論的中率 9.0%)\n第1戦 [中山10R 市川S]: 16番チャーリー, 3番リフレックス, 9番エアトベーレ\n第2戦 [中京10R 志摩特別]: 3番クールデイトナ, 6番キスアンドクライ\n第3戦 [阪神11R りんくうS]: 11番ショウナンアビアス, 5番プレゼンティーア\n第4戦 [中山11R ラピスラズリS]: 10番ロジケープ, 5番ヒシアイラ, 7番カウスリップ\n第5戦 [中京11R チャンピオンズC]: 13番ダブルハートボンド, 11番ミッキーファイト"
+        },
+        "14400": {
+          "targetBudget": 14400,
+          "points": 144,
+          "cost": 14400,
+          "formation": [
+            3,
+            2,
+            3,
+            4,
+            2
+          ],
+          "formationText": "3 × 2 × 3 × 4 × 2",
+          "allMin2": true,
+          "estHitRate": 14.03,
+          "picksPerLeg": [
+            [
+              16,
+              3,
+              9
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              11,
+              5,
+              1
+            ],
+            [
+              10,
+              5,
+              7,
+              6
+            ],
+            [
+              13,
+              11
+            ]
+          ],
+          "singlePickReasons": [],
+          "copyText": "【WIN5 AI 買い目】3 × 2 × 3 × 4 × 2 = 計144点 / 14,400円 (理論的中率 14.0%)\n第1戦 [中山10R 市川S]: 16番チャーリー, 3番リフレックス, 9番エアトベーレ\n第2戦 [中京10R 志摩特別]: 3番クールデイトナ, 6番キスアンドクライ\n第3戦 [阪神11R りんくうS]: 11番ショウナンアビアス, 5番プレゼンティーア, 1番ムーヴ\n第4戦 [中山11R ラピスラズリS]: 10番ロジケープ, 5番ヒシアイラ, 7番カウスリップ, 6番マサノカナリア\n第5戦 [中京11R チャンピオンズC]: 13番ダブルハートボンド, 11番ミッキーファイト"
+        }
+      },
+      "legs": [
+        {
+          "raceId": "202606050210",
+          "venue": "中山",
+          "rNum": 10,
+          "raceName": "市川S",
+          "course": "ダ1800m",
+          "baba": "良",
+          "startTime": "14:45",
+          "difficulty": "波乱・大混戦",
+          "diffLevel": "chaotic",
+          "isSuperLock": false,
+          "superLockReason": "",
+          "topGap": 0.9,
+          "candidates": [
+            {
+              "num": 16,
+              "waku": 8,
+              "name": "チャーリー",
+              "jockey": "岩田康",
+              "odds": 3.1,
+              "style": "差し",
+              "winIndex": 75.9,
+              "winRate": 29.0,
+              "winProb": 0.29,
+              "ev": 0.9,
+              "winCount5": 2,
+              "tags": [
+                "圧勝歴あり(近5走2勝)"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 3,
+              "waku": 2,
+              "name": "リフレックス",
+              "jockey": "津村",
+              "odds": 6.4,
+              "style": "先行",
+              "winIndex": 75.0,
+              "winRate": 28.9,
+              "winProb": 0.289,
+              "ev": 1.85,
+              "winCount5": 2,
+              "tags": [
+                "勝ち切り優秀(近5走2勝)"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 9,
+              "waku": 5,
+              "name": "エアトベーレ",
+              "jockey": "嶋田",
+              "odds": 6.6,
+              "style": "差し",
+              "winIndex": 75.4,
+              "winRate": 26.0,
+              "winProb": 0.26,
+              "ev": 1.72,
+              "winCount5": 2,
+              "tags": [
+                "圧勝歴あり(近5走2勝)",
+                "軽斤量(53kg)"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 6,
+              "waku": 3,
+              "name": "トルショー",
+              "jockey": "黛",
+              "odds": 21.1,
+              "style": "差し",
+              "winIndex": 71.9,
+              "winRate": 3.9,
+              "winProb": 0.039,
+              "ev": 0.82,
+              "winCount5": 1,
+              "tags": [
+                "圧勝歴あり(近5走1勝)"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 10,
+              "waku": 5,
+              "name": "リアライズグリント",
+              "jockey": "横山武",
+              "odds": 7.3,
+              "style": "先行",
+              "winIndex": 70.2,
+              "winRate": 2.5,
+              "winProb": 0.025,
+              "ev": 0.18,
+              "winCount5": 1,
+              "tags": [
+                "近5走1勝"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 13,
+              "waku": 7,
+              "name": "チギリ",
+              "jockey": "長浜",
+              "odds": 19.2,
+              "style": "差し",
+              "winIndex": 70.9,
+              "winRate": 2.4,
+              "winProb": 0.024,
+              "ev": 0.46,
+              "winCount5": 2,
+              "tags": [
+                "勝ち切り優秀(近5走2勝)",
+                "軽斤量(51kg)"
+              ],
+              "videoMemo": ""
+            }
+          ],
+          "leg": 1
+        },
+        {
+          "raceId": "202607040210",
+          "venue": "中京",
+          "rNum": 10,
+          "raceName": "志摩特別",
+          "course": "芝1600m",
+          "baba": "良",
+          "startTime": "15:01",
+          "difficulty": "波乱・大混戦",
+          "diffLevel": "chaotic",
+          "isSuperLock": false,
+          "superLockReason": "",
+          "topGap": 0.7,
+          "candidates": [
+            {
+              "num": 3,
+              "waku": 3,
+              "name": "クールデイトナ",
+              "jockey": "三浦",
+              "odds": 7.4,
+              "style": "差し",
+              "winIndex": 74.6,
+              "winRate": 38.3,
+              "winProb": 0.383,
+              "ev": 2.83,
+              "winCount5": 0,
+              "tags": [
+                "前走不利巻き返し",
+                "内枠有利"
+              ],
+              "videoMemo": "04/04 阪神11R(チャーチルダウンズC): 上がり2位(33.7秒)も6着・不発・ドスロー(PCI:108.8)後方届かず"
+            },
+            {
+              "num": 6,
+              "waku": 5,
+              "name": "キスアンドクライ",
+              "jockey": "松山",
+              "odds": 16.5,
+              "style": "差し",
+              "winIndex": 73.9,
+              "winRate": 22.8,
+              "winProb": 0.228,
+              "ev": 3.76,
+              "winCount5": 2,
+              "tags": [
+                "圧勝歴あり(近5走2勝)"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 9,
+              "waku": 7,
+              "name": "イージーライダー",
+              "jockey": "武豊",
+              "odds": 3.1,
+              "style": "差し",
+              "winIndex": 72.9,
+              "winRate": 18.0,
+              "winProb": 0.18,
+              "ev": 0.56,
+              "winCount5": 2,
+              "tags": [
+                "圧勝歴あり(近5走2勝)"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 10,
+              "waku": 7,
+              "name": "ミッキースターダム",
+              "jockey": "坂井",
+              "odds": 10.5,
+              "style": "逃げ",
+              "winIndex": 71.5,
+              "winRate": 8.4,
+              "winProb": 0.084,
+              "ev": 0.88,
+              "winCount5": 1,
+              "tags": [
+                "近5走1勝"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 8,
+              "waku": 6,
+              "name": "ランドプリメーロ",
+              "jockey": "斎藤",
+              "odds": 34.1,
+              "style": "差し",
+              "winIndex": 70.8,
+              "winRate": 4.7,
+              "winProb": 0.047,
+              "ev": 1.6,
+              "winCount5": 1,
+              "tags": [
+                "圧勝歴あり(近5走1勝)"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 5,
+              "waku": 5,
+              "name": "デイジー",
+              "jockey": "戸崎圭",
+              "odds": 7.7,
+              "style": "先行",
+              "winIndex": 70.3,
+              "winRate": 4.1,
+              "winProb": 0.041,
+              "ev": 0.32,
+              "winCount5": 1,
+              "tags": [
+                "近5走1勝"
+              ],
+              "videoMemo": ""
+            }
+          ],
+          "leg": 2
+        },
+        {
+          "raceId": "202609050211",
+          "venue": "阪神",
+          "rNum": 11,
+          "raceName": "りんくうS",
+          "course": "ダ1200m",
+          "baba": "良",
+          "startTime": "15:11",
+          "difficulty": "波乱・大混戦",
+          "diffLevel": "chaotic",
+          "isSuperLock": false,
+          "superLockReason": "",
+          "topGap": 0.1,
+          "candidates": [
+            {
+              "num": 11,
+              "waku": 6,
+              "name": "ショウナンアビアス",
+              "jockey": "北村友",
+              "odds": 9.8,
+              "style": "差し",
+              "winIndex": 82.0,
+              "winRate": 25.1,
+              "winProb": 0.251,
+              "ev": 2.46,
+              "winCount5": 0,
+              "tags": [
+                "前走不利巻き返し",
+                "外枠有利"
+              ],
+              "videoMemo": "09/12 中山11R(ラジオ日本賞): ドスロー(PCI:94.9)後方届かず・7枠外回りロスも0.2秒差"
+            },
+            {
+              "num": 5,
+              "waku": 3,
+              "name": "プレゼンティーア",
+              "jockey": "松本",
+              "odds": 29.3,
+              "style": "逃げ",
+              "winIndex": 81.9,
+              "winRate": 20.9,
+              "winProb": 0.209,
+              "ev": 6.12,
+              "winCount5": 2,
+              "tags": [
+                "圧勝歴あり(近5走2勝)",
+                "軽斤量(52kg)"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 1,
+              "waku": 1,
+              "name": "ムーヴ",
+              "jockey": "西村淳",
+              "odds": 20.3,
+              "style": "追込",
+              "winIndex": 81.3,
+              "winRate": 18.6,
+              "winProb": 0.186,
+              "ev": 3.78,
+              "winCount5": 0,
+              "tags": [
+                "前走不利巻き返し",
+                "中穴EV妙味"
+              ],
+              "videoMemo": "09/12 中山11R(ラジオ日本賞): 上がり1位(34.6秒)も11着・不発・ドスロー(PCI:101.7)後方届かず"
+            },
+            {
+              "num": 7,
+              "waku": 4,
+              "name": "エコロエイト",
+              "jockey": "江田照",
+              "odds": 29.7,
+              "style": "先行",
+              "winIndex": 80.0,
+              "winRate": 7.1,
+              "winProb": 0.071,
+              "ev": 2.11,
+              "winCount5": 1,
+              "tags": [
+                "圧勝歴あり(近5走1勝)"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 8,
+              "waku": 4,
+              "name": "エンヤラヴフェイス",
+              "jockey": "川須",
+              "odds": 13.1,
+              "style": "追込",
+              "winIndex": 79.4,
+              "winRate": 6.8,
+              "winProb": 0.068,
+              "ev": 0.89,
+              "winCount5": 1,
+              "tags": [
+                "近5走1勝"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 10,
+              "waku": 5,
+              "name": "カルプスペルシュ",
+              "jockey": "富田",
+              "odds": 14.0,
+              "style": "先行",
+              "winIndex": 79.1,
+              "winRate": 4.4,
+              "winProb": 0.044,
+              "ev": 0.62,
+              "winCount5": 0,
+              "tags": [
+                "前走不利巻き返し"
+              ],
+              "videoMemo": "12/07 中山11R(ラピスラズリS): ドスロー(PCI:102.1)後方届かず"
+            }
+          ],
+          "leg": 3
+        },
+        {
+          "raceId": "202606050211",
+          "venue": "中山",
+          "rNum": 11,
+          "raceName": "ラピスラズリS",
+          "course": "芝1200m",
+          "baba": "良",
+          "startTime": "15:20",
+          "difficulty": "波乱・大混戦",
+          "diffLevel": "chaotic",
+          "isSuperLock": false,
+          "superLockReason": "",
+          "topGap": 1.0,
+          "candidates": [
+            {
+              "num": 10,
+              "waku": 5,
+              "name": "ロジケープ",
+              "jockey": "丹内",
+              "odds": 5.1,
+              "style": "差し",
+              "winIndex": 86.1,
+              "winRate": 19.5,
+              "winProb": 0.195,
+              "ev": 0.99,
+              "winCount5": 3,
+              "tags": [
+                "圧勝歴あり(近5走3勝)",
+                "前走不利巻き返し"
+              ],
+              "videoMemo": "08/23 札幌11R(キーンランドC): ドスロー(PCI:102.1)後方届かず"
+            },
+            {
+              "num": 5,
+              "waku": 3,
+              "name": "ヒシアイラ",
+              "jockey": "プーシャ",
+              "odds": 7.2,
+              "style": "先行",
+              "winIndex": 85.1,
+              "winRate": 19.0,
+              "winProb": 0.19,
+              "ev": 1.37,
+              "winCount5": 1,
+              "tags": [
+                "圧勝歴あり(近5走1勝)",
+                "内枠有利"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 7,
+              "waku": 4,
+              "name": "カウスリップ",
+              "jockey": "津村",
+              "odds": 13.9,
+              "style": "差し",
+              "winIndex": 86.1,
+              "winRate": 17.6,
+              "winProb": 0.176,
+              "ev": 2.45,
+              "winCount5": 1,
+              "tags": [
+                "圧勝歴あり(近5走1勝)",
+                "前走不利巻き返し",
+                "中穴EV妙味"
+              ],
+              "videoMemo": "04/25 福島11R(福島中央テレビ杯): 上がり3位(36.6秒)も5着・不発・8枠外回りロスも0.5秒差"
+            },
+            {
+              "num": 4,
+              "waku": 2,
+              "name": "レッドエヴァンス",
+              "jockey": "ムーア",
+              "odds": 5.2,
+              "style": "差し",
+              "winIndex": 85.5,
+              "winRate": 16.6,
+              "winProb": 0.166,
+              "ev": 0.86,
+              "winCount5": 1,
+              "tags": [
+                "近5走1勝",
+                "内枠有利",
+                "トップ騎手"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 6,
+              "waku": 3,
+              "name": "マサノカナリア",
+              "jockey": "佐々木",
+              "odds": 20.8,
+              "style": "差し",
+              "winIndex": 84.0,
+              "winRate": 6.5,
+              "winProb": 0.065,
+              "ev": 1.35,
+              "winCount5": 1,
+              "tags": [
+                "近5走1勝",
+                "前走不利巻き返し",
+                "中穴EV妙味"
+              ],
+              "videoMemo": "11/15 東京11R(オーロC): ドスロー(PCI:105.6)後方届かず"
+            },
+            {
+              "num": 12,
+              "waku": 6,
+              "name": "メイショウヨゾラ",
+              "jockey": "田辺",
+              "odds": 14.7,
+              "style": "先行",
+              "winIndex": 82.8,
+              "winRate": 6.1,
+              "winProb": 0.061,
+              "ev": 0.9,
+              "winCount5": 2,
+              "tags": [
+                "勝ち切り優秀(近5走2勝)"
+              ],
+              "videoMemo": ""
+            }
+          ],
+          "leg": 4
+        },
+        {
+          "raceId": "202607040211",
+          "venue": "中京",
+          "rNum": 11,
+          "raceName": "チャンピオンズC",
+          "course": "ダ1800m",
+          "baba": "良",
+          "startTime": "15:40",
+          "difficulty": "上位拮抗（2〜3頭推奨）",
+          "diffLevel": "normal",
+          "isSuperLock": false,
+          "superLockReason": "",
+          "topGap": 3.1,
+          "candidates": [
+            {
+              "num": 13,
+              "waku": 7,
+              "name": "ダブルハートボンド",
+              "jockey": "坂井",
+              "odds": 5.6,
+              "style": "先行",
+              "winIndex": 92.5,
+              "winRate": 55.0,
+              "winProb": 0.55,
+              "ev": 3.08,
+              "winCount5": 2,
+              "tags": [
+                "勝ち切り優秀(近5走2勝)"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 11,
+              "waku": 6,
+              "name": "ミッキーファイト",
+              "jockey": "戸崎圭",
+              "odds": 2.4,
+              "style": "先行",
+              "winIndex": 89.4,
+              "winRate": 12.7,
+              "winProb": 0.127,
+              "ev": 0.3,
+              "winCount5": 2,
+              "tags": [
+                "圧勝歴あり(近5走2勝)"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 5,
+              "waku": 3,
+              "name": "シルバーレシオ",
+              "jockey": "Ｃデムー",
+              "odds": 6.9,
+              "style": "追込",
+              "winIndex": 89.5,
+              "winRate": 9.1,
+              "winProb": 0.091,
+              "ev": 0.63,
+              "winCount5": 3,
+              "tags": [
+                "圧勝歴あり(近5走3勝)",
+                "内枠有利",
+                "トップ騎手"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 10,
+              "waku": 5,
+              "name": "ロードクロンヌ",
+              "jockey": "横山和",
+              "odds": 10.1,
+              "style": "先行",
+              "winIndex": 87.8,
+              "winRate": 5.7,
+              "winProb": 0.057,
+              "ev": 0.58,
+              "winCount5": 2,
+              "tags": [
+                "圧勝歴あり(近5走2勝)"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 15,
+              "waku": 8,
+              "name": "ルヴァレドクール",
+              "jockey": "石川",
+              "odds": 47.0,
+              "style": "先行",
+              "winIndex": 87.6,
+              "winRate": 4.9,
+              "winProb": 0.049,
+              "ev": 1.96,
+              "winCount5": 4,
+              "tags": [
+                "圧勝歴あり(近5走4勝)"
+              ],
+              "videoMemo": ""
+            },
+            {
+              "num": 16,
+              "waku": 8,
+              "name": "ムルソー",
+              "jockey": "松山",
+              "odds": 20.9,
+              "style": "先行",
+              "winIndex": 87.4,
+              "winRate": 3.5,
+              "winProb": 0.035,
+              "ev": 0.73,
+              "winCount5": 1,
+              "tags": [
+                "圧勝歴あり(近5走1勝)"
+              ],
+              "videoMemo": ""
+            }
+          ],
+          "leg": 5
+        }
+      ]
+    }
+  ],
   "history": {
     "totalWeeks": 1,
     "hitWeeks": 0,
