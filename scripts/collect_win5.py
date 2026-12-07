@@ -48,20 +48,9 @@ def _norm_name(name):
     return re.sub(r"\s+", "", str(name or "")).strip()
 
 
-def _odds_tier(odds):
-    o = float(odds or 0.0)
-    if o <= 3.0:
-        return "fav_1_3"
-    if o <= 7.0:
-        return "mid_3_7"
-    if o <= 15.0:
-        return "hole_7_15"
-    return "long_15_plus"
-
-
 def _calc_feature_decay(feat, now_dt=None):
     """
-    ① 古い不利データの期限設定（タイムディケイ）：
+    古い不利データの期限設定（タイムディケイ）：
     updated_at または memo内の日付から経過日数を算出し、
     60日以内=1.0、61〜90日=0.5、91日以上=0.0（無効）を返す。
     """
@@ -155,10 +144,9 @@ def load_venue_bias_readonly(path=MODEL_WEIGHTS_PATH):
 
 
 def load_win5_learning_readonly(path=WIN5_LEARNING_PATH):
-    """WIN5専用学習DB（data/win5_learning.json）から脚質・オッズ帯の学習補正を読み込む"""
+    """WIN5専用学習DB（data/win5_learning.json）から脚質の学習補正を読み込む（オッズ補正は不使用）"""
     default_learn = {
         "styleWinBias": {"逃げ": 0.0, "先行": 0.0, "差し": 0.0, "追込": 0.0},
-        "oddsTierBias": {"fav_1_3": 0.0, "mid_3_7": 0.0, "hole_7_15": 0.0, "long_15_plus": 0.0},
     }
     if not os.path.exists(path):
         return default_learn
@@ -171,13 +159,8 @@ def load_win5_learning_readonly(path=WIN5_LEARNING_PATH):
                 for k in st_b:
                     if k in raw["styleWinBias"]:
                         st_b[k] = float(raw["styleWinBias"][k])
-            ot_b = dict(default_learn["oddsTierBias"])
-            if isinstance(raw.get("oddsTierBias"), dict):
-                for k in ot_b:
-                    if k in raw["oddsTierBias"]:
-                        ot_b[k] = float(raw["oddsTierBias"][k])
             print(f"  -> WIN5学習DB読み込み完了: 脚質補正={st_b}")
-            return {"styleWinBias": st_b, "oddsTierBias": ot_b}
+            return {"styleWinBias": st_b}
     except Exception:
         pass
     return default_learn
@@ -556,6 +539,7 @@ def _infer_class_base(txt, fallback=72.0):
 
 
 def _calc_speed_adj(run):
+    """走破時計の基準差補正（高速馬場・時期差による過剰評価を抑えるため ±1.8pt 上限に適正化）"""
     dist = int(run.get("dist", 0) or 0)
     t_sec = float(run.get("timeSec", 0.0) or 0.0)
     if dist < 1000 or t_sec <= 50.0:
@@ -572,7 +556,7 @@ def _calc_speed_adj(run):
     shift = ({"良": 0.0, "稍": -0.5, "重": -1.1, "不": -1.6} if is_dirt else {"良": 0.0, "稍": 0.6, "重": 1.4, "不": 2.3}).get(baba, 0.0)
     diff = (std_t + shift) - t_sec
     norm_diff = diff * (1600.0 / max(1200.0, float(dist)))
-    return round(max(-2.8, min(2.8, norm_diff * 1.15)), 2)
+    return round(max(-1.8, min(1.8, norm_diff * 0.85)), 2)
 
 
 def _extract_corner_pass(txt):
@@ -675,6 +659,7 @@ def parse_win5_race(race_id):
                 past_map[nm] = {"runs": runs, "c_pos": c_pos}
 
     odds_map = fetch_realtime_odds(race_id)
+    has_real_odds = len(odds_map) >= 3
     horses = []
     seen = set()
     official_uma_cnt = 0
@@ -699,13 +684,18 @@ def parse_win5_race(race_id):
         j_el = tr.select_one(".Jockey a, .Jockey")
         jockey = re.sub(r"[▲△☆◇★\s]+", "", j_el.get_text(strip=True))[:4] if j_el else "未定"
         weight_kg = _extract_weight(tr)
+
+        # 表示用のオッズ取得（予想ロジック・選出馬には一切使用しない）
         odds = odds_map.get(uma, 0.0)
         if odds <= 0:
             o_el = tr.select_one("td[class*='Popular'] span, span[id*='odds']")
             try:
-                odds = float(o_el.get_text(strip=True)) if o_el else 10.0
+                parsed_o = float(o_el.get_text(strip=True)) if o_el else 0.0
+                if parsed_o > 0:
+                    odds = parsed_o
+                    has_real_odds = True
             except Exception:
-                odds = 10.0
+                odds = 0.0
 
         pinfo = past_map.get(key, {"runs": [], "c_pos": []})
         c_pos = pinfo["c_pos"]
@@ -740,6 +730,7 @@ def parse_win5_race(race_id):
         "baba": baba,
         "classBase": class_base,
         "isHandicap": is_handicap,
+        "hasRealOdds": has_real_odds,
         "startTime": start_time,
         "horses": horses,
     }
@@ -805,11 +796,13 @@ def calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt):
             h_pts = 0.0
             for r in heavy_runs[:4]:
                 rk = int(r.get("rank", 6))
+                mg = float(r.get("margin", 0.5))
+                has_mg = bool(r.get("hasMargin", False))
                 if rk <= 2:
                     h_pts += 1.3
-                elif rk == 3:
+                elif rk == 3 or (has_mg and mg <= 0.4):
                     h_pts += 0.6
-                elif rk >= 8:
+                elif (has_mg and mg >= 1.2) or ((not has_mg) and rk >= 8):
                     h_pts -= 0.9
             mult = 1.2 if baba_today in ("重", "不") else 0.8
             baba_adj = max(-1.5, min(1.8, (h_pts / len(heavy_runs)) * mult))
@@ -821,10 +814,19 @@ def calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt):
         last = runs[0]
         last_dist = int(last.get("dist", 0) or 0)
         last_rk = int(last.get("rank", 6) or 6)
+        last_has_mg = bool(last.get("hasMargin", False))
+        last_mg = float(last.get("margin", 0.0))
         last_baba = str(last.get("baba", "良"))
         last_class = float(last.get("classBase", race_class_base))
         last_p1 = int(last.get("pass1", 0) or 0)
 
+        # 距離変更ローテ：近5走以内に今回距離（±100m）の好走歴があれば「適距離復帰」として延長減点を免除
+        has_curr_dist_good = any(
+            int(r.get("dist", 0) or 0) > 0
+            and abs(int(r.get("dist", 0) or 0) - curr_dist) <= 100
+            and (int(r.get("rank", 9)) <= 3 or (bool(r.get("hasMargin", False)) and float(r.get("margin", 9.9)) <= 0.4))
+            for r in runs
+        )
         if last_dist > 0:
             diff = curr_dist - last_dist
             if diff <= -400:
@@ -833,12 +835,29 @@ def calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt):
             elif diff <= -200:
                 adj += 0.45
             elif diff >= 400:
-                adj -= 1.0
+                if has_curr_dist_good:
+                    adj += 0.2
+                    extra_tags.append("適距離復帰")
+                else:
+                    adj -= 0.95
             elif diff >= 200:
-                adj -= 0.45
+                if has_curr_dist_good:
+                    adj += 0.15
+                    extra_tags.append("適距離復帰")
+                else:
+                    adj -= 0.40
 
+        # 昇級初戦は「圧勝昇級か辛勝昇級か」で区別し、現級で僅差善戦済みならクラス慣れ加点
         if last_class < race_class_base - 1.5 and last_rk == 1:
-            adj -= 0.9
+            if last_has_mg and last_mg <= -0.3:
+                adj += 0.25
+                extra_tags.append("圧勝昇級")
+            else:
+                adj -= 0.85
+        elif last_class >= race_class_base - 1.0:
+            if (last_has_mg and max(0.0, last_mg) <= 0.5) or ((not last_has_mg) and last_rk <= 4):
+                adj += 0.45
+                extra_tags.append("現級メド")
 
         same_surf = [r for r in runs if bool(r.get("isDirt", False)) == is_dirt]
         if len(same_surf) == 0:
@@ -863,12 +882,16 @@ def calc_win5_course_and_cond_adj(h, race_data, n_horses, nige_cnt):
 
 
 def calc_win5_victory_index(h, race_data, n_horses, nige_cnt, horse_features=None, learned_front_bias=0.0, win5_learn=None):
+    """
+    WIN5専用「勝ち切り指数」を算出する（オッズ完全非依存）。
+    ・着順の壁を撤廃し、2着以下は着差（秒）ベースの連続評価へ変更。
+    ・格上戦（G1等）からの転戦も着差に応じて滑らかに引き戻し、7着と8着の異常な段差を解消。
+    """
     race_class_base = float(race_data.get("classBase", 74.0))
     is_dirt = "ダ" in race_data.get("course", "")
     runs = h.get("pastRuns", [])[:5]
     feat = (horse_features or {}).get(_norm_name(h.get("name", "")), {})
 
-    # ① 古い不利データの期限設定（60日以内=1.0、61〜90日=0.5、91日以上=0.0）
     decay = _calc_feature_decay(feat)
     v_bonus = round(float(feat.get("video_bonus", 0.0) or 0.0) * decay, 2)
     v_memo = str(feat.get("memo", "")).strip() if decay > 0.0 else ""
@@ -884,11 +907,10 @@ def calc_win5_victory_index(h, race_data, n_horses, nige_cnt, horse_features=Non
     style = str(h.get("style", "先行"))
     vb_adj = (0.7 if style in ("逃げ", "先行") else -0.4) * learned_front_bias * 2.0
 
-    # WIN5過去結果から学習した脚質・オッズ帯の補正
+    # WIN5過去結果から学習した脚質傾向のみ反映（オッズ帯バイアスは不使用）
     w_learn = win5_learn or {}
     st_learned = float((w_learn.get("styleWinBias") or {}).get(style, 0.0))
-    ot_learned = float((w_learn.get("oddsTierBias") or {}).get(_odds_tier(h.get("odds", 10.0)), 0.0))
-    learn_adj = round(max(-1.5, min(1.5, st_learned + ot_learned * 0.6)), 2)
+    learn_adj = round(max(-1.2, min(1.2, st_learned)), 2)
 
     if not runs:
         sc = round(min(99.5, max(45.0, race_class_base - 2.0 + min(1.0, v_bonus * 0.35) + cond_adj + vb_adj + learn_adj)), 1)
@@ -903,39 +925,77 @@ def calc_win5_victory_index(h, race_data, n_horses, nige_cnt, horse_features=Non
 
     for i, run in enumerate(runs):
         w = weights[i] if i < len(weights) else 0.5
-        rk = int(run.get("rank", 6))
+        rk = min(18, max(1, int(run.get("rank", 6))))
         has_mg = bool(run.get("hasMargin", False))
         mg = float(run.get("margin", 0.0))
+        mg_pos = max(0.0, mg)
         c_base = float(run.get("classBase", race_class_base))
         is_excused = bool(run.get("dateStr") and run["dateStr"] in excuse_dates)
 
+        # 着差ベースの滑らかな評価（WIN5向けに1着・圧勝はしっかり加点しつつ、3着と4着の段差を解消）
         if rk == 1:
             win_cnt += 1
-            perf = 3.8
+            perf = 3.6
             if has_mg and mg <= -0.2:
-                perf += min(2.2, abs(mg) * 3.0)
+                perf += min(2.0, abs(mg) * 2.8)
                 decisive_wins += 1
-        elif rk == 2:
-            perf = 1.0 if (not has_mg or mg <= 0.2) else 0.2
-        elif rk == 3:
-            perf = 0.0 if (not has_mg or mg <= 0.3) else -0.7
+        elif has_mg:
+            rank_bonus = 0.40 if rk == 2 else (0.15 if rk == 3 else 0.0)
+            perf = max(-7.5, min(1.5, 1.4 - mg_pos * 4.0)) + rank_bonus
+            if is_excused and perf < 0:
+                perf *= 0.55
         else:
-            perf = -1.6 - (min(6.0, max(0.0, mg) * 3.2) if has_mg else min(5.5, (rk - 4) * 0.65))
-            if is_excused:
+            if rk == 2:
+                perf = 1.0
+            elif rk == 3:
+                perf = 0.2
+            elif rk <= 5:
+                perf = -0.6 - (rk - 3) * 0.50
+            else:
+                perf = -1.6 - min(5.5, (rk - 5) * 0.65)
+            if is_excused and perf < 0:
                 perf *= 0.55
 
+        # クラス補正：格上戦の着差連動引き戻し＆昇級馬の勝ち方区別
         eff_base = c_base
-        if c_base < race_class_base and rk == 1:
-            eff_base = c_base + min(6.5, (race_class_base - c_base) * 0.78)
-        elif c_base > race_class_base and rk >= 8 and not is_excused:
-            eff_base = race_class_base - 1.5
+        if c_base > race_class_base:
+            class_premium = c_base - race_class_base
+            if has_mg:
+                if rk <= 3 or mg_pos <= 0.4:
+                    eff_base = race_class_base + class_premium * 0.85
+                elif mg_pos <= 0.8 or is_excused:
+                    eff_base = race_class_base + class_premium * 0.60
+                elif mg_pos <= 1.2:
+                    eff_base = race_class_base + class_premium * 0.30
+                elif mg_pos <= 1.6:
+                    eff_base = race_class_base + class_premium * 0.05
+                else:
+                    eff_base = race_class_base - 1.2
+            else:
+                if rk <= 3:
+                    eff_base = race_class_base + class_premium * 0.85
+                elif rk <= 6 or is_excused:
+                    eff_base = race_class_base + class_premium * 0.55
+                elif rk <= 9:
+                    eff_base = race_class_base + class_premium * 0.20
+                else:
+                    eff_base = race_class_base - 1.2
+        elif c_base < race_class_base:
+            step_up_gap = race_class_base - c_base
+            if rk == 1:
+                if has_mg and mg <= -0.3:
+                    eff_base = c_base + min(7.0, step_up_gap * 0.82)
+                else:
+                    eff_base = c_base + min(5.5, step_up_gap * 0.68)
+            elif rk == 2 and (not has_mg or mg_pos <= 0.2):
+                eff_base = c_base + min(4.5, step_up_gap * 0.55)
 
         sp_adj = _calc_speed_adj(run)
         ag = float(run.get("agari", 0.0))
         ag_adj = 0.0
         if 28.0 <= ag <= 46.0:
             ref = 37.2 if bool(run.get("isDirt", is_dirt)) else 34.8
-            ag_adj = max(-1.2, min(1.8, (ref - ag) * 0.9))
+            ag_adj = max(-1.0, min(1.2, (ref - ag) * 0.65))
 
         rating = eff_base + perf + sp_adj + ag_adj
         r_sum += rating * w
@@ -979,6 +1039,7 @@ def evaluate_win5_leg(race_data, horse_features=None, venue_bias=None, win5_lear
     venue = race_data.get("venue", "東京")
     course = race_data.get("course", "芝1600m")
     is_dirt = "ダ" in course
+    has_real_odds = bool(race_data.get("hasRealOdds", False))
     rid = str(race_data.get("raceId", "0"))
     rng = random.Random(int(rid[-6:]) if rid[-6:].isdigit() else 77)
 
@@ -1016,7 +1077,6 @@ def evaluate_win5_leg(race_data, horse_features=None, venue_bias=None, win5_lear
                 p_eff = -pace * 0.25 - closer_bias * 0.15 + learned_front_bias * 0.8
             else:
                 p_eff = pace * 0.60 + closer_bias * 0.45 - learned_front_bias * 0.8
-            # ③ 試走のばらつき幅を 3.0 -> 3.8 に調整（現実の競馬に近い確率分布へ）
             val = h["winIndex"] + p_eff + rng.gauss(0.0, 3.8)
             if val > best_val:
                 best_val = val
@@ -1026,30 +1086,28 @@ def evaluate_win5_leg(race_data, horse_features=None, venue_bias=None, win5_lear
     for h in horses:
         h["winProb"] = round(win_counts[h["num"]] / n_trials, 4)
         h["winRate"] = round(h["winProb"] * 100.0, 1)
-        eff_odds = min(float(h.get("odds", 10.0) or 10.0), 40.0)
-        h["ev"] = round(h["winProb"] * eff_odds, 2)
+        if has_real_odds and float(h.get("odds", 0.0) or 0.0) > 0:
+            eff_odds = min(float(h["odds"]), 40.0)
+            h["ev"] = round(h["winProb"] * eff_odds, 2)
+        else:
+            h["ev"] = 1.0
 
     ranked = sorted(horses, key=lambda x: (x["winProb"], x["winIndex"]), reverse=True)
     top1 = ranked[0]
     top2 = ranked[1] if len(ranked) > 1 else top1
     gap12 = round(top1["winIndex"] - top2["winIndex"], 1)
 
-    odds_sorted = sorted(horses, key=lambda x: x["odds"] if x["odds"] > 0 else 999.0)
-    odds_rank_map = {h["num"]: i + 1 for i, h in enumerate(odds_sorted)}
-    top1_odds = float(top1.get("odds", 99.0) or 99.0)
-    top1_odds_rank = odds_rank_map.get(top1["num"], 99)
-
+    # 超1強判定もオッズに左右されない純粋実力基準（試走1着率45%以上・指数差+4.2pt以上・近5走2勝以上）
     is_super_lock = (
         top1["winRate"] >= 45.0
-        and gap12 >= 4.0
+        and gap12 >= 4.2
         and top1["winCount5"] >= 2
-        and 0.0 < top1_odds <= 3.5
-        and top1_odds_rank <= 2
     )
     super_lock_reason = ""
     if is_super_lock:
+        odds_note = f"（単勝{top1['odds']}倍）" if (has_real_odds and float(top1.get("odds", 0.0) or 0.0) > 0) else ""
         super_lock_reason = (
-            f"{top1['num']}番{top1['name']}（単勝{top1_odds}倍・{top1_odds_rank}番人気）が試走1着率{top1['winRate']}%・"
+            f"{top1['num']}番{top1['name']}{odds_note}が試走1着率{top1['winRate']}%・"
             f"2位との勝ち切り指数差+{gap12}pt・近5走{top1['winCount5']}勝と頭一つ抜けた超1強のため、例外的に1点固定を許容"
         )
 
@@ -1099,27 +1157,9 @@ def evaluate_win5_leg(race_data, horse_features=None, venue_bias=None, win5_lear
 
 def _select_horses_for_leg(leg, k, budget_yen):
     """
-    ② 中穴差し替えの条件修正：
-    すでに選出馬（上位k-1頭）の中に単勝7倍以上の中穴馬が含まれている場合は差し替えず、
-    上位人気×トップ騎手などの有力馬が不自然に脱落するのを防ぐ。
+    オッズ・EVによる差し替えを行わず、純粋な勝ち切り実力上位k頭をそのまま選出する。
     """
     cands = leg.get("candidates", [])
-    if k <= 2 or budget_yen < 3600 or leg.get("diffLevel") != "chaotic" or len(cands) <= k:
-        return cands[:k]
-
-    base_picks = list(cands[:k - 1])
-    if any(float(c.get("odds", 0.0) or 0.0) >= 7.0 for c in base_picks):
-        return cands[:k]
-
-    pool = cands[k - 1:6]
-    value_cands = [c for c in pool if float(c.get("odds", 0.0) or 0.0) >= 7.0 and float(c.get("ev", 0.0) or 0.0) >= 0.85]
-    if value_cands:
-        value_cands.sort(key=lambda x: (float(x.get("ev", 0.0)), float(x.get("winProb", 0.0))), reverse=True)
-        picked = value_cands[0]
-        if "中穴EV妙味" not in picked.get("tags", []):
-            picked["tags"] = (picked.get("tags") or [])[:2] + ["中穴EV妙味"]
-        return base_picks + [picked]
-
     return cands[:k]
 
 
@@ -1248,7 +1288,7 @@ def judge_week_grade(legs, budgets_out, carryover=0):
 
 
 def main():
-    print("🏆 WIN5専用AIエンジン（枠順未確定スキップ・精度改善版）を開始します...")
+    print("🏆 WIN5専用AIエンジン（着差ベース・格上戦段差解消・昇級精密化・オッズ非依存版）を開始します...")
     horse_features = load_horse_features_readonly()
     venue_bias = load_venue_bias_readonly()
     win5_learn = load_win5_learning_readonly()
