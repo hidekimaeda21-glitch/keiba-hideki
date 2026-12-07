@@ -64,23 +64,24 @@
     }
     .app-switch-bar {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
     }
     .app-switch-btn {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px 8px;
+      gap: 4px;
+      padding: 10px 6px;
       border-radius: 10px;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 800;
       text-decoration: none;
       border: 1px solid var(--border-color);
       background: #171822;
       color: #cbd5e1;
+      white-space: nowrap;
     }
     .app-switch-btn.active {
       background: linear-gradient(135deg, #2563eb, #3b82f6);
@@ -92,6 +93,57 @@
       background: linear-gradient(135deg, rgba(147, 51, 234, 0.22), rgba(79, 70, 229, 0.22));
       border-color: #a855f7;
       color: #e9d5ff;
+    }
+    .app-switch-btn.review-link {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22));
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+    .review-banner-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      text-decoration: none;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.94));
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      box-shadow: 0 3px 12px rgba(16, 185, 129, 0.14);
+    }
+    .review-banner-card:active {
+      transform: scale(0.99);
+      opacity: 0.9;
+    }
+    .review-banner-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .review-banner-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #6ee7b7;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .review-banner-sub {
+      font-size: 11px;
+      color: #d1d5db;
+      line-height: 1.4;
+    }
+    .review-banner-cta {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 800;
+      color: #06281e;
+      background: #34d399;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
     }
     .stats-bar { display: flex; gap: 8px; margin-bottom: 8px; }
     .stat-card {
@@ -385,8 +437,17 @@
 
   <nav class="app-switch-bar" aria-label="アプリ切替">
     <span class="app-switch-btn active">🧠 ジェミ予想</span>
-    <a class="app-switch-btn win5-link" href="./win5.html">🏆 WIN5専用アプリ ↗</a>
+    <a class="app-switch-btn win5-link" href="./win5.html">🏆 WIN5 ↗</a>
+    <a class="app-switch-btn review-link" href="./review.html">📋 本日の確認</a>
   </nav>
+
+  <a class="review-banner-card" href="./review.html" id="todayReviewCard">
+    <div class="review-banner-left">
+      <div class="review-banner-title">📋 本日の確認（確定結果・診断レポート）</div>
+      <div class="review-banner-sub" id="todayReviewSummary">タップして最新の乖離診断・評価ミス・自動学習レポートを確認</div>
+    </div>
+    <span class="review-banner-cta">開く ↗</span>
+  </a>
 
   <div class="stats-bar">
     <div class="stat-card" onclick="openHitModal()">
@@ -755,7 +816,7 @@
         const cleanTitle = String(r.raceName || '').replace(/\s*\(.*?\)/g, '');
         lines.push(`第${idx + 1}戦 [${r.venue} ${cleanTitle}]: ${picked.join(', ')}`);
       });
-      lines.push('狙い: コース直線適性・4角以降の勢い・前走クラス格を重視し、過剰人気馬を除外して高配当を射抜く。');
+      lines.push('狙い: コース直線適性・4角以降の勢い・前走クラス格を重視し、純粋実力上位で高配当を射抜く。');
       return lines.join('\n');
     }
 
@@ -1138,7 +1199,13 @@
     function splitSummaryAndDangerLines(race) {
       const lines = String(race.aiSummary || race.aiComment || '').split('\n').map(l => l.trim()).filter(Boolean);
       const normalLines = [], dangerLines = [];
-      lines.forEach(l => { if (l.includes('【危険な人気馬】')) dangerLines.push(l); else normalLines.push(l); });
+      lines.forEach(l => {
+        if (l.includes('【危険な人気馬】') || l.includes('【参考・実力下位人気馬】') || l.includes('【過剰人気・実力下位】')) {
+          dangerLines.push(l);
+        } else {
+          normalLines.push(l);
+        }
+      });
       if (Array.isArray(race.dangerPop)) {
         race.dangerPop.forEach(dl => { const s = String(dl || '').trim(); if (s && !dangerLines.includes(s)) dangerLines.push(s); });
       }
@@ -1240,7 +1307,7 @@
           </div>
           <div class="ai-legend-bar">
             <span>🧠<b>ジェミ</b>:総合AI</span>
-            <span>💣<b>穴党</b>:高期待値穴</span>
+            <span>💣<b>穴党</b>:実力穴</span>
             <span>⚡<b>指数</b>:時計・実績</span>
             <span>🏇<b>展開</b>:脚質・勢い</span>
           </div>
@@ -1274,7 +1341,30 @@
       hitEl.textContent = `${hitRate}%`; recEl.textContent = `${recRate}%`; subEl.textContent = `${totalBets}戦 ${hitCount}的中`;
     }
 
+    async function loadReviewBanner() {
+      const subEl = document.getElementById('todayReviewSummary');
+      if (!subEl) return;
+      try {
+        const res = await fetch(`data/calibration_report.json?nocache=${new Date().getTime()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const reports = await res.json();
+        if (!Array.isArray(reports) || reports.length === 0) return;
+        const latest = reports[0];
+        const sm = latest.summary || {};
+        const dt = latest.date || '';
+        const cnt = latest.racesEvaluated || sm.totalRaces || 0;
+        if (sm.honmeiIn3Rate != null) {
+          subEl.textContent = `最新(${dt}): 全${cnt}R検証 | ◎3着内 ${sm.honmeiIn3Rate}% / 3連複 ${sm.sanrenpukuHitCount || 0}的中・惜敗${sm.nearMissCount || 0}`;
+        } else {
+          subEl.textContent = `最新(${dt}): 全${cnt}R検証済み | 予想一致率 ${latest.beforeTop3Rate || 0}% → ${latest.afterTop3Rate || 0}%`;
+        }
+      } catch (e) {
+        // まだレポート未生成時は初期メッセージを維持
+      }
+    }
+
     async function loadData() {
+      loadReviewBanner();
       try {
         const res = await fetch(`data/today.json?nocache=${new Date().getTime()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('データが見つかりません');
