@@ -812,10 +812,27 @@ def restore_historical_json_from_git():
 
 
 def restore_last_valid_today_from_git():
+    today_code = datetime.datetime.now(JST).strftime("%Y%m%d")
+
+    # 1) まず手元の today.json が本日以前の確定済みデータならそれをそのまま維持
+    for target_file in ("data/today.json", "today.json"):
+        if os.path.exists(target_file):
+            try:
+                with open(target_file, "r", encoding="utf-8") as f:
+                    d = json.load(f)
+                if isinstance(d, dict) and len(d.get("races", [])) > 0:
+                    s_days = d.get("scheduleDays") or []
+                    d_code = str(s_days[0].get("date", "")) if s_days else ""
+                    if d_code and len(d_code) == 8 and d_code <= today_code:
+                        return d
+            except Exception:
+                pass
+
+    # 2) 過去コミットから本日以前の確定済みデータを探す
     for target_file in ("data/today.json", "today.json"):
         try:
             commits = subprocess.check_output(
-                ["git", "log", "--format=%H", "-n", "20", "--", target_file],
+                ["git", "log", "--format=%H", "-n", "40", "--", target_file],
                 stderr=subprocess.DEVNULL
             ).decode("utf-8").strip().splitlines()
             for sha in commits:
@@ -825,8 +842,13 @@ def restore_last_valid_today_from_git():
                         stderr=subprocess.DEVNULL
                     ).decode("utf-8", errors="ignore")
                     d = json.loads(raw)
-                    if isinstance(d, dict) and len(d.get("races", [])) > 0:
-                        return d
+                    if not isinstance(d, dict) or len(d.get("races", [])) == 0:
+                        continue
+                    s_days = d.get("scheduleDays") or []
+                    d_code = str(s_days[0].get("date", "")) if s_days else ""
+                    if d_code and len(d_code) == 8 and d_code > today_code:
+                        continue
+                    return d
                 except Exception:
                     continue
         except Exception:
@@ -1482,11 +1504,11 @@ def parse_shutuba_page(race_id):
     if len(raw_rows_data) < 5:
         return None
 
-    if not has_official_umaban:
-        raw_rows_data.sort(key=lambda x: ((sum(ord(c) for c in x["name"]) * 31 + int(race_id[-4:])) % 97))
-        for idx, item in enumerate(raw_rows_data, 1):
-            item["umaban"] = idx
-            item["waku"] = min(8, (idx - 1) * 8 // max(1, len(raw_rows_data)) + 1)
+    # 枠順未確定（正式な馬番がない）のレースは仮馬番を振らずスキップ
+    official_uma_cnt = sum(1 for item in raw_rows_data if 1 <= item["umaban"] <= 18)
+    if (not has_official_umaban) or (official_uma_cnt < len(raw_rows_data)):
+        print(f"  -> {race_id}: 枠順未確定（正式馬番なし）のためスキップ")
+        return None
 
     horses = []
     for idx, item in enumerate(raw_rows_data, 1):
@@ -2789,7 +2811,7 @@ def build_win5_prediction(races, all_win5_sets=None, jra_win5_targets=None):
 
 
 def main():
-    print("🚀 ジェミ予想 AI Predictor 進化版データ生成（3連複統一：85点以上1頭軸10点／84点以下5頭BOX10点）を開始します...")
+    print("🚀 ジェミ予想 AI Predictor 進化版データ生成（3連複統一＋枠順未確定スキップ対応）を開始します...")
     stats_obj = build_complete_stats()
     horse_features = load_horse_features()
     model_weights, venue_bias = load_model_weights()
@@ -2867,10 +2889,11 @@ def main():
         buy_target_out = primary_day.get("buyTargetCount", 0)
         b_plus_out = primary_day.get("bPlusCount", 0)
     else:
-        print("⚠️ 今回レース取得が0件でした（netkeibaメンテナンス等の可能性）。直前の有効データを復元します。")
+        print("⏳ 枠順確定待ち（金曜午前更新）のため、前開催分の確定データを維持します。")
         prev_valid = restore_last_valid_today_from_git()
         if prev_valid:
-            target_date_display = prev_valid.get("targetDate", datetime.datetime.now(JST).strftime("%Y年%m月%d日"))
+            base_date = re.sub(r"\s*※.*$", "", str(prev_valid.get("targetDate", ""))).strip()
+            target_date_display = f"{base_date} ※次週分は枠順確定待ち（金曜午前更新）"
             races_out = prev_valid.get("races", [])
             win5_data = prev_valid.get("win5", {})
             schedule_days = prev_valid.get("scheduleDays", [])
@@ -2878,7 +2901,7 @@ def main():
             buy_target_out = prev_valid.get("buyTargetCount", 0)
             b_plus_out = prev_valid.get("bPlusCount", 0)
         else:
-            target_date_display = datetime.datetime.now(JST).strftime("%Y年%m月%d日")
+            target_date_display = "枠順確定待ち（金曜午前更新）"
             races_out = []
             win5_data = {}
             analyzed_out = 0
