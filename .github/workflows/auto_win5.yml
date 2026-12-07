@@ -2,7 +2,10 @@ name: Auto WIN5 AI Predictor
 
 on:
   schedule:
-    # 土曜 19:00 JST (10:00 UTC) / 日曜 08:30 JST (23:30 Sat UTC)
+    # 金曜 12:00 JST (03:00 Fri UTC) / 土曜 08:30 JST (23:30 Fri UTC) ※土曜WIN5対応
+    - cron: "0 3 * * 5"
+    - cron: "30 23 * * 5"
+    # 土曜 19:00 JST (10:00 Sat UTC) / 日曜 08:30 JST (23:30 Sat UTC) ※日曜WIN5対応
     - cron: "0 10 * * 6"
     - cron: "30 23 * * 6"
   workflow_dispatch:
@@ -16,6 +19,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
