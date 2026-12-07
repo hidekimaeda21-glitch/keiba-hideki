@@ -2,6 +2,8 @@ name: Auto Keiba AI Predictor
 
 on:
   schedule:
+    # 金曜のお昼 12:00〜12:55 (JST) ＝ UTC 3時台を5分おきに試行（土曜枠順確定後・WIN5と同時確認用）
+    - cron: '*/5 3 * * 5'
     # 金・土・日の夜 20:00〜20:55 (JST) ＝ UTC 11時台を5分おきに試行
     - cron: '*/5 11 * * 5,6,0'
     # 土・日・月の朝 08:00〜08:55 (JST) ＝ UTC 23時台を5分おきに試行
@@ -54,5 +56,5 @@ jobs:
           git config --local user.email "actions@github.com"
           git config --local user.name "GitHub Actions"
           git pull --rebase origin main || true
-          git add data/today.json today.json data/stats.json stats.json index.html || true
+          git add data/today.json today.json data/stats.json stats.json data/predictions_archive.json index.html || true
           git diff --staged --quiet || (git commit -m "Update AI predictions, markStats & WIN5" && git push)
