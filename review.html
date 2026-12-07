@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>本日の確認 | ジェミ予想 AI Predictor</title>
+  <style>
+    :root {
+      --bg-color: #0f1015;
+      --card-bg: #171822;
+      --accent-color: #3b82f6;
+      --gold-color: #ffd700;
+      --green-color: #10b981;
+      --red-color: #ef4444;
+      --amber-color: #f59e0b;
+      --text-main: #f3f4f6;
+      --text-sub: #9ca3af;
+      --border-color: #27273a;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 12px;
+      padding-bottom: 72px;
+    }
+    header {
+      text-align: center;
+      padding: 16px 0 12px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 10px;
+      position: relative;
+    }
+    h1 {
+      font-size: 19px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .update-time {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+    .reload-btn {
+      position: absolute;
+      right: 4px;
+      top: 18px;
+      background: #27273a;
+      color: #34d399;
+      border: 1px solid #10b981;
+      border-radius: 6px;
+      font-size: 11px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .app-switch-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .app-switch-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+      border: 1px solid var(--border-color);
+      background: #171822;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .app-switch-btn.home-link {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(59, 130, 246, 0.22));
+      border-color: #3b82f6;
+      color: #bfdbfe;
+    }
+    .app-switch-btn.win5-link {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.22), rgba(79, 70, 229, 0.22));
+      border-color: #a855f7;
+      color: #e9d5ff;
+    }
+    .app-switch-btn.active {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28);
+    }
+    .report-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+      padding-bottom: 2px;
+    }
+    .report-tab-btn {
+      flex-shrink: 0;
+      padding: 8px 11px;
+      background: #141926;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 8px;
+      color: #a7f3d0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .report-tab-btn.active {
+      background: #10b981;
+      color: #06281e;
+      border-color: #34d399;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi-card {
+      background: linear-gradient(145deg, #181926, #12131d);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .kpi-label {
+      font-size: 10px;
+      color: var(--text-sub);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .kpi-sub {
+      font-size: 10px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+    .val-green { color: #34d399; }
+    .val-blue { color: #60a5fa; }
+    .val-gold { color: #fde047; }
+    .val-amber { color: #fbbf24; }
+    .section-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #93c5fd;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .suggestion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .suggestion-item {
+      background: rgba(16, 185, 129, 0.10);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-left: 3px solid #10b981;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #e5e7eb;
+    }
+    .suggestion-item.warn {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.40);
+      border-left-color: #f59e0b;
+      color: #fef3c7;
+    }
+    .conf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .conf-table th, .conf-table td {
+      padding: 7px 4px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+    }
+    .conf-table th:first-child, .conf-table td:first-child {
+      text-align: left;
+      padding-left: 4px;
+    }
+    .conf-table th {
+      color: var(--text-sub);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .filter-btn {
+      padding: 8px 4px;
+      background: #1c1d2b;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--accent-color);
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+    .diag-card {
+      background: #141622;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .diag-card.hit {
+      border-color: rgba(16, 185, 129, 0.65);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.10), #141622);
+    }
+    .diag-card.near {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.08), #141622);
+    }
+    .diag-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 7px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .diag-race-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.35;
+    }
+    .diag-meta {
+      font-size: 10.5px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+    .outcome-badge {
+      flex-shrink: 0;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .outcome-hit { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid #10b981; }
+    .outcome-near { background: rgba(245, 158, 11, 0.25); color: #fde68a; border: 1px solid #f59e0b; }
+    .outcome-miss { background: rgba(239, 68, 68, 0.20); color: #fca5a5; border: 1px solid #ef4444; }
+    .outcome-other { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid #64748b; }
+    .diag-row {
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #d1d5db;
+      margin-bottom: 4px;
+    }
+    .diag-row strong {
+      color: #f9fafb;
+    }
+    .num-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-right: 3px;
+      background: rgba(255,255,255,0.08);
+      color: #e5e7eb;
+    }
+    .num-pill.matched {
+      background: rgba(16, 185, 129, 0.28);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.6);
+    }
+    .reason-box {
+      margin-top: 6px;
+      padding: 7px 9px;
+      background: rgba(59, 130, 246, 0.10);
+      border-radius: 6px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #dbeafe;
+    }
+    .missed-box {
+      margin-top: 7px;
+      padding: 8px 9px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.40);
+      border-left: 3px solid #ef4444;
+      border-radius: 6px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #fecaca;
+    }
+    .missed-title {
+      font-weight: 800;
+      font-size: 11px;
+      color: #fca5a5;
+      margin-bottom: 4px;
+    }
+    .missed-item {
+      margin-bottom: 3px;
+    }
+    .missed-item:last-child {
+      margin-bottom: 0;
+    }
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .param-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 7px;
+      padding: 7px 8px;
+      font-size: 11px;
+    }
+    .param-name {
+      color: var(--text-sub);
+      font-size: 10px;
+      margin-bottom: 2px;
+    }
+    .param-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .delta-plus { color: #34d399; font-size: 11px; margin-left: 4px; }
+    .delta-minus { color: #f87171; font-size: 11px; margin-left: 4px; }
+    .delta-zero { color: #9ca3af; font-size: 11px; margin-left: 4px; }
+    .bias-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .bias-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .bias-front { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.10); }
+    .bias-closer { color: #93c5fd; border-color: rgba(59, 130, 246, 0.45); background: rgba(59, 130, 246, 0.10); }
+    .copy-report-btn {
+      width: 100%;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      border: 1px solid #60a5fa;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+    }
+    .copy-report-btn:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+    .empty-state {
+      background: var(--card-bg);
+      border: 1px dashed rgba(16, 185, 129, 0.45);
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      color: #d1d5db;
+      line-height: 1.7;
+      font-size: 13px;
+    }
+    .toast-popup {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.96);
+      color: #ecfdf5;
+      border: 1px solid #10b981;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: bold;
+      text-align: center;
+      max-width: 92vw;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast-popup.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="reviewToast" class="toast-popup"></div>
+
+  <header>
+    <h1>📋 本日の確認（診断レポート）</h1>
+    <div class="update-time" id="updateTime">レポート読み込み中...</div>
+    <button class="reload-btn" onclick="loadReports()">更新 ⟳</button>
+  </header>
+
+  <nav class="app-switch-bar" aria-label="アプリ切替">
+    <a class="app-switch-btn home-link" href="./index.html">← ジェミ予想</a>
+    <a class="app-switch-btn win5-link" href="./win5.html">🏆 WIN5 ↗</a>
+    <span class="app-switch-btn active">📋 本日の確認</span>
+  </nav>
+
+  <div class="report-tabs" id="reportTabs" style="display:none;"></div>
+
+  <main id="reportContainer">
+    <div class="empty-state">データを読み込んでいます...</div>
+  </main>
+
+  <script>
+    const WEIGHT_LABELS = {
+      w_abs_index: '絶対能力指数',
+      w_stretch: '直線の勢い',
+      w_pace: 'ペース・脚質',
+      w_sim: '展開試走1000回',
+      w_closer_bias: '差し有利補正',
+      w_front_hold: '前残り補正',
+      w_inner_frame: '内枠有利補正'
+    };
+
+    let allReports = [];
+    let currentReportIdx = 0;
+    let currentDiagFilter = 'ALL';
+    let toastTimer = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('reviewToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.remove('show'); }, 3000);
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+    }
+
+    function classifyOutcome(diag) {
+      const out = String(diag.betOutcome || '');
+      if (out === '的中') return 'HIT';
+      if (out.includes('1頭抜け') || out.includes('タテ目')) return 'NEAR';
+      if (out) return 'MISS';
+      const hitIn3 = Number(diag.hitInTop3 || 0);
+      if (hitIn3 >= 3) return 'HIT';
+      if (hitIn3 === 2) return 'NEAR';
+      return 'MISS';
+    }
+
+    function getOutcomeBadgeHtml(diag) {
+      const out = String(diag.betOutcome || '');
+      if (out === '的中') return '<span class="outcome-badge outcome-hit">🎯 3連複的中</span>';
+      if (out.includes('1頭抜け') || out.includes('タテ目')) {
+        return `<span class="outcome-badge outcome-near">⚠️ ${escapeHtml(out)}</span>`;
+      }
+      if (out) return `<span class="outcome-badge outcome-miss">❌ ${escapeHtml(out)}</span>`;
+      const hitIn3 = Number(diag.hitInTop3 || 0);
+      return `<span class="outcome-badge outcome-other">上位3頭中 ${hitIn3}頭入着</span>`;
+    }
+
+    function computeFallbackSummary(rep) {
+      const diags = Array.isArray(rep.raceDiagnostics) ? rep.raceDiagnostics : [];
+      const total = Number(rep.racesEvaluated || diags.length || 0);
+      let honmeiIn3 = 0;
+      let hits = 0;
+      let near = 0;
+      diags.forEach(d => {
+        if (d.honmeiRank != null) {
+          if (Number(d.honmeiRank) <= 3) honmeiIn3 += 1;
+        } else {
+          const m = String(d.honmei || '').match(/\((\d+)着\)/);
+          if (m && parseInt(m[1], 10) <= 3) honmeiIn3 += 1;
+        }
+        const cls = classifyOutcome(d);
+        if (cls === 'HIT') hits += 1;
+        else if (cls === 'NEAR') near += 1;
+      });
+      return {
+        totalRaces: total,
+        honmeiIn3Count: honmeiIn3,
+        honmeiIn3Rate: total > 0 ? Number(((honmeiIn3 / total) * 100).toFixed(1)) : 0,
+        sanrenpukuHitCount: hits,
+        sanrenpukuHitRate: total > 0 ? Number(((hits / total) * 100).toFixed(1)) : 0,
+        nearMissCount: near,
+        confidenceBreakdown: {}
+      };
+    }
+
+    function setDiagFilter(f) {
+      currentDiagFilter = f;
+      renderCurrentReport();
+    }
+
+    function selectReport(idx) {
+      currentReportIdx = idx;
+      currentDiagFilter = 'ALL';
+      document.querySelectorAll('.report-tab-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+      });
+      renderCurrentReport();
+    }
+
+    function formatCopyText(rep) {
+      const sm = rep.summary || computeFallbackSummary(rep);
+      const sugs = Array.isArray(rep.improvementSuggestions) ? rep.improvementSuggestions : [];
+      const diags = Array.isArray(rep.raceDiagnostics) ? rep.raceDiagnostics : [];
+      const lines = [
+        `【最終レース後 検証レポート (${rep.date || ''})】`,
+        `対象: ${rep.racesEvaluated || sm.totalRaces || 0}R / ◎3着内率: ${sm.honmeiIn3Rate}% (${sm.honmeiIn3Count}/${sm.totalRaces})`,
+        `3連複的中: ${sm.sanrenpukuHitCount}戦 (${sm.sanrenpukuHitRate}%) / 惜敗: ${sm.nearMissCount}戦`,
+        `再予想一致率(◎○▲3着内): ${rep.beforeTop3Rate || 0}% → ${rep.afterTop3Rate || 0}%`,
+        ''
+      ];
+      if (sugs.length > 0) {
+        lines.push('■ システム改善ポイント');
+        sugs.forEach(s => lines.push(`- ${s}`));
+        lines.push('');
+      }
+      lines.push('■ レース別の乖離・評価ミス');
+      diags.forEach(d => {
+        const out = d.betOutcome || `上位3頭中${d.hitInTop3 || 0}頭`;
+        lines.push(`[${d.race || ''}] 結果:${out} / 買い目:${JSON.stringify(d.coveredNums || d.predTop3 || [])} vs 確定:${JSON.stringify(d.actualTop3 || [])} / ◎:${d.honmei || '-'}`);
+        if (Array.isArray(d.gapReasons) && d.gapReasons.length > 0) {
+          lines.push(`  要因: ${d.gapReasons.join(' / ')}`);
+        }
+        if (Array.isArray(d.missedTop3) && d.missedTop3.length > 0) {
+          d.missedTop3.forEach(m => {
+            lines.push(`  漏れ馬: ${m.label || ''} (${m.cause || ''})`);
+          });
+        }
+      });
+      return lines.join('\n');
+    }
+
+    function copyCurrentReport() {
+      const rep = allReports[currentReportIdx];
+      if (!rep) return;
+      copyTextToClipboard(formatCopyText(rep));
+      showToast('✅ 診断レポートをコピーしました（そのままGeminiへ貼って相談できます）');
+    }
+
+    function renderNumPills(nums, hitSet) {
+      if (!Array.isArray(nums) || nums.length === 0) return '-';
+      return nums.map(n => {
+        const isHit = hitSet && hitSet.has(Number(n));
+        return `<span class="num-pill ${isHit ? 'matched' : ''}">${n}番</span>`;
+      }).join('');
+    }
+
+    function renderCurrentReport() {
+      const container = document.getElementById('reportContainer');
+      const rep = allReports[currentReportIdx];
+      if (!rep) {
+        container.innerHTML = `
+          <div class="empty-state">
+            ⏳ まだ検証レポートがありません。<br>
+            土・日・月の最終レース終了後（18:30頃）に自動実行されると、<br>
+            ここに確定結果との乖離診断・評価ミス・自動学習レポートが表示されます。
+          </div>`;
+        return;
+      }
+
+      const sm = rep.summary || computeFallbackSummary(rep);
+      const sugs = Array.isArray(rep.improvementSuggestions) ? rep.improvementSuggestions : [];
+      const diags = Array.isArray(rep.raceDiagnostics) ? rep.raceDiagnostics : [];
+      const confBd = sm.confidenceBreakdown || {};
+      const updatedW = rep.updatedWeights || {};
+      const changesW = rep.weightChanges || {};
+      const venueBias = rep.venueBias || {};
+
+      // 改善ポイントHTML
+      let sugsHtml = '';
+      if (sugs.length > 0) {
+        sugsHtml = `
+          <div class="section-card">
+            <div class="section-title"><span>💡 システム改善ポイント・自動診断</span></div>
+            <div class="suggestion-list">
+              ${sugs.map(s => {
+                const isWarn = s.includes('見直し') || s.includes('多発') || s.includes('傾向');
+                return `<div class="suggestion-item ${isWarn ? 'warn' : ''}">${escapeHtml(s)}</div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+
+      // 信頼度ランク別テーブルHTML
+      let confHtml = '';
+      const confKeys = Object.keys(confBd);
+      if (confKeys.length > 0) {
+        confHtml = `
+          <div class="section-card">
+            <div class="section-title"><span>📊 信頼度ランク別の検証結果</span></div>
+            <table class="conf-table">
+              <thead>
+                <tr>
+                  <th>信頼度区分</th>
+                  <th>対象R</th>
+                  <th>◎3着内</th>
+                  <th>3連複的中</th>
+                  <th>惜敗</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${confKeys.map(k => {
+                  const v = confBd[k] || {};
+                  return `
+                    <tr>
+                      <td style="font-weight:700; color:#e5e7eb;">${escapeHtml(k)}</td>
+                      <td>${v.races || 0}</td>
+                      <td style="color:#60a5fa; font-weight:700;">${v.honmeiIn3 || 0}</td>
+                      <td style="color:#34d399; font-weight:800;">${v.hits || 0}</td>
+                      <td style="color:#fbbf24;">${v.nearMiss || 0}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      // レース別フィルター件数
+      const cntAll = diags.length;
+      const cntHit = diags.filter(d => classifyOutcome(d) === 'HIT').length;
+      const cntNear = diags.filter(d => classifyOutcome(d) === 'NEAR').length;
+      const cntMiss = diags.filter(d => classifyOutcome(d) === 'MISS').length;
+
+      const filteredDiags = diags.filter(d => {
+        if (currentDiagFilter === 'ALL') return true;
+        return classifyOutcome(d) === currentDiagFilter;
+      });
+
+      const diagCardsHtml = filteredDiags.length === 0
+        ? '<div style="text-align:center; padding:18px; color:#9ca3af; font-size:12px;">該当するレースはありません。</div>'
+        : filteredDiags.map(d => {
+            const cls = classifyOutcome(d);
+            const cardCls = cls === 'HIT' ? 'hit' : (cls === 'NEAR' ? 'near' : '');
+            const actualSet = new Set((d.actualTop3 || []).map(Number));
+            const covered = Array.isArray(d.coveredNums) && d.coveredNums.length > 0 ? d.coveredNums : (d.predTop3 || []);
+            const coveredLabel = Array.isArray(d.coveredNums) && d.coveredNums.length > 0 ? '3連複買い目' : '予想上位3頭';
+            const confText = d.confidence ? `信頼度${d.confidence}(${d.confidenceScore || 0}点) / ${d.buyType || ''}` : '旧形式レポート';
+            const paceBaba = `実ペース: ${escapeHtml(d.actualPace || '-')} / 馬場: ${escapeHtml(d.actualBaba || '-')}`;
+            const reasons = Array.isArray(d.gapReasons) ? d.gapReasons.join(' / ') : '';
+            const missed = Array.isArray(d.missedTop3) ? d.missedTop3 : [];
+
+            const missedHtml = missed.length > 0 ? `
+              <div class="missed-box">
+                <div class="missed-title">⚠️ 買い目から漏れた3着内馬（評価ミス確認用）</div>
+                ${missed.map(m => `
+                  <div class="missed-item">
+                    ・<strong>${escapeHtml(m.label || '')}</strong><br>
+                     → 要因: ${escapeHtml(m.cause || '')}
+                  </div>`).join('')}
+              </div>` : '';
+
+            return `
+              <div class="diag-card ${cardCls}">
+                <div class="diag-header">
+                  <div>
+                    <div class="diag-race-name">${escapeHtml(d.race || '')}</div>
+                    <div class="diag-meta">${escapeHtml(confText)} | ${paceBaba}</div>
+                  </div>
+                  ${getOutcomeBadgeHtml(d)}
+                </div>
+                <div class="diag-row"><strong>${coveredLabel}:</strong> ${renderNumPills(covered, actualSet)}</div>
+                <div class="diag-row"><strong>確定1〜3着:</strong> ${renderNumPills(d.actualTop3 || [], new Set(covered.map(Number)))}</div>
+                <div class="diag-row"><strong>◎本命結果:</strong> ${escapeHtml(d.honmei || '-')}</div>
+                ${reasons ? `<div class="reason-box">🔍 ${escapeHtml(reasons)}</div>` : ''}
+                ${missedHtml}
+              </div>`;
+          }).join('');
+
+      // 自動更新された重みパラメータHTML
+      const wKeys = Object.keys(WEIGHT_LABELS);
+      const paramItemsHtml = wKeys.map(k => {
+        const val = updatedW[k] != null ? Number(updatedW[k]).toFixed(3) : '-';
+        const ch = changesW[k] != null ? Number(changesW[k]) : 0;
+        const chClass = ch > 0 ? 'delta-plus' : (ch < 0 ? 'delta-minus' : 'delta-zero');
+        const chStr = ch > 0 ? `+${ch.toFixed(3)}` : (ch < 0 ? ch.toFixed(3) : '±0.000');
+        return `
+          <div class="param-item">
+            <div class="param-name">${escapeHtml(WEIGHT_LABELS[k])}</div>
+            <div class="param-val">${val}<span class="${chClass}">(${chStr})</span></div>
+          </div>`;
+      }).join('');
+
+      const vbEntries = Object.entries(venueBias);
+      const biasHtml = vbEntries.length > 0 ? `
+        <div style="margin-top:10px; font-size:11px; color:#9ca3af; font-weight:700;">会場別トラックバイアス（＋前残り / －差し有利）</div>
+        <div class="bias-tags">
+          ${vbEntries.map(([k, v]) => {
+            const numV = Number(v);
+            const cls = numV > 0.05 ? 'bias-front' : (numV < -0.05 ? 'bias-closer' : '');
+            const sign = numV > 0 ? '+' : '';
+            return `<span class="bias-tag ${cls}">${escapeHtml(k)}: ${sign}${numV.toFixed(2)}</span>`;
+          }).join('')}
+        </div>` : '';
+
+      container.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">◎本命 3着内率</div>
+            <div class="kpi-value val-blue">${sm.honmeiIn3Rate != null ? sm.honmeiIn3Rate + '%' : '--%'}</div>
+            <div class="kpi-sub">${sm.honmeiIn3Count || 0} / ${sm.totalRaces || 0} レース</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">3連複 的中 / 惜敗</div>
+            <div class="kpi-value val-green">${sm.sanrenpukuHitCount || 0}的中</div>
+            <div class="kpi-sub">的中率 ${sm.sanrenpukuHitRate || 0}% / 惜敗 ${sm.nearMissCount || 0}戦</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">自動学習 一致率変化</div>
+            <div class="kpi-value val-gold">${rep.beforeTop3Rate || 0}% → ${rep.afterTop3Rate || 0}%</div>
+            <div class="kpi-sub">◎○▲の3着内カバー率</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">1着馬カバー率</div>
+            <div class="kpi-value val-amber">${rep.beforeWinInTop3 || 0}% → ${rep.afterWinInTop3 || 0}%</div>
+            <div class="kpi-sub">対象: 全${rep.racesEvaluated || sm.totalRaces || 0}レース</div>
+          </div>
+        </div>
+
+        ${sugsHtml}
+        ${confHtml}
+
+        <div class="section-card">
+          <div class="section-title">
+            <span>🔍 レース別の乖離・評価ミス明細</span>
+            <span style="font-size:10px; color:#9ca3af;">${escapeHtml(rep.date || '')}</span>
+          </div>
+          <div class="filter-tabs">
+            <div class="filter-btn ${currentDiagFilter === 'ALL' ? 'active' : ''}" onclick="setDiagFilter('ALL')">全て(${cntAll})</div>
+            <div class="filter-btn ${currentDiagFilter === 'HIT' ? 'active' : ''}" onclick="setDiagFilter('HIT')">🎯的中(${cntHit})</div>
+            <div class="filter-btn ${currentDiagFilter === 'NEAR' ? 'active' : ''}" onclick="setDiagFilter('NEAR')">⚠️惜敗(${cntNear})</div>
+            <div class="filter-btn ${currentDiagFilter === 'MISS' ? 'active' : ''}" onclick="setDiagFilter('MISS')">❌漏れ(${cntMiss})</div>
+          </div>
+          ${diagCardsHtml}
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>🔧 自動微調整されたAI思考パラメータ</span></div>
+          <div class="param-grid">${paramItemsHtml}</div>
+          ${biasHtml}
+        </div>
+
+        <button class="copy-report-btn" onclick="copyCurrentReport()">
+          📋 この日の診断レポートをコピー（システム改善相談用）
+        </button>
+      `;
+    }
+
+    async function loadReports() {
+      const updateEl = document.getElementById('updateTime');
+      const tabsEl = document.getElementById('reportTabs');
+      const container = document.getElementById('reportContainer');
+      try {
+        const res = await fetch(`data/calibration_report.json?nocache=${new Date().getTime()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('レポートファイル未生成');
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length === 0) {
+          allReports = [];
+          updateEl.textContent = '検証レポート待機中（土・日・月の最終レース後に自動更新）';
+          tabsEl.style.display = 'none';
+          renderCurrentReport();
+          return;
+        }
+        allReports = data;
+        currentReportIdx = 0;
+        updateEl.textContent = `最新検証: ${allReports[0].date || ''} | 全${allReports.length}回分の履歴`;
+        tabsEl.innerHTML = '';
+        allReports.forEach((r, idx) => {
+          const btn = document.createElement('div');
+          btn.className = 'report-tab-btn' + (idx === 0 ? ' active' : '');
+          const shortDate = String(r.date || `レポート${idx + 1}`).replace(/^\d{4}-/, '');
+          btn.textContent = `📅 ${shortDate} (${r.racesEvaluated || 0}R)`;
+          btn.onclick = () => selectReport(idx);
+          tabsEl.appendChild(btn);
+        });
+        tabsEl.style.display = 'flex';
+        renderCurrentReport();
+      } catch (e) {
+        allReports = [];
+        updateEl.textContent = '検証レポート待機中（最終レース後 18:30頃に自動反映）';
+        tabsEl.style.display = 'none';
+        container.innerHTML = `
+          <div class="empty-state">
+            ⏳ <strong>本日の確認レポートは待機中です</strong><br><br>
+            土・日・月の最終レース終了後（18:30頃）に自動で結果収集・乖離診断が行われると、<br>
+            ここに3連複の的中・惜敗・評価ミスの原因・自動学習の結果が表示されます。
+          </div>`;
+      }
+    }
+
+    window.onload = loadReports;
+  </script>
+</body>
+</html>
