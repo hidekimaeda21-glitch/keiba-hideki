@@ -2,7 +2,7 @@ name: Daily Post-Race Auto Calibrate
 
 on:
   schedule:
-    # 土・日・月の 18:30 JST (= 09:30 UTC) にレース結果から自動で思考回路を補正＆整合性レポート＆成績更新
+    # 土・日・月の 18:30 JST (日本標準時) = 09:30 UTC (協定世界時) に自動実行
     - cron: '30 9 * * 6,0,1'
   workflow_dispatch:
 
@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -39,6 +41,6 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add data/model_weights.json data/calibration_report.json data/stats.json stats.json 2>/dev/null || true
-          git diff --staged --quiet || git commit -m "Auto-calibrate AI weights, consistency report & stats"
-          git push
+          git pull --rebase origin main || true
+          git add data/model_weights.json data/calibration_report.json data/latest_review.md data/stats.json stats.json data/today.json today.json 2>/dev/null || true
+          git diff --staged --quiet || (git commit -m "Auto-calibrate AI weights, review report & stats" && git push)
