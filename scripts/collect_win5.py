@@ -3,6 +3,7 @@ import re
 import json
 import time
 import random
+import subprocess
 import datetime
 import itertools
 from bs4 import BeautifulSoup
@@ -201,6 +202,41 @@ def load_existing_win5_history(path=WIN5_DATA_PATH):
     except Exception:
         pass
     return default_hist
+
+
+def load_last_confirmed_win5(today_code, path=WIN5_DATA_PATH):
+    """本日以前の確定済みWIN5データ（前開催分）を取得する"""
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                d = json.load(f)
+            if isinstance(d, dict) and len(d.get("legs") or []) == 5:
+                dc = str(d.get("dateCode", ""))
+                if dc and len(dc) == 8 and dc <= today_code:
+                    return d
+        except Exception:
+            pass
+    try:
+        commits = subprocess.check_output(
+            ["git", "log", "--format=%H", "-n", "40", "--", path],
+            stderr=subprocess.DEVNULL
+        ).decode("utf-8").strip().splitlines()
+        for sha in commits:
+            try:
+                raw = subprocess.check_output(
+                    ["git", "show", f"{sha}:{path}"],
+                    stderr=subprocess.DEVNULL
+                ).decode("utf-8", errors="ignore")
+                d = json.loads(raw)
+                if isinstance(d, dict) and len(d.get("legs") or []) == 5:
+                    dc = str(d.get("dateCode", ""))
+                    if dc and len(dc) == 8 and dc <= today_code:
+                        return d
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return None
 
 
 def get_course_detailed_profile(venue, course_str):
@@ -641,6 +677,7 @@ def parse_win5_race(race_id):
     odds_map = fetch_realtime_odds(race_id)
     horses = []
     seen = set()
+    official_uma_cnt = 0
     for idx, tr in enumerate(soup.select("tr.HorseList"), 1):
         if "Cancel" in tr.get("class", []) or "除外" in tr.get_text() or "取消" in tr.get_text():
             continue
@@ -651,9 +688,14 @@ def parse_win5_race(race_id):
             continue
         seen.add(key)
         uma_el = tr.select_one("td[class*='Umaban']")
-        uma = int(uma_el.get_text(strip=True)) if (uma_el and uma_el.get_text(strip=True).isdigit()) else idx
+        uma_txt = uma_el.get_text(strip=True) if uma_el else ""
+        if uma_txt.isdigit() and 1 <= int(uma_txt) <= 18:
+            uma = int(uma_txt)
+            official_uma_cnt += 1
+        else:
+            uma = 0
         waku_el = tr.select_one("td[class*='Waku']")
-        waku = int(waku_el.get_text(strip=True)) if (waku_el and waku_el.get_text(strip=True).isdigit()) else min(8, (uma - 1) // 2 + 1)
+        waku = int(waku_el.get_text(strip=True)) if (waku_el and waku_el.get_text(strip=True).isdigit()) else min(8, max(1, (uma - 1) // 2 + 1))
         j_el = tr.select_one(".Jockey a, .Jockey")
         jockey = re.sub(r"[▲△☆◇★\s]+", "", j_el.get_text(strip=True))[:4] if j_el else "未定"
         weight_kg = _extract_weight(tr)
@@ -684,7 +726,9 @@ def parse_win5_race(race_id):
             "pastRuns": pinfo["runs"],
         })
 
-    if len(horses) < 5:
+    # 枠順未確定（正式な馬番がない）のレースは仮馬番を振らずスキップ
+    if len(horses) < 5 or official_uma_cnt < len(horses):
+        print(f"  -> {race_id}: 枠順未確定（正式馬番なし）のためスキップ")
         return None
 
     return {
@@ -1204,7 +1248,7 @@ def judge_week_grade(legs, budgets_out, carryover=0):
 
 
 def main():
-    print("🏆 WIN5専用AIエンジン（結果学習連携・精度改善版）を開始します...")
+    print("🏆 WIN5専用AIエンジン（枠順未確定スキップ・精度改善版）を開始します...")
     horse_features = load_horse_features_readonly()
     venue_bias = load_venue_bias_readonly()
     win5_learn = load_win5_learning_readonly()
@@ -1273,21 +1317,29 @@ def main():
             "history": history,
         }
     else:
-        out_obj = {
-            "targetDate": f"{now.year}年{now.month}月{now.day}日({WEEKDAY_JP[now.weekday()]})",
-            "dateCode": today_code,
-            "updatedAt": updated_str,
-            "carryoverYen": carryover,
-            "weekGrade": "C",
-            "weekVerdict": "出馬表確定待ち（金曜夕方〜当日朝に自動更新されます）",
-            "recommendedBudget": 3600,
-            "budgetTiers": BUDGET_TIERS,
-            "budgets": {},
-            "legs": [],
-            "defaultDayIndex": 0,
-            "scheduleDays": [],
-            "history": history,
-        }
+        print("⏳ 枠順確定待ち（金曜午前更新）のため、前開催分の確定WIN5データを維持します。")
+        prev_w5 = load_last_confirmed_win5(today_code)
+        if prev_w5:
+            out_obj = dict(prev_w5)
+            out_obj["updatedAt"] = updated_str
+            out_obj["weekVerdict"] = "⏳ 次週分は枠順確定待ち（金曜午前更新）※現在は前開催分の確定データを表示中"
+            out_obj["history"] = history
+        else:
+            out_obj = {
+                "targetDate": "枠順確定待ち（金曜午前更新）",
+                "dateCode": today_code,
+                "updatedAt": updated_str,
+                "carryoverYen": carryover,
+                "weekGrade": "C",
+                "weekVerdict": "⏳ 枠順確定待ち（金曜午前更新）",
+                "recommendedBudget": 3600,
+                "budgetTiers": BUDGET_TIERS,
+                "budgets": {},
+                "legs": [],
+                "defaultDayIndex": 0,
+                "scheduleDays": [],
+                "history": history,
+            }
 
     os.makedirs("data", exist_ok=True)
     with open(WIN5_DATA_PATH, "w", encoding="utf-8") as f:
