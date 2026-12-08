@@ -13,6 +13,7 @@
       --green-color: #10b981;
       --red-color: #ef4444;
       --amber-color: #f59e0b;
+      --purple-color: #a855f7;
       --text-main: #f3f4f6;
       --text-sub: #9ca3af;
       --border-color: #27273a;
@@ -128,7 +129,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .kpi-card {
       background: linear-gradient(145deg, #181926, #12131d);
@@ -144,18 +145,57 @@
       margin-bottom: 3px;
     }
     .kpi-value {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
     }
     .kpi-sub {
       font-size: 10px;
       color: #9ca3af;
-      margin-top: 2px;
+      margin-top: 3px;
+      line-height: 1.35;
     }
     .val-green { color: #34d399; }
     .val-blue { color: #60a5fa; }
     .val-gold { color: #fde047; }
     .val-amber { color: #fbbf24; }
+    .bet-split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .bet-split-card {
+      border-radius: 10px;
+      padding: 9px 10px;
+      border: 1px solid var(--border-color);
+      background: #141622;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .bet-split-card.umatan {
+      background: linear-gradient(145deg, rgba(168, 85, 247, 0.16), rgba(15, 23, 42, 0.94));
+      border-color: rgba(168, 85, 247, 0.50);
+    }
+    .bet-split-card.sanren {
+      background: linear-gradient(145deg, rgba(59, 130, 246, 0.14), rgba(15, 23, 42, 0.94));
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+    .bet-split-title {
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .bet-split-card.umatan .bet-split-title { color: #e9d5ff; }
+    .bet-split-card.sanren .bet-split-title { color: #bfdbfe; }
+    .bet-split-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .bet-split-sub {
+      font-size: 10px;
+      color: #9ca3af;
+    }
     .section-card {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
@@ -197,21 +237,43 @@
     .conf-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 11.5px;
+      font-size: 11px;
     }
     .conf-table th, .conf-table td {
-      padding: 7px 4px;
+      padding: 7px 3px;
       border-bottom: 1px solid rgba(255,255,255,0.06);
       text-align: center;
     }
     .conf-table th:first-child, .conf-table td:first-child {
       text-align: left;
-      padding-left: 4px;
+      padding-left: 3px;
     }
     .conf-table th {
       color: var(--text-sub);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
+    }
+    .cat-filter-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .cat-btn {
+      padding: 7px 4px;
+      background: #171926;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: #9ca3af;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: rgba(168, 85, 247, 0.28);
+      border-color: #a855f7;
+      color: #f3e8ff;
     }
     .filter-tabs {
       display: grid;
@@ -264,6 +326,27 @@
       font-weight: 800;
       color: #ffffff;
       line-height: 1.35;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .cat-badge {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .cat-umatan {
+      background: rgba(168, 85, 247, 0.26);
+      color: #e9d5ff;
+      border: 1px solid rgba(192, 132, 252, 0.65);
+    }
+    .cat-sanren {
+      background: rgba(59, 130, 246, 0.22);
+      color: #bfdbfe;
+      border: 1px solid rgba(96, 165, 250, 0.55);
     }
     .diag-meta {
       font-size: 10.5px;
@@ -284,7 +367,7 @@
     .outcome-other { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid #64748b; }
     .diag-row {
       font-size: 11.5px;
-      line-height: 1.55;
+      line-height: 1.6;
       color: #d1d5db;
       margin-bottom: 4px;
     }
@@ -298,6 +381,7 @@
       font-size: 11px;
       font-weight: 800;
       margin-right: 3px;
+      margin-bottom: 2px;
       background: rgba(255,255,255,0.08);
       color: #e5e7eb;
     }
@@ -305,6 +389,11 @@
       background: rgba(16, 185, 129, 0.28);
       color: #6ee7b7;
       border: 1px solid rgba(16, 185, 129, 0.6);
+    }
+    .num-pill.third-ref {
+      background: rgba(148, 163, 184, 0.14);
+      color: #9ca3af;
+      border: 1px dashed rgba(148, 163, 184, 0.35);
     }
     .reason-box {
       margin-top: 6px;
@@ -468,6 +557,7 @@
     let allReports = [];
     let currentReportIdx = 0;
     let currentDiagFilter = 'ALL';
+    let currentCatFilter = 'ALL';
     let toastTimer = null;
 
     function escapeHtml(str) {
@@ -505,10 +595,16 @@
       }
     }
 
+    function getBetCategory(diag) {
+      if (diag.betCategory === '馬単') return '馬単';
+      if (String(diag.buyType || '').includes('馬単')) return '馬単';
+      return '3連複';
+    }
+
     function classifyOutcome(diag) {
       const out = String(diag.betOutcome || '');
       if (out === '的中') return 'HIT';
-      if (out.includes('1頭抜け') || out.includes('タテ目')) return 'NEAR';
+      if (out.includes('惜敗') || out.includes('タテ目') || out.includes('1頭抜け')) return 'NEAR';
       if (out) return 'MISS';
       const hitIn3 = Number(diag.hitInTop3 || 0);
       if (hitIn3 >= 3) return 'HIT';
@@ -518,39 +614,102 @@
 
     function getOutcomeBadgeHtml(diag) {
       const out = String(diag.betOutcome || '');
-      if (out === '的中') return '<span class="outcome-badge outcome-hit">🎯 3連複的中</span>';
-      if (out.includes('1頭抜け') || out.includes('タテ目')) {
+      const cat = getBetCategory(diag);
+      if (out === '的中') {
+        return `<span class="outcome-badge outcome-hit">🎯 ${escapeHtml(cat)}的中</span>`;
+      }
+      if (out.includes('惜敗') || out.includes('タテ目') || out.includes('1頭抜け')) {
         return `<span class="outcome-badge outcome-near">⚠️ ${escapeHtml(out)}</span>`;
       }
-      if (out) return `<span class="outcome-badge outcome-miss">❌ ${escapeHtml(out)}</span>`;
+      if (out) {
+        return `<span class="outcome-badge outcome-miss">❌ ${escapeHtml(out)}</span>`;
+      }
       const hitIn3 = Number(diag.hitInTop3 || 0);
       return `<span class="outcome-badge outcome-other">上位3頭中 ${hitIn3}頭入着</span>`;
     }
 
-    function computeFallbackSummary(rep) {
+    function computeNormalizedSummary(rep) {
+      const raw = rep.summary || null;
       const diags = Array.isArray(rep.raceDiagnostics) ? rep.raceDiagnostics : [];
-      const total = Number(rep.racesEvaluated || diags.length || 0);
+      const total = Number((raw && raw.totalRaces) || rep.racesEvaluated || diags.length || 0);
+
+      let honmeiIn2 = 0;
       let honmeiIn3 = 0;
-      let hits = 0;
+      let totalHits = 0;
       let near = 0;
+      let umaTot = 0, umaHit = 0, umaNear = 0;
+      let sanTot = 0, sanHit = 0, sanNear = 0;
+
       diags.forEach(d => {
-        if (d.honmeiRank != null) {
-          if (Number(d.honmeiRank) <= 3) honmeiIn3 += 1;
-        } else {
+        let rk = d.honmeiRank != null ? Number(d.honmeiRank) : 99;
+        if (rk === 99) {
           const m = String(d.honmei || '').match(/\((\d+)着\)/);
-          if (m && parseInt(m[1], 10) <= 3) honmeiIn3 += 1;
+          if (m) rk = parseInt(m[1], 10);
         }
+        if (rk <= 2) honmeiIn2 += 1;
+        if (rk <= 3) honmeiIn3 += 1;
+
         const cls = classifyOutcome(d);
-        if (cls === 'HIT') hits += 1;
+        const cat = getBetCategory(d);
+        if (cls === 'HIT') totalHits += 1;
         else if (cls === 'NEAR') near += 1;
+
+        if (cat === '馬単') {
+          umaTot += 1;
+          if (cls === 'HIT') umaHit += 1;
+          else if (cls === 'NEAR') umaNear += 1;
+        } else {
+          sanTot += 1;
+          if (cls === 'HIT') sanHit += 1;
+          else if (cls === 'NEAR') sanNear += 1;
+        }
       });
+
+      const pct = (n, d) => (d > 0 ? Number(((n / d) * 100).toFixed(1)) : 0.0);
+
+      if (raw) {
+        const tHitCnt = raw.totalHitCount != null ? Number(raw.totalHitCount) : Number(raw.sanrenpukuHitCount || totalHits);
+        const tHitRate = raw.totalHitRate != null ? Number(raw.totalHitRate) : Number(raw.sanrenpukuHitRate || pct(tHitCnt, total));
+        const h2Cnt = raw.honmeiIn2Count != null ? Number(raw.honmeiIn2Count) : honmeiIn2;
+        const h2Rate = raw.honmeiIn2Rate != null ? Number(raw.honmeiIn2Rate) : pct(h2Cnt, total);
+        return {
+          totalRaces: total,
+          honmeiIn2Count: h2Cnt,
+          honmeiIn2Rate: h2Rate,
+          honmeiIn3Count: Number(raw.honmeiIn3Count != null ? raw.honmeiIn3Count : honmeiIn3),
+          honmeiIn3Rate: Number(raw.honmeiIn3Rate != null ? raw.honmeiIn3Rate : pct(honmeiIn3, total)),
+          totalHitCount: tHitCnt,
+          totalHitRate: tHitRate,
+          nearMissCount: Number(raw.nearMissCount != null ? raw.nearMissCount : near),
+          umatanTotalCount: Number(raw.umatanTotalCount != null ? raw.umatanTotalCount : umaTot),
+          umatanHitCount: Number(raw.umatanHitCount != null ? raw.umatanHitCount : umaHit),
+          umatanHitRate: Number(raw.umatanHitRate != null ? raw.umatanHitRate : pct(umaHit, umaTot)),
+          umatanNearMissCount: Number(raw.umatanNearMissCount != null ? raw.umatanNearMissCount : umaNear),
+          sanrenpukuTotalCount: Number(raw.sanrenpukuTotalCount != null ? raw.sanrenpukuTotalCount : sanTot),
+          sanrenpukuHitCount: Number(raw.sanrenpukuHitCount != null ? raw.sanrenpukuHitCount : sanHit),
+          sanrenpukuHitRate: Number(raw.sanrenpukuHitRate != null ? raw.sanrenpukuHitRate : pct(sanHit, sanTot)),
+          sanrenpukuNearMissCount: Number(raw.sanrenpukuNearMissCount != null ? raw.sanrenpukuNearMissCount : sanNear),
+          confidenceBreakdown: raw.confidenceBreakdown || {}
+        };
+      }
+
       return {
         totalRaces: total,
+        honmeiIn2Count: honmeiIn2,
+        honmeiIn2Rate: pct(honmeiIn2, total),
         honmeiIn3Count: honmeiIn3,
-        honmeiIn3Rate: total > 0 ? Number(((honmeiIn3 / total) * 100).toFixed(1)) : 0,
-        sanrenpukuHitCount: hits,
-        sanrenpukuHitRate: total > 0 ? Number(((hits / total) * 100).toFixed(1)) : 0,
+        honmeiIn3Rate: pct(honmeiIn3, total),
+        totalHitCount: totalHits,
+        totalHitRate: pct(totalHits, total),
         nearMissCount: near,
+        umatanTotalCount: umaTot,
+        umatanHitCount: umaHit,
+        umatanHitRate: pct(umaHit, umaTot),
+        umatanNearMissCount: umaNear,
+        sanrenpukuTotalCount: sanTot,
+        sanrenpukuHitCount: sanHit,
+        sanrenpukuHitRate: pct(sanHit, sanTot),
+        sanrenpukuNearMissCount: sanNear,
         confidenceBreakdown: {}
       };
     }
@@ -560,9 +719,15 @@
       renderCurrentReport();
     }
 
+    function setCatFilter(c) {
+      currentCatFilter = c;
+      renderCurrentReport();
+    }
+
     function selectReport(idx) {
       currentReportIdx = idx;
       currentDiagFilter = 'ALL';
+      currentCatFilter = 'ALL';
       document.querySelectorAll('.report-tab-btn').forEach((b, i) => {
         b.classList.toggle('active', i === idx);
       });
@@ -570,13 +735,14 @@
     }
 
     function formatCopyText(rep) {
-      const sm = rep.summary || computeFallbackSummary(rep);
+      const sm = computeNormalizedSummary(rep);
       const sugs = Array.isArray(rep.improvementSuggestions) ? rep.improvementSuggestions : [];
       const diags = Array.isArray(rep.raceDiagnostics) ? rep.raceDiagnostics : [];
       const lines = [
         `【最終レース後 検証レポート (${rep.date || ''})】`,
-        `対象: ${rep.racesEvaluated || sm.totalRaces || 0}R / ◎3着内率: ${sm.honmeiIn3Rate}% (${sm.honmeiIn3Count}/${sm.totalRaces})`,
-        `3連複的中: ${sm.sanrenpukuHitCount}戦 (${sm.sanrenpukuHitRate}%) / 惜敗: ${sm.nearMissCount}戦`,
+        `対象: ${rep.racesEvaluated || sm.totalRaces || 0}R（馬単 ${sm.umatanTotalCount}戦 / 3連複 ${sm.sanrenpukuTotalCount}戦）`,
+        `◎本命: 連対率(2着内) ${sm.honmeiIn2Rate}% (${sm.honmeiIn2Count}/${sm.totalRaces}) / 3着内率 ${sm.honmeiIn3Rate}% (${sm.honmeiIn3Count}/${sm.totalRaces})`,
+        `買い目的中: ${sm.totalHitCount}戦 (${sm.totalHitRate}%) [馬単 ${sm.umatanHitCount}/${sm.umatanTotalCount}・3連複 ${sm.sanrenpukuHitCount}/${sm.sanrenpukuTotalCount}] / 惜敗: ${sm.nearMissCount}戦`,
         `再予想一致率(◎○▲3着内): ${rep.beforeTop3Rate || 0}% → ${rep.afterTop3Rate || 0}%`,
         ''
       ];
@@ -587,8 +753,9 @@
       }
       lines.push('■ レース別の乖離・評価ミス');
       diags.forEach(d => {
+        const cat = getBetCategory(d);
         const out = d.betOutcome || `上位3頭中${d.hitInTop3 || 0}頭`;
-        lines.push(`[${d.race || ''}] 結果:${out} / 買い目:${JSON.stringify(d.coveredNums || d.predTop3 || [])} vs 確定:${JSON.stringify(d.actualTop3 || [])} / ◎:${d.honmei || '-'}`);
+        lines.push(`[${d.race || ''}] (${d.buyType || cat}) 結果:${out} / 買い目:${JSON.stringify(d.coveredNums || d.predTop3 || [])} vs 確定:${JSON.stringify(d.actualTop3 || [])} / ◎:${d.honmei || '-'}`);
         if (Array.isArray(d.gapReasons) && d.gapReasons.length > 0) {
           lines.push(`  要因: ${d.gapReasons.join(' / ')}`);
         }
@@ -608,11 +775,24 @@
       showToast('✅ 診断レポートをコピーしました（そのままGeminiへ貼って相談できます）');
     }
 
-    function renderNumPills(nums, hitSet) {
+    function renderCoveredPills(nums, hitSet) {
       if (!Array.isArray(nums) || nums.length === 0) return '-';
       return nums.map(n => {
         const isHit = hitSet && hitSet.has(Number(n));
         return `<span class="num-pill ${isHit ? 'matched' : ''}">${n}番</span>`;
+      }).join('');
+    }
+
+    function renderActualTop3Pills(actualTop3, coveredSet, betCategory) {
+      if (!Array.isArray(actualTop3) || actualTop3.length === 0) return '-';
+      return actualTop3.map((n, idx) => {
+        const rk = idx + 1;
+        const inCovered = coveredSet && coveredSet.has(Number(n));
+        const isTargetRank = (betCategory === '馬単') ? (rk <= 2) : (rk <= 3);
+        let cls = '';
+        if (isTargetRank && inCovered) cls = 'matched';
+        else if (!isTargetRank) cls = 'third-ref';
+        return `<span class="num-pill ${cls}">${rk}着:${n}番</span>`;
       }).join('');
     }
 
@@ -629,13 +809,28 @@
         return;
       }
 
-      const sm = rep.summary || computeFallbackSummary(rep);
+      const sm = computeNormalizedSummary(rep);
       const sugs = Array.isArray(rep.improvementSuggestions) ? rep.improvementSuggestions : [];
       const diags = Array.isArray(rep.raceDiagnostics) ? rep.raceDiagnostics : [];
       const confBd = sm.confidenceBreakdown || {};
       const updatedW = rep.updatedWeights || {};
       const changesW = rep.weightChanges || {};
       const venueBias = rep.venueBias || {};
+
+      // 馬単・3連複 券種別ミニカード（馬単が1戦以上ある場合に表示）
+      const betSplitHtml = sm.umatanTotalCount > 0 ? `
+        <div class="bet-split-grid">
+          <div class="bet-split-card umatan">
+            <div class="bet-split-title">🎯 馬単（85点〜・上限12点）</div>
+            <div class="bet-split-val">${sm.umatanHitCount} / ${sm.umatanTotalCount}的中 (${sm.umatanHitRate}%)</div>
+            <div class="bet-split-sub">惜敗: ${sm.umatanNearMissCount}戦</div>
+          </div>
+          <div class="bet-split-card sanren">
+            <div class="bet-split-title">🎲 3連複（84点以下・5頭BOX）</div>
+            <div class="bet-split-val">${sm.sanrenpukuHitCount} / ${sm.sanrenpukuTotalCount}的中 (${sm.sanrenpukuHitRate}%)</div>
+            <div class="bet-split-sub">惜敗: ${sm.sanrenpukuNearMissCount}戦</div>
+          </div>
+        </div>` : '';
 
       // 改善ポイントHTML
       let sugsHtml = '';
@@ -663,19 +858,22 @@
               <thead>
                 <tr>
                   <th>信頼度区分</th>
-                  <th>対象R</th>
+                  <th>R数</th>
+                  <th>◎2着内</th>
                   <th>◎3着内</th>
-                  <th>3連複的中</th>
+                  <th>的中</th>
                   <th>惜敗</th>
                 </tr>
               </thead>
               <tbody>
                 ${confKeys.map(k => {
                   const v = confBd[k] || {};
+                  const in2Disp = v.honmeiIn2 != null ? v.honmeiIn2 : '-';
                   return `
                     <tr>
                       <td style="font-weight:700; color:#e5e7eb;">${escapeHtml(k)}</td>
                       <td>${v.races || 0}</td>
+                      <td style="color:#c084fc; font-weight:700;">${in2Disp}</td>
                       <td style="color:#60a5fa; font-weight:700;">${v.honmeiIn3 || 0}</td>
                       <td style="color:#34d399; font-weight:800;">${v.hits || 0}</td>
                       <td style="color:#fbbf24;">${v.nearMiss || 0}</td>
@@ -686,33 +884,50 @@
           </div>`;
       }
 
-      // レース別フィルター件数
-      const cntAll = diags.length;
-      const cntHit = diags.filter(d => classifyOutcome(d) === 'HIT').length;
-      const cntNear = diags.filter(d => classifyOutcome(d) === 'NEAR').length;
-      const cntMiss = diags.filter(d => classifyOutcome(d) === 'MISS').length;
+      // 券種フィルター適用後のベース配列
+      const catFiltered = diags.filter(d => {
+        if (currentCatFilter === 'ALL') return true;
+        return getBetCategory(d) === currentCatFilter;
+      });
 
-      const filteredDiags = diags.filter(d => {
+      const cntAll = catFiltered.length;
+      const cntHit = catFiltered.filter(d => classifyOutcome(d) === 'HIT').length;
+      const cntNear = catFiltered.filter(d => classifyOutcome(d) === 'NEAR').length;
+      const cntMiss = catFiltered.filter(d => classifyOutcome(d) === 'MISS').length;
+
+      const filteredDiags = catFiltered.filter(d => {
         if (currentDiagFilter === 'ALL') return true;
         return classifyOutcome(d) === currentDiagFilter;
       });
+
+      const catFilterHtml = sm.umatanTotalCount > 0 ? `
+        <div class="cat-filter-row">
+          <div class="cat-btn ${currentCatFilter === 'ALL' ? 'active' : ''}" onclick="setCatFilter('ALL')">全券種(${diags.length})</div>
+          <div class="cat-btn ${currentCatFilter === '馬単' ? 'active' : ''}" onclick="setCatFilter('馬単')">馬単(${sm.umatanTotalCount})</div>
+          <div class="cat-btn ${currentCatFilter === '3連複' ? 'active' : ''}" onclick="setCatFilter('3連複')">3連複(${sm.sanrenpukuTotalCount})</div>
+        </div>` : '';
 
       const diagCardsHtml = filteredDiags.length === 0
         ? '<div style="text-align:center; padding:18px; color:#9ca3af; font-size:12px;">該当するレースはありません。</div>'
         : filteredDiags.map(d => {
             const cls = classifyOutcome(d);
+            const cat = getBetCategory(d);
             const cardCls = cls === 'HIT' ? 'hit' : (cls === 'NEAR' ? 'near' : '');
-            const actualSet = new Set((d.actualTop3 || []).map(Number));
+            const targetTopNums = cat === '馬単' ? (d.actualTop3 || []).slice(0, 2) : (d.actualTop3 || []);
+            const actualHitSet = new Set(targetTopNums.map(Number));
             const covered = Array.isArray(d.coveredNums) && d.coveredNums.length > 0 ? d.coveredNums : (d.predTop3 || []);
-            const coveredLabel = Array.isArray(d.coveredNums) && d.coveredNums.length > 0 ? '3連複買い目' : '予想上位3頭';
-            const confText = d.confidence ? `信頼度${d.confidence}(${d.confidenceScore || 0}点) / ${d.buyType || ''}` : '旧形式レポート';
+            const coveredSet = new Set(covered.map(Number));
+            const coveredLabel = Array.isArray(d.coveredNums) && d.coveredNums.length > 0 ? `${cat}買い目` : '予想上位3頭';
+            const catBadge = `<span class="cat-badge ${cat === '馬単' ? 'cat-umatan' : 'cat-sanren'}">${escapeHtml(cat)}</span>`;
+            const confText = d.confidence ? `信頼度${d.confidence}(${d.confidenceScore || 0}点) / ${d.buyType || cat}` : '旧形式レポート';
             const paceBaba = `実ペース: ${escapeHtml(d.actualPace || '-')} / 馬場: ${escapeHtml(d.actualBaba || '-')}`;
             const reasons = Array.isArray(d.gapReasons) ? d.gapReasons.join(' / ') : '';
             const missed = Array.isArray(d.missedTop3) ? d.missedTop3 : [];
+            const missScopeLabel = cat === '馬単' ? '1〜2着馬' : '3着内馬';
 
             const missedHtml = missed.length > 0 ? `
               <div class="missed-box">
-                <div class="missed-title">⚠️ 買い目から漏れた3着内馬（評価ミス確認用）</div>
+                <div class="missed-title">⚠️ 買い目から漏れた${missScopeLabel}（評価ミス確認用）</div>
                 ${missed.map(m => `
                   <div class="missed-item">
                     ・<strong>${escapeHtml(m.label || '')}</strong><br>
@@ -724,13 +939,13 @@
               <div class="diag-card ${cardCls}">
                 <div class="diag-header">
                   <div>
-                    <div class="diag-race-name">${escapeHtml(d.race || '')}</div>
+                    <div class="diag-race-name">${catBadge}<span>${escapeHtml(d.race || '')}</span></div>
                     <div class="diag-meta">${escapeHtml(confText)} | ${paceBaba}</div>
                   </div>
                   ${getOutcomeBadgeHtml(d)}
                 </div>
-                <div class="diag-row"><strong>${coveredLabel}:</strong> ${renderNumPills(covered, actualSet)}</div>
-                <div class="diag-row"><strong>確定1〜3着:</strong> ${renderNumPills(d.actualTop3 || [], new Set(covered.map(Number)))}</div>
+                <div class="diag-row"><strong>${escapeHtml(coveredLabel)}:</strong> ${renderCoveredPills(covered, actualHitSet)}</div>
+                <div class="diag-row"><strong>確定1〜3着:</strong> ${renderActualTop3Pills(d.actualTop3 || [], coveredSet, cat)}</div>
                 <div class="diag-row"><strong>◎本命結果:</strong> ${escapeHtml(d.honmei || '-')}</div>
                 ${reasons ? `<div class="reason-box">🔍 ${escapeHtml(reasons)}</div>` : ''}
                 ${missedHtml}
@@ -766,14 +981,14 @@
       container.innerHTML = `
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">◎本命 3着内率</div>
-            <div class="kpi-value val-blue">${sm.honmeiIn3Rate != null ? sm.honmeiIn3Rate + '%' : '--%'}</div>
-            <div class="kpi-sub">${sm.honmeiIn3Count || 0} / ${sm.totalRaces || 0} レース</div>
+            <div class="kpi-label">◎本命 連対率 / 3着内率</div>
+            <div class="kpi-value val-blue">${sm.honmeiIn2Rate}% / ${sm.honmeiIn3Rate}%</div>
+            <div class="kpi-sub">2着内 ${sm.honmeiIn2Count}R・3着内 ${sm.honmeiIn3Count}R / 全${sm.totalRaces}R</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">3連複 的中 / 惜敗</div>
-            <div class="kpi-value val-green">${sm.sanrenpukuHitCount || 0}的中</div>
-            <div class="kpi-sub">的中率 ${sm.sanrenpukuHitRate || 0}% / 惜敗 ${sm.nearMissCount || 0}戦</div>
+            <div class="kpi-label">買い目 的中 / 惜敗</div>
+            <div class="kpi-value val-green">${sm.totalHitCount}的中 (${sm.totalHitRate}%)</div>
+            <div class="kpi-sub">惜敗 ${sm.nearMissCount}戦 / 全${sm.totalRaces}レース</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">自動学習 一致率変化</div>
@@ -787,6 +1002,7 @@
           </div>
         </div>
 
+        ${betSplitHtml}
         ${sugsHtml}
         ${confHtml}
 
@@ -795,6 +1011,7 @@
             <span>🔍 レース別の乖離・評価ミス明細</span>
             <span style="font-size:10px; color:#9ca3af;">${escapeHtml(rep.date || '')}</span>
           </div>
+          ${catFilterHtml}
           <div class="filter-tabs">
             <div class="filter-btn ${currentDiagFilter === 'ALL' ? 'active' : ''}" onclick="setDiagFilter('ALL')">全て(${cntAll})</div>
             <div class="filter-btn ${currentDiagFilter === 'HIT' ? 'active' : ''}" onclick="setDiagFilter('HIT')">🎯的中(${cntHit})</div>
@@ -833,6 +1050,8 @@
         }
         allReports = data;
         currentReportIdx = 0;
+        currentDiagFilter = 'ALL';
+        currentCatFilter = 'ALL';
         updateEl.textContent = `最新検証: ${allReports[0].date || ''} | 全${allReports.length}回分の履歴`;
         tabsEl.innerHTML = '';
         allReports.forEach((r, idx) => {
@@ -853,7 +1072,7 @@
           <div class="empty-state">
             ⏳ <strong>本日の確認レポートは待機中です</strong><br><br>
             土・日・月の最終レース終了後（18:30頃）に自動で結果収集・乖離診断が行われると、<br>
-            ここに3連複の的中・惜敗・評価ミスの原因・自動学習の結果が表示されます。
+            ここに馬単・3連複の的中・惜敗・評価ミスの原因・自動学習の結果が表示されます。
           </div>`;
       }
     }
