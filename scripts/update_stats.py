@@ -4,7 +4,7 @@ import json
 import time
 import subprocess
 import datetime
-from itertools import combinations
+from itertools import combinations, permutations
 from bs4 import BeautifulSoup
 import requests
 
@@ -44,17 +44,22 @@ def fetch_html(url, default_enc="euc-jp", retries=3):
 
 
 def parse_nums(s):
-    return [int(x) for x in re.findall(r"\d+", str(s)) if 1 <= int(x) <= 18]
+    seen = []
+    for x in re.findall(r"\d+", str(s)):
+        v = int(x)
+        if 1 <= v <= 18 and v not in seen:
+            seen.append(v)
+    return seen
 
 
 def expand_ai_buy(ai_buy_str):
-    """aiBuy文字列を (券種, 組番セットリスト, 1点金額) に展開する"""
+    """aiBuy文字列を (券種, 組番タプルリスト, 1点金額) に展開する（馬単マルチ・馬単BOX・3連複全形式対応）"""
     if not ai_buy_str:
         return []
     main_p = re.sub(r"\[[^\]]*計\d+点[^\]]*\]", "", str(ai_buy_str).split("★")[0]).strip()
     tickets = []
 
-    # 「(2点/200円)」の中の「/」で切らないよう、次の「【」の直前の「/」のみで分割する
+    # 「(12点/各100円)」の中の「/」で切らないよう、次の「【」の直前の「/」のみで分割する
     for seg in [s.strip() for s in re.split(r"\s*/\s*(?=【)", main_p) if s.strip()]:
         m_pt = re.search(r"(\d+)\s*点\s*/\s*(?:各)?\s*(\d+)\s*円", seg)
         unit_yen = int(m_pt.group(2)) if m_pt else 100
@@ -74,11 +79,27 @@ def expand_ai_buy(ai_buy_str):
                 combos = [(ns[0],)]
         elif "馬単" in label:
             btype = "馬単"
-            tp = re.split(r"→|->|-", body)
-            if len(tp) >= 2:
-                h1, h2 = parse_nums(tp[0]), parse_nums(tp[1])
-                combos = [(a, b) for a in h1 for b in h2 if a != b]
-        elif "三連複F" in label:
+            if "マルチ" in label or "⇔" in body or "↔" in body:
+                tp = re.split(r"⇔|↔|[-ー－]+", body, maxsplit=1)
+                if len(tp) >= 2:
+                    ax_list, opp_list = parse_nums(tp[0]), parse_nums(tp[1])
+                    seen_c = set()
+                    for ax in ax_list:
+                        for opp in opp_list:
+                            if ax != opp:
+                                for pair in ((ax, opp), (opp, ax)):
+                                    if pair not in seen_c:
+                                        seen_c.add(pair)
+                                        combos.append(pair)
+            elif "BOX" in label.upper() or "ボックス" in label:
+                ns = parse_nums(body)
+                combos = list(permutations(ns, 2))
+            else:
+                tp = re.split(r"→|->|[-ー－]+", body)
+                if len(tp) >= 2:
+                    h1, h2 = parse_nums(tp[0]), parse_nums(tp[1])
+                    combos = [(a, b) for a in h1 for b in h2 if a != b]
+        elif ("三連複" in label or "3連複" in label) and "F" in label:
             btype = "3連複"
             fp = re.split(r"[✕×xX\-]", body)
             if len(fp) >= 3:
@@ -92,32 +113,32 @@ def expand_ai_buy(ai_buy_str):
                                 if k not in seen:
                                     seen.add(k)
                                     combos.append(k)
-        elif "三連複1頭軸" in label:
+        elif ("三連複" in label or "3連複" in label) and "1頭軸" in label:
             btype = "3連複"
-            bp = body.split("-", 1)
+            bp = re.split(r"[-ー－]+", body, maxsplit=1)
             if len(bp) == 2:
                 ax, opps = parse_nums(bp[0]), parse_nums(bp[1])
                 if ax:
                     combos = [tuple(sorted([ax[0], a, b])) for a, b in combinations(opps, 2) if len({ax[0], a, b}) == 3]
-        elif "三連複2頭軸" in label:
+        elif ("三連複" in label or "3連複" in label) and "2頭軸" in label:
             btype = "3連複"
-            bp = body.split("-", 1)
+            bp = re.split(r"[-ー－]+", body, maxsplit=1)
             if len(bp) == 2:
                 ax, opps = parse_nums(bp[0]), parse_nums(bp[1])
                 if len(ax) >= 2:
                     combos = [tuple(sorted([ax[0], ax[1], c])) for c in opps if len({ax[0], ax[1], c}) == 3]
-        elif "三連複BOX" in label:
+        elif ("三連複" in label or "3連複" in label) and ("BOX" in label.upper() or "ボックス" in label):
             btype = "3連複"
             ns = parse_nums(body)
             combos = [tuple(sorted(c)) for c in combinations(ns, 3)]
-        elif "BOX" in label and ("馬連" in label or "ワイド" in label):
+        elif ("BOX" in label.upper() or "ボックス" in label) and ("馬連" in label or "ワイド" in label):
             btype = "馬連" if "馬連" in label else "ワイド"
             ns = parse_nums(body)
             combos = [tuple(sorted(c)) for c in combinations(ns, 2)]
         elif "馬連" in label or "ワイド" in label:
             btype = "馬連" if "馬連" in label else "ワイド"
-            if "-" in body:
-                bp = body.split("-", 1)
+            if "-" in body or "ー" in body or "－" in body:
+                bp = re.split(r"[-ー－]+", body, maxsplit=1)
                 h1, h2 = parse_nums(bp[0]), parse_nums(bp[1])
                 combos = [tuple(sorted([a, b])) for a in h1 for b in h2 if a != b]
 
@@ -155,7 +176,7 @@ def fetch_race_result_and_payout(race_id):
         th = tr.select_one("th")
         if not th:
             continue
-        btype = re.sub(r"\s+", "", th.get_text(strip=True)).replace("３", "3")
+        btype = re.sub(r"\s+", "", th.get_text(strip=True)).replace("３", "3").replace("三", "3")
         tds = tr.select("td")
         if len(tds) < 2:
             continue
@@ -346,6 +367,7 @@ def main():
         race_cost = sum(len(t["combos"]) * t["unit_yen"] for t in tickets)
         race_payout = 0
         hit_types = []
+        bought_types = list(dict.fromkeys(t["type"] for t in tickets))
         for t in tickets:
             pay_map = payouts.get(t["type"], {})
             for cb in t["combos"]:
@@ -396,7 +418,7 @@ def main():
             "isBPlus": is_b_plus,
             "isAPlus": is_a_plus,
             "isS": is_s,
-            "betType": "・".join(hit_types) if hit_types else "予想",
+            "betType": "・".join(hit_types) if hit_types else ("・".join(bought_types) if bought_types else "予想"),
             "result": "的中" if race_payout > 0 else "不的中",
             "invest": race_cost,
             "cost": race_cost,
@@ -411,7 +433,8 @@ def main():
         evaluated_ids.add(rid)
         new_count += 1
         tier_tag = "[S]" if is_s else ("[A]" if is_a_plus else ("[B]" if is_b_plus else "[C以下]"))
-        print(f"  ✅ 集計{tier_tag}: {r_date} {venue}{r_num}R | 投資 {race_cost}円 -> 払戻 {race_payout}円")
+        bt_label = "・".join(bought_types) if bought_types else "-"
+        print(f"  ✅ 集計{tier_tag}({bt_label}): {r_date} {venue}{r_num}R | 投資 {race_cost}円 -> 払戻 {race_payout}円")
         time.sleep(0.25)
 
     hit_rate = round(hit_count * 100.0 / max(1, total_bets), 1)
