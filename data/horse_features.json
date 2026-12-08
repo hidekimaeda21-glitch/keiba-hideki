@@ -435,10 +435,40 @@
     "traffic_disadvantage": 0,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 2.0,
-    "memo": "11/15 東京11R(オーロC): ドスロー(PCI:105.6)後方届かず",
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中山11R(ラピスラズリS): ドスロー(PCI:101.5)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202606050211",
+        "date": "2026-12-06",
+        "venue": "中山",
+        "rNum": 11,
+        "raceName": "ラピスラズリS",
+        "rank": 5,
+        "timeDiff": 0.3,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 中山11R(ラピスラズリS): ドスロー(PCI:101.5)後方届かず",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-11-15"
+    "updated_at": "2026-12-06"
   },
   "ミトノオルフェ": {
     "traffic_disadvantage": 0,
@@ -1128,9 +1158,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -1138,7 +1169,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 阪神11R(鳴尾記念): 上がり2位(33.0秒)も8着・不発",
+    "memo": "12/05 阪神11R(鳴尾記念): 上がり2位(33.0秒)も8着・不発・ドスロー(PCI:108.6)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050111",
@@ -1151,12 +1182,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/05 阪神11R(鳴尾記念): 上がり2位(33.0秒)も8着・不発",
+        "memo": "12/05 阪神11R(鳴尾記念): 上がり2位(33.0秒)も8着・不発・ドスロー(PCI:108.6)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -1571,9 +1603,10 @@
   "サトノシャイニング": {
     "traffic_disadvantage": 0,
     "corner_radius": 1.5,
-    "finish_effort": 0.0,
-    "video_bonus": 1.3,
+    "finish_effort": 1.0,
+    "video_bonus": 3.1,
     "trouble_flags": [
+      "pace_disadv",
       "wide_trip"
     ],
     "excuse_level": 1,
@@ -1582,7 +1615,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 阪神11R(鳴尾記念): 7枠外回りロスも0.5秒差",
+    "memo": "12/05 阪神11R(鳴尾記念): ドスロー(PCI:107.1)後方届かず・7枠外回りロスも0.5秒差",
     "recentEvents": [
       {
         "raceId": "202609050111",
@@ -1594,13 +1627,14 @@
         "timeDiff": 0.5,
         "traffic_disadvantage": 0,
         "corner_radius": 1.5,
-        "finish_effort": 0.0,
-        "video_bonus": 1.3,
+        "finish_effort": 1.0,
+        "video_bonus": 3.1,
         "flags": [
+          "pace_disadv",
           "wide_trip"
         ],
         "excuse_level": 1,
-        "memo": "12/05 阪神11R(鳴尾記念): 7枠外回りロスも0.5秒差",
+        "memo": "12/05 阪神11R(鳴尾記念): ドスロー(PCI:107.1)後方届かず・7枠外回りロスも0.5秒差",
         "source": "auto_result"
       }
     ],
@@ -1620,9 +1654,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -1630,7 +1665,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 阪神11R(鳴尾記念): 上がり3位(33.1秒)も12着・不発",
+    "memo": "12/05 阪神11R(鳴尾記念): 上がり3位(33.1秒)も12着・不発・ドスロー(PCI:108.5)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050111",
@@ -1643,12 +1678,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/05 阪神11R(鳴尾記念): 上がり3位(33.1秒)も12着・不発",
+        "memo": "12/05 阪神11R(鳴尾記念): 上がり3位(33.1秒)も12着・不発・ドスロー(PCI:108.5)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -1920,10 +1956,40 @@
     "traffic_disadvantage": 0,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 2.0,
-    "memo": "10/03 京都11R(オパールS): ドスロー(PCI:100.9)後方届かず",
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中山11R(ラピスラズリS): ドスロー(PCI:101.8)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202606050211",
+        "date": "2026-12-06",
+        "venue": "中山",
+        "rNum": 11,
+        "raceName": "ラピスラズリS",
+        "rank": 16,
+        "timeDiff": 0.8,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 中山11R(ラピスラズリS): ドスロー(PCI:101.8)後方届かず",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-10-03"
+    "updated_at": "2026-12-06"
   },
   "スターアニス": {
     "traffic_disadvantage": 1,
@@ -2076,9 +2142,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -2086,7 +2153,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 中京11R(チャンピオンズC): 上がり3位(36.0秒)も4着・不発",
+    "memo": "12/06 中京11R(チャンピオンズC): 上がり3位(36.0秒)も4着・不発・ドスロー(PCI:103.2)後方届かず",
     "recentEvents": [
       {
         "raceId": "202607040211",
@@ -2099,12 +2166,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 中京11R(チャンピオンズC): 上がり3位(36.0秒)も4着・不発",
+        "memo": "12/06 中京11R(チャンピオンズC): 上がり3位(36.0秒)も4着・不発・ドスロー(PCI:103.2)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -2286,9 +2354,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -2296,7 +2365,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 阪神11R(りんくうS): 上がり2位(34.6秒)も4着・不発",
+    "memo": "12/06 阪神11R(りんくうS): 上がり2位(34.6秒)も4着・不発・ドスロー(PCI:99.7)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050211",
@@ -2309,12 +2378,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 阪神11R(りんくうS): 上がり2位(34.6秒)も4着・不発",
+        "memo": "12/06 阪神11R(りんくうS): 上がり2位(34.6秒)も4着・不発・ドスロー(PCI:99.7)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -2332,12 +2402,42 @@
   },
   "ポールセン": {
     "traffic_disadvantage": 0,
-    "corner_radius": 1.5,
+    "corner_radius": 1.0,
     "finish_effort": 0.0,
-    "video_bonus": 1.4,
-    "memo": "09/12 中山11R(ラジオ日本賞): 7枠外回りロスも0.5秒差",
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 阪神11R(りんくうS): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202609050211",
+        "date": "2026-12-06",
+        "venue": "阪神",
+        "rNum": 11,
+        "raceName": "りんくうS",
+        "rank": 3,
+        "timeDiff": 0.1,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/06 阪神11R(りんくうS): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-09-12"
+    "updated_at": "2026-12-06"
   },
   "ゲッティヴィラ": {
     "traffic_disadvantage": 0,
@@ -2402,9 +2502,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -2412,7 +2513,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 阪神11R(りんくうS): 上がり1位(34.2秒)も5着・不発",
+    "memo": "12/06 阪神11R(りんくうS): 上がり1位(34.2秒)も5着・不発・ドスロー(PCI:103.8)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050211",
@@ -2425,12 +2526,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 阪神11R(りんくうS): 上がり1位(34.2秒)も5着・不発",
+        "memo": "12/06 阪神11R(りんくうS): 上がり1位(34.2秒)も5着・不発・ドスロー(PCI:103.8)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -2558,9 +2660,10 @@
     "traffic_disadvantage": 2,
     "corner_radius": 1.5,
     "finish_effort": 1.0,
-    "video_bonus": 3.5,
+    "video_bonus": 4.0,
     "trouble_flags": [
       "left_with_energy",
+      "pace_disadv",
       "wide_trip"
     ],
     "excuse_level": 2,
@@ -2571,7 +2674,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 中京11R(飛騨S): 上がり最速(33.0秒)も6着・脚余し・8枠外回りロスも0.5秒差",
+    "memo": "12/05 中京11R(飛騨S): 上がり最速(33.0秒)も6着・脚余し・ドスロー(PCI:112.0)後方届かず",
     "recentEvents": [
       {
         "raceId": "202607040111",
@@ -2584,13 +2687,14 @@
         "traffic_disadvantage": 2,
         "corner_radius": 1.5,
         "finish_effort": 1.0,
-        "video_bonus": 3.5,
+        "video_bonus": 4.0,
         "flags": [
           "left_with_energy",
+          "pace_disadv",
           "wide_trip"
         ],
         "excuse_level": 2,
-        "memo": "12/05 中京11R(飛騨S): 上がり最速(33.0秒)も6着・脚余し・8枠外回りロスも0.5秒差",
+        "memo": "12/05 中京11R(飛騨S): 上がり最速(33.0秒)も6着・脚余し・ドスロー(PCI:112.0)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -2751,13 +2855,43 @@
     "updated_at": "2026-08-29"
   },
   "ロードフォアエース": {
-    "traffic_disadvantage": 2,
-    "corner_radius": 1.5,
-    "finish_effort": 1.0,
-    "video_bonus": 4.0,
-    "memo": "08/23 札幌11R(キーンランドC): 上がり最速(33.4秒)も5着・脚余し・ドスロー(PCI:104.2)後方届かず",
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中山11R(ラピスラズリS): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202606050211",
+        "date": "2026-12-06",
+        "venue": "中山",
+        "rNum": 11,
+        "raceName": "ラピスラズリS",
+        "rank": 1,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/06 中山11R(ラピスラズリS): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-08-23"
+    "updated_at": "2026-12-06"
   },
   "ロジケープ": {
     "traffic_disadvantage": 0,
@@ -2868,21 +3002,52 @@
     "updated_at": "2026-08-23"
   },
   "リアライズブラーヴ": {
-    "traffic_disadvantage": 1,
+    "traffic_disadvantage": 0,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 3.8,
-    "memo": "08/23 中京11R(3歳以上1勝クラス): 上がり2位(33.2秒)も8着・不発・ドスロー(PCI:104.8)後方届かず",
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 阪神12R(3歳以上2勝クラス): ドスロー(PCI:102.7)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202609050212",
+        "date": "2026-12-06",
+        "venue": "阪神",
+        "rNum": 12,
+        "raceName": "3歳以上2勝クラス",
+        "rank": 11,
+        "timeDiff": 0.3,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 阪神12R(3歳以上2勝クラス): ドスロー(PCI:102.7)後方届かず",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-08-23"
+    "updated_at": "2026-12-06"
   },
   "ルクスノア": {
     "traffic_disadvantage": 2,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 2.2,
+    "video_bonus": 4.0,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 2,
     "excuse_dates": [
@@ -2892,7 +3057,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり最速(34.0秒)も12着・脚余し",
+    "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり最速(34.0秒)も12着・脚余し・ドスロー(PCI:103.5)後方届かず",
     "recentEvents": [
       {
         "raceId": "202607040112",
@@ -2905,12 +3070,13 @@
         "traffic_disadvantage": 2,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 2.2,
+        "video_bonus": 4.0,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 2,
-        "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり最速(34.0秒)も12着・脚余し",
+        "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり最速(34.0秒)も12着・脚余し・ドスロー(PCI:103.5)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -3215,13 +3381,43 @@
     "updated_at": "2026-08-09"
   },
   "サウザンサニー": {
-    "traffic_disadvantage": 2,
+    "traffic_disadvantage": 0,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 4.0,
-    "memo": "08/09 札幌11R(UHB賞): 上がり最速(33.9秒)も10着・脚余し・ドスロー(PCI:103.2)後方届かず",
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中山11R(ラピスラズリS): ドスロー(PCI:103.3)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202606050211",
+        "date": "2026-12-06",
+        "venue": "中山",
+        "rNum": 11,
+        "raceName": "ラピスラズリS",
+        "rank": 12,
+        "timeDiff": 0.7,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 中山11R(ラピスラズリS): ドスロー(PCI:103.3)後方届かず",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-08-09"
+    "updated_at": "2026-12-06"
   },
   "モズナナスター": {
     "traffic_disadvantage": 0,
@@ -3623,13 +3819,43 @@
     "updated_at": "2026-07-25"
   },
   "ウィルオレオール": {
-    "traffic_disadvantage": 1,
+    "traffic_disadvantage": 0,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 3.8,
-    "memo": "07/25 札幌11R(TVh賞): 上がり2位(33.4秒)も7着・不発・ドスロー(PCI:105.7)後方届かず",
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中京11R(飛騨S): ドスロー(PCI:110.3)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202607040111",
+        "date": "2026-12-05",
+        "venue": "中京",
+        "rNum": 11,
+        "raceName": "飛騨S",
+        "rank": 9,
+        "timeDiff": 0.7,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 中京11R(飛騨S): ドスロー(PCI:110.3)後方届かず",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-07-25"
+    "updated_at": "2026-12-05"
   },
   "ゴールドサーベル": {
     "traffic_disadvantage": 1,
@@ -3908,9 +4134,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -3918,7 +4145,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 中山11R(ラピスラズリS): 上がり1位(32.8秒)も15着・不発",
+    "memo": "12/06 中山11R(ラピスラズリS): 上がり1位(32.8秒)も15着・不発・ドスロー(PCI:106.7)後方届かず",
     "recentEvents": [
       {
         "raceId": "202606050211",
@@ -3931,12 +4158,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 中山11R(ラピスラズリS): 上がり1位(32.8秒)も15着・不発",
+        "memo": "12/06 中山11R(ラピスラズリS): 上がり1位(32.8秒)も15着・不発・ドスロー(PCI:106.7)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -4163,9 +4391,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -4173,7 +4402,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 中山9R(南総S): 上がり2位(33.9秒)も5着・不発",
+    "memo": "12/06 中山9R(南総S): 上がり2位(33.9秒)も5着・不発・ドスロー(PCI:99.4)後方届かず",
     "recentEvents": [
       {
         "raceId": "202606050209",
@@ -4186,12 +4415,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 中山9R(南総S): 上がり2位(33.9秒)も5着・不発",
+        "memo": "12/06 中山9R(南総S): 上がり2位(33.9秒)も5着・不発・ドスロー(PCI:99.4)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -4325,13 +4555,43 @@
     "updated_at": "2026-06-14"
   },
   "エクストラバック": {
-    "traffic_disadvantage": 2,
+    "traffic_disadvantage": 0,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 4.0,
-    "memo": "06/14 函館11R(函館日刊スポーツ杯): 上がり最速(33.8秒)も8着・脚余し・ドスロー(PCI:102.7)後方届かず",
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 阪神12R(3歳以上2勝クラス): ドスロー(PCI:103.4)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202609050212",
+        "date": "2026-12-06",
+        "venue": "阪神",
+        "rNum": 12,
+        "raceName": "3歳以上2勝クラス",
+        "rank": 12,
+        "timeDiff": 0.4,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 阪神12R(3歳以上2勝クラス): ドスロー(PCI:103.4)後方届かず",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-06-14"
+    "updated_at": "2026-12-06"
   },
   "フェアリーライズ": {
     "traffic_disadvantage": 1,
@@ -4688,9 +4948,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -4698,7 +4959,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 阪神10R(元町S): 上がり3位(34.1秒)も7着・不発",
+    "memo": "12/06 阪神10R(元町S): 上がり3位(34.1秒)も7着・不発・ドスロー(PCI:105.9)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050210",
@@ -4711,12 +4972,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 阪神10R(元町S): 上がり3位(34.1秒)も7着・不発",
+        "memo": "12/06 阪神10R(元町S): 上がり3位(34.1秒)も7着・不発・ドスロー(PCI:105.9)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -4769,20 +5031,51 @@
     "updated_at": "2026-05-24"
   },
   "ヒーローインチーフ": {
-    "traffic_disadvantage": 1,
+    "traffic_disadvantage": 0,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 3.8,
-    "memo": "05/23 新潟11R(大日岳特別): 上がり2位(33.8秒)も4着・不発・ドスロー(PCI:105.6)後方届かず",
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 阪神12R(3歳以上2勝クラス): ドスロー(PCI:105.5)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202609050212",
+        "date": "2026-12-06",
+        "venue": "阪神",
+        "rNum": 12,
+        "raceName": "3歳以上2勝クラス",
+        "rank": 13,
+        "timeDiff": 0.4,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 阪神12R(3歳以上2勝クラス): ドスロー(PCI:105.5)後方届かず",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-05-23"
+    "updated_at": "2026-12-06"
   },
   "ビービーエフォート": {
     "traffic_disadvantage": 0,
     "corner_radius": 1.5,
-    "finish_effort": 0.0,
-    "video_bonus": 1.3,
+    "finish_effort": 1.0,
+    "video_bonus": 3.1,
     "trouble_flags": [
+      "pace_disadv",
       "wide_trip"
     ],
     "excuse_level": 1,
@@ -4791,7 +5084,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 中山12R(3歳以上2勝クラス): 8枠外回りロスも0.3秒差",
+    "memo": "12/05 中山12R(3歳以上2勝クラス): ドスロー(PCI:98.2)後方届かず・8枠外回りロスも0.3秒差",
     "recentEvents": [
       {
         "raceId": "202606050112",
@@ -4803,13 +5096,14 @@
         "timeDiff": 0.3,
         "traffic_disadvantage": 0,
         "corner_radius": 1.5,
-        "finish_effort": 0.0,
-        "video_bonus": 1.3,
+        "finish_effort": 1.0,
+        "video_bonus": 3.1,
         "flags": [
+          "pace_disadv",
           "wide_trip"
         ],
         "excuse_level": 1,
-        "memo": "12/05 中山12R(3歳以上2勝クラス): 8枠外回りロスも0.3秒差",
+        "memo": "12/05 中山12R(3歳以上2勝クラス): ドスロー(PCI:98.2)後方届かず・8枠外回りロスも0.3秒差",
         "source": "auto_result"
       }
     ],
@@ -5000,10 +5294,40 @@
     "traffic_disadvantage": 0,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 2.0,
-    "memo": "05/10 東京11R(NHKマイルC): ドスロー(PCI:101.8)後方届かず",
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中京11R(飛騨S): ドスロー(PCI:110.3)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202607040111",
+        "date": "2026-12-05",
+        "venue": "中京",
+        "rNum": 11,
+        "raceName": "飛騨S",
+        "rank": 10,
+        "timeDiff": 0.7,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 中京11R(飛騨S): ドスロー(PCI:110.3)後方届かず",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-05-10"
+    "updated_at": "2026-12-05"
   },
   "エコロアルバ": {
     "traffic_disadvantage": 1,
@@ -5162,9 +5486,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -5172,7 +5497,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 阪神11R(鳴尾記念): 上がり1位(32.9秒)も4着・不発",
+    "memo": "12/05 阪神11R(鳴尾記念): 上がり1位(32.9秒)も4着・不発・ドスロー(PCI:108.7)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050111",
@@ -5185,12 +5510,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/05 阪神11R(鳴尾記念): 上がり1位(32.9秒)も4着・不発",
+        "memo": "12/05 阪神11R(鳴尾記念): 上がり1位(32.9秒)も4着・不発・ドスロー(PCI:108.7)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -5639,13 +5965,43 @@
     "updated_at": "2026-04-04"
   },
   "クールデイトナ": {
-    "traffic_disadvantage": 1,
+    "traffic_disadvantage": 0,
     "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 3.8,
-    "memo": "04/04 阪神11R(チャーチルダウンズC): 上がり2位(33.7秒)も6着・不発・ドスロー(PCI:108.8)後方届かず",
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中京10R(志摩特別): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202607040210",
+        "date": "2026-12-06",
+        "venue": "中京",
+        "rNum": 10,
+        "raceName": "志摩特別",
+        "rank": 1,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/06 中京10R(志摩特別): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-04-04"
+    "updated_at": "2026-12-06"
   },
   "ストームサンダー": {
     "traffic_disadvantage": 1,
@@ -6281,13 +6637,43 @@
     "updated_at": "2026-02-15"
   },
   "レッドアヴァンティ": {
-    "traffic_disadvantage": 1,
+    "traffic_disadvantage": 0,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 3.8,
-    "memo": "02/15 小倉11R(北九州短距離S): 上がり2位(34.0秒)も4着・不発・ドスロー(PCI:102.1)後方届かず",
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中山11R(ラピスラズリS): ドスロー(PCI:100.9)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202606050211",
+        "date": "2026-12-06",
+        "venue": "中山",
+        "rNum": 11,
+        "raceName": "ラピスラズリS",
+        "rank": 10,
+        "timeDiff": 0.7,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 中山11R(ラピスラズリS): ドスロー(PCI:100.9)後方届かず",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-02-15"
+    "updated_at": "2026-12-06"
   },
   "ナムラクララ": {
     "traffic_disadvantage": 0,
@@ -6736,11 +7122,41 @@
   "アクセス": {
     "traffic_disadvantage": 0,
     "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 2.0,
-    "memo": "01/18 中山11R(京成杯): ドスロー(PCI:105.2)後方届かず",
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 阪神10R(元町S): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202609050210",
+        "date": "2026-12-06",
+        "venue": "阪神",
+        "rNum": 10,
+        "raceName": "元町S",
+        "rank": 1,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/06 阪神10R(元町S): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-01-18"
+    "updated_at": "2026-12-06"
   },
   "セミマル": {
     "traffic_disadvantage": 0,
@@ -6752,13 +7168,43 @@
     "updated_at": "2026-01-17"
   },
   "ゴンバデカーブース": {
-    "traffic_disadvantage": 2,
+    "traffic_disadvantage": 0,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 4.0,
-    "memo": "01/12 中山11R(ニューイヤーS): 上がり最速(33.4秒)も7着・脚余し・ドスロー(PCI:106.7)後方届かず",
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 阪神11R(鳴尾記念): ドスロー(PCI:107.0)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202609050111",
+        "date": "2026-12-05",
+        "venue": "阪神",
+        "rNum": 11,
+        "raceName": "鳴尾記念",
+        "rank": 11,
+        "timeDiff": 0.8,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 阪神11R(鳴尾記念): ドスロー(PCI:107.0)後方届かず",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-01-12"
+    "updated_at": "2026-12-05"
   },
   "ダイシンヤマト": {
     "traffic_disadvantage": 0,
@@ -6840,13 +7286,43 @@
     "updated_at": "2026-11-30"
   },
   "トラスコンガーデン": {
-    "traffic_disadvantage": 1,
+    "traffic_disadvantage": 0,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
     "video_bonus": 1.8,
-    "memo": "01/11 中山11R(フェアリーS): 上がり2位(35.2秒)も11着・不発",
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中山12R(3歳以上2勝クラス): ドスロー(PCI:97.4)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202606050112",
+        "date": "2026-12-05",
+        "venue": "中山",
+        "rNum": 12,
+        "raceName": "3歳以上2勝クラス",
+        "rank": 12,
+        "timeDiff": 0.8,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 中山12R(3歳以上2勝クラス): ドスロー(PCI:97.4)後方届かず",
+        "source": "auto_result"
+      }
+    ],
     "source": "auto_result",
-    "updated_at": "2026-01-11"
+    "updated_at": "2026-12-05"
   },
   "プルパレイ": {
     "traffic_disadvantage": 0,
@@ -7361,94 +7837,14 @@
     "source": "auto_result",
     "updated_at": "2025-12-13"
   },
-  "カルプスペルシュ": {
-    "traffic_disadvantage": 0,
-    "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 2.0,
-    "memo": "12/07 中山11R(ラピスラズリS): ドスロー(PCI:102.1)後方届かず",
-    "source": "auto_result",
-    "updated_at": "2025-12-07"
-  },
-  "ハクサンバード": {
-    "traffic_disadvantage": 0,
-    "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 2.0,
-    "memo": "12/07 中山11R(ラピスラズリS): ドスロー(PCI:102.7)後方届かず",
-    "source": "auto_result",
-    "updated_at": "2025-12-07"
-  },
-  "メイショウハリオ": {
-    "traffic_disadvantage": 1,
-    "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 3.8,
-    "memo": "12/07 中京11R(チャンピオンズC): 上がり1位(36.7秒)も4着・不発・ドスロー(PCI:100.7)後方届かず",
-    "source": "auto_result",
-    "updated_at": "2025-12-07"
-  },
-  "メイショウミツヤス": {
-    "traffic_disadvantage": 0,
-    "corner_radius": 1.5,
-    "finish_effort": 0.0,
-    "video_bonus": 1.4,
-    "memo": "12/07 阪神11R(りんくうS): 7枠外回りロスも0.4秒差",
-    "source": "auto_result",
-    "updated_at": "2025-12-07"
-  },
-  "キタノズエッジ": {
-    "traffic_disadvantage": 0,
-    "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 2.0,
-    "memo": "12/07 阪神11R(りんくうS): ドスロー(PCI:102.3)後方届かず",
-    "source": "auto_result",
-    "updated_at": "2025-12-07"
-  },
-  "アルファマム": {
-    "traffic_disadvantage": 2,
-    "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 4.0,
-    "memo": "12/07 阪神11R(りんくうS): 上がり最速(34.5秒)も7着・脚余し・ドスロー(PCI:105.8)後方届かず",
-    "source": "auto_result",
-    "updated_at": "2025-12-07"
-  },
-  "サトノルフィアン": {
-    "traffic_disadvantage": 1,
-    "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 3.8,
-    "memo": "12/07 阪神11R(りんくうS): 上がり3位(34.9秒)も12着・不発・ドスロー(PCI:104.6)後方届かず",
-    "source": "auto_result",
-    "updated_at": "2025-12-07"
-  },
-  "ワープスピード": {
-    "traffic_disadvantage": 0,
-    "corner_radius": 1.5,
-    "finish_effort": 0.0,
-    "video_bonus": 1.4,
-    "memo": "12/06 中山11R(ステイヤーズS): 7枠外回りロスも0.3秒差",
-    "source": "auto_result",
-    "updated_at": "2025-12-06"
-  },
-  "ヴェルミセル": {
-    "traffic_disadvantage": 0,
-    "corner_radius": 1.0,
-    "finish_effort": 1.0,
-    "video_bonus": 2.0,
-    "memo": "12/06 中山11R(ステイヤーズS): ドスロー(PCI:113.5)後方届かず",
-    "source": "auto_result",
-    "updated_at": "2025-12-06"
-  },
   "シルブロン": {
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -7456,7 +7852,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 中山11R(ステイヤーズS): 上がり1位(34.2秒)も6着・不発",
+    "memo": "12/05 中山11R(ステイヤーズS): 上がり1位(34.2秒)も6着・不発・ドスロー(PCI:111.0)後方届かず",
     "recentEvents": [
       {
         "raceId": "202606050111",
@@ -7469,35 +7865,18 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/05 中山11R(ステイヤーズS): 上がり1位(34.2秒)も6着・不発",
+        "memo": "12/05 中山11R(ステイヤーズS): 上がり1位(34.2秒)も6着・不発・ドスロー(PCI:111.0)後方届かず",
         "source": "auto_result"
       }
     ],
     "source": "auto_result",
     "updated_at": "2026-12-05"
-  },
-  "ミストレス": {
-    "traffic_disadvantage": 1,
-    "corner_radius": 1.5,
-    "finish_effort": 1.0,
-    "video_bonus": 4.0,
-    "memo": "12/06 中京11R(飛騨S): 上がり3位(33.3秒)も5着・不発・ドスロー(PCI:104.7)後方届かず",
-    "source": "auto_result",
-    "updated_at": "2025-12-06"
-  },
-  "グランヴィノス": {
-    "traffic_disadvantage": 1,
-    "corner_radius": 1.5,
-    "finish_effort": 1.0,
-    "video_bonus": 3.2,
-    "memo": "12/06 阪神11R(鳴尾記念): 上がり3位(34.1秒)も4着・不発・8枠外回りロスも0.4秒差",
-    "source": "auto_result",
-    "updated_at": "2025-12-06"
   },
   "トレミニョン": {
     "traffic_disadvantage": 0,
@@ -8356,9 +8735,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -8366,7 +8746,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 中山12R(3歳以上2勝クラス): 上がり3位(34.1秒)も4着・不発",
+    "memo": "12/05 中山12R(3歳以上2勝クラス): 上がり3位(34.1秒)も4着・不発・ドスロー(PCI:98.2)後方届かず",
     "recentEvents": [
       {
         "raceId": "202606050112",
@@ -8379,12 +8759,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/05 中山12R(3歳以上2勝クラス): 上がり3位(34.1秒)も4着・不発",
+        "memo": "12/05 中山12R(3歳以上2勝クラス): 上がり3位(34.1秒)も4着・不発・ドスロー(PCI:98.2)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -8395,9 +8776,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.5,
     "finish_effort": 1.0,
-    "video_bonus": 2.8,
+    "video_bonus": 4.0,
     "trouble_flags": [
       "left_with_energy",
+      "pace_disadv",
       "wide_trip"
     ],
     "excuse_level": 1,
@@ -8406,7 +8788,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 中山12R(3歳以上2勝クラス): 上がり2位(34.0秒)も6着・不発・7枠外回りロスも0.4秒差",
+    "memo": "12/05 中山12R(3歳以上2勝クラス): 上がり2位(34.0秒)も6着・不発・ドスロー(PCI:99.7)後方届かず",
     "recentEvents": [
       {
         "raceId": "202606050112",
@@ -8419,13 +8801,14 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.5,
         "finish_effort": 1.0,
-        "video_bonus": 2.8,
+        "video_bonus": 4.0,
         "flags": [
           "left_with_energy",
+          "pace_disadv",
           "wide_trip"
         ],
         "excuse_level": 1,
-        "memo": "12/05 中山12R(3歳以上2勝クラス): 上がり2位(34.0秒)も6着・不発・7枠外回りロスも0.4秒差",
+        "memo": "12/05 中山12R(3歳以上2勝クラス): 上がり2位(34.0秒)も6着・不発・ドスロー(PCI:99.7)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -8436,9 +8819,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -8446,7 +8830,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 中山12R(3歳以上2勝クラス): 上がり3位(34.1秒)も11着・不発",
+    "memo": "12/05 中山12R(3歳以上2勝クラス): 上がり3位(34.1秒)も11着・不発・ドスロー(PCI:100.0)後方届かず",
     "recentEvents": [
       {
         "raceId": "202606050112",
@@ -8459,12 +8843,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/05 中山12R(3歳以上2勝クラス): 上がり3位(34.1秒)も11着・不発",
+        "memo": "12/05 中山12R(3歳以上2勝クラス): 上がり3位(34.1秒)も11着・不発・ドスロー(PCI:100.0)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -8596,9 +8981,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.5,
     "finish_effort": 1.0,
-    "video_bonus": 2.8,
+    "video_bonus": 4.0,
     "trouble_flags": [
       "left_with_energy",
+      "pace_disadv",
       "wide_trip"
     ],
     "excuse_level": 1,
@@ -8607,7 +8993,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり2位(34.1秒)も6着・不発・8枠外回りロスも0.3秒差",
+    "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり2位(34.1秒)も6着・不発・ドスロー(PCI:102.5)後方届かず",
     "recentEvents": [
       {
         "raceId": "202607040112",
@@ -8620,13 +9006,14 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.5,
         "finish_effort": 1.0,
-        "video_bonus": 2.8,
+        "video_bonus": 4.0,
         "flags": [
           "left_with_energy",
+          "pace_disadv",
           "wide_trip"
         ],
         "excuse_level": 1,
-        "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり2位(34.1秒)も6着・不発・8枠外回りロスも0.3秒差",
+        "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり2位(34.1秒)も6着・不発・ドスロー(PCI:102.5)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -8636,9 +9023,10 @@
   "ミスターマーボー": {
     "traffic_disadvantage": 0,
     "corner_radius": 1.5,
-    "finish_effort": 0.0,
-    "video_bonus": 1.3,
+    "finish_effort": 1.0,
+    "video_bonus": 3.1,
     "trouble_flags": [
+      "pace_disadv",
       "wide_trip"
     ],
     "excuse_level": 1,
@@ -8647,7 +9035,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 中京12R(3歳以上1勝クラス): 8枠外回りロスも0.4秒差",
+    "memo": "12/05 中京12R(3歳以上1勝クラス): ドスロー(PCI:100.7)後方届かず・8枠外回りロスも0.4秒差",
     "recentEvents": [
       {
         "raceId": "202607040112",
@@ -8659,13 +9047,14 @@
         "timeDiff": 0.4,
         "traffic_disadvantage": 0,
         "corner_radius": 1.5,
-        "finish_effort": 0.0,
-        "video_bonus": 1.3,
+        "finish_effort": 1.0,
+        "video_bonus": 3.1,
         "flags": [
+          "pace_disadv",
           "wide_trip"
         ],
         "excuse_level": 1,
-        "memo": "12/05 中京12R(3歳以上1勝クラス): 8枠外回りロスも0.4秒差",
+        "memo": "12/05 中京12R(3歳以上1勝クラス): ドスロー(PCI:100.7)後方届かず・8枠外回りロスも0.4秒差",
         "source": "auto_result"
       }
     ],
@@ -8676,9 +9065,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -8686,7 +9076,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり3位(34.2秒)も9着・不発",
+    "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり3位(34.2秒)も9着・不発・ドスロー(PCI:102.4)後方届かず",
     "recentEvents": [
       {
         "raceId": "202607040112",
@@ -8699,12 +9089,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり3位(34.2秒)も9着・不発",
+        "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり3位(34.2秒)も9着・不発・ドスロー(PCI:102.4)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -8715,9 +9106,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -8725,7 +9117,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり1位(34.0秒)も16着・不発",
+    "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり1位(34.0秒)も16着・不発・ドスロー(PCI:104.1)後方届かず",
     "recentEvents": [
       {
         "raceId": "202607040112",
@@ -8738,12 +9130,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり1位(34.0秒)も16着・不発",
+        "memo": "12/05 中京12R(3歳以上1勝クラス): 上がり1位(34.0秒)も16着・不発・ドスロー(PCI:104.1)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -8793,9 +9186,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -8803,7 +9197,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 阪神9R(3歳以上2勝クラス): 上がり2位(35.4秒)も4着・不発",
+    "memo": "12/05 阪神9R(3歳以上2勝クラス): 上がり2位(35.4秒)も4着・不発・ドスロー(PCI:104.2)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050109",
@@ -8816,12 +9210,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/05 阪神9R(3歳以上2勝クラス): 上がり2位(35.4秒)も4着・不発",
+        "memo": "12/05 阪神9R(3歳以上2勝クラス): 上がり2位(35.4秒)も4着・不発・ドスロー(PCI:104.2)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -8871,9 +9266,10 @@
     "traffic_disadvantage": 2,
     "corner_radius": 1.5,
     "finish_effort": 1.0,
-    "video_bonus": 3.5,
+    "video_bonus": 4.0,
     "trouble_flags": [
       "left_with_energy",
+      "pace_disadv",
       "wide_trip"
     ],
     "excuse_level": 2,
@@ -8884,7 +9280,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 阪神9R(3歳以上2勝クラス): 上がり最速(35.1秒)も7着・脚余し・7枠外回りロスも0.5秒差",
+    "memo": "12/05 阪神9R(3歳以上2勝クラス): 上がり最速(35.1秒)も7着・脚余し・ドスロー(PCI:106.3)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050109",
@@ -8897,13 +9293,14 @@
         "traffic_disadvantage": 2,
         "corner_radius": 1.5,
         "finish_effort": 1.0,
-        "video_bonus": 3.5,
+        "video_bonus": 4.0,
         "flags": [
           "left_with_energy",
+          "pace_disadv",
           "wide_trip"
         ],
         "excuse_level": 2,
-        "memo": "12/05 阪神9R(3歳以上2勝クラス): 上がり最速(35.1秒)も7着・脚余し・7枠外回りロスも0.5秒差",
+        "memo": "12/05 阪神9R(3歳以上2勝クラス): 上がり最速(35.1秒)も7着・脚余し・ドスロー(PCI:106.3)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -8952,9 +9349,10 @@
   "ロードデルレイ": {
     "traffic_disadvantage": 0,
     "corner_radius": 1.5,
-    "finish_effort": 0.0,
-    "video_bonus": 1.3,
+    "finish_effort": 1.0,
+    "video_bonus": 3.1,
     "trouble_flags": [
+      "pace_disadv",
       "wide_trip"
     ],
     "excuse_level": 1,
@@ -8963,7 +9361,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/05 阪神11R(鳴尾記念): 7枠外回りロスも0.5秒差",
+    "memo": "12/05 阪神11R(鳴尾記念): ドスロー(PCI:107.1)後方届かず・7枠外回りロスも0.5秒差",
     "recentEvents": [
       {
         "raceId": "202609050111",
@@ -8975,13 +9373,14 @@
         "timeDiff": 0.5,
         "traffic_disadvantage": 0,
         "corner_radius": 1.5,
-        "finish_effort": 0.0,
-        "video_bonus": 1.3,
+        "finish_effort": 1.0,
+        "video_bonus": 3.1,
         "flags": [
+          "pace_disadv",
           "wide_trip"
         ],
         "excuse_level": 1,
-        "memo": "12/05 阪神11R(鳴尾記念): 7枠外回りロスも0.5秒差",
+        "memo": "12/05 阪神11R(鳴尾記念): ドスロー(PCI:107.1)後方届かず・7枠外回りロスも0.5秒差",
         "source": "auto_result"
       }
     ],
@@ -9774,9 +10173,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -9784,7 +10184,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 中山10R(市川S): 上がり2位(37.5秒)も5着・不発",
+    "memo": "12/06 中山10R(市川S): 上がり2位(37.5秒)も5着・不発・ドスロー(PCI:99.6)後方届かず",
     "recentEvents": [
       {
         "raceId": "202606050210",
@@ -9797,12 +10197,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 中山10R(市川S): 上がり2位(37.5秒)も5着・不発",
+        "memo": "12/06 中山10R(市川S): 上がり2位(37.5秒)も5着・不発・ドスロー(PCI:99.6)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -9813,9 +10214,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -9823,7 +10225,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 中山10R(市川S): 上がり2位(37.5秒)も7着・不発",
+    "memo": "12/06 中山10R(市川S): 上がり2位(37.5秒)も7着・不発・ドスロー(PCI:100.0)後方届かず",
     "recentEvents": [
       {
         "raceId": "202606050210",
@@ -9836,12 +10238,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 中山10R(市川S): 上がり2位(37.5秒)も7着・不発",
+        "memo": "12/06 中山10R(市川S): 上がり2位(37.5秒)も7着・不発・ドスロー(PCI:100.0)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -9891,9 +10294,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -9901,7 +10305,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 中山11R(ラピスラズリS): 上がり3位(33.2秒)も14着・不発",
+    "memo": "12/06 中山11R(ラピスラズリS): 上がり3位(33.2秒)も14着・不発・ドスロー(PCI:103.9)後方届かず",
     "recentEvents": [
       {
         "raceId": "202606050211",
@@ -9914,12 +10318,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 中山11R(ラピスラズリS): 上がり3位(33.2秒)も14着・不発",
+        "memo": "12/06 中山11R(ラピスラズリS): 上がり3位(33.2秒)も14着・不発・ドスロー(PCI:103.9)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -9930,17 +10335,20 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 2.9,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "slow_start"
     ],
-    "excuse_level": 1,
-    "excuse_dates": [],
-    "slow_start_count": 0,
+    "excuse_level": 2,
+    "excuse_dates": [
+      "2026-12-06"
+    ],
+    "slow_start_count": 1,
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 中山12R(3歳以上1勝クラス): 上がり2位(38.7秒)も7着・不発",
+    "memo": "12/06 中山12R(3歳以上1勝クラス): 出遅れながら0.9秒差(7着)・上がり2位(38.7秒)も7着・不発",
     "recentEvents": [
       {
         "raceId": "202606050212",
@@ -9953,12 +10361,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 2.9,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "slow_start"
         ],
-        "excuse_level": 1,
-        "memo": "12/06 中山12R(3歳以上1勝クラス): 上がり2位(38.7秒)も7着・不発",
+        "excuse_level": 2,
+        "memo": "12/06 中山12R(3歳以上1勝クラス): 出遅れながら0.9秒差(7着)・上がり2位(38.7秒)も7着・不発",
         "source": "auto_result"
       }
     ],
@@ -9969,9 +10378,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -9979,7 +10389,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 中京9R(栄特別): 上がり2位(35.1秒)も4着・不発",
+    "memo": "12/06 中京9R(栄特別): 上がり2位(35.1秒)も4着・不発・ドスロー(PCI:106.1)後方届かず",
     "recentEvents": [
       {
         "raceId": "202607040209",
@@ -9992,12 +10402,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 中京9R(栄特別): 上がり2位(35.1秒)も4着・不発",
+        "memo": "12/06 中京9R(栄特別): 上がり2位(35.1秒)も4着・不発・ドスロー(PCI:106.1)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -10008,17 +10419,21 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 4.0,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv",
+      "slow_start"
     ],
-    "excuse_level": 1,
-    "excuse_dates": [],
-    "slow_start_count": 0,
+    "excuse_level": 2,
+    "excuse_dates": [
+      "2026-12-06"
+    ],
+    "slow_start_count": 1,
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 中京9R(栄特別): 上がり3位(35.2秒)も5着・不発",
+    "memo": "12/06 中京9R(栄特別): 出遅れながら0.2秒差(5着)・上がり3位(35.2秒)も5着・不発",
     "recentEvents": [
       {
         "raceId": "202607040209",
@@ -10031,12 +10446,14 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 4.0,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv",
+          "slow_start"
         ],
-        "excuse_level": 1,
-        "memo": "12/06 中京9R(栄特別): 上がり3位(35.2秒)も5着・不発",
+        "excuse_level": 2,
+        "memo": "12/06 中京9R(栄特別): 出遅れながら0.2秒差(5着)・上がり3位(35.2秒)も5着・不発",
         "source": "auto_result"
       }
     ],
@@ -10086,9 +10503,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -10096,7 +10514,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 中京9R(栄特別): 上がり2位(35.1秒)も7着・不発",
+    "memo": "12/06 中京9R(栄特別): 上がり2位(35.1秒)も7着・不発・ドスロー(PCI:106.3)後方届かず",
     "recentEvents": [
       {
         "raceId": "202607040209",
@@ -10109,12 +10527,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 中京9R(栄特別): 上がり2位(35.1秒)も7着・不発",
+        "memo": "12/06 中京9R(栄特別): 上がり2位(35.1秒)も7着・不発・ドスロー(PCI:106.3)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -10164,9 +10583,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -10174,7 +10594,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 中京12R(鳴海特別): 上がり1位(36.1秒)も5着・不発",
+    "memo": "12/06 中京12R(鳴海特別): 上がり1位(36.1秒)も5着・不発・ドスロー(PCI:98.3)後方届かず",
     "recentEvents": [
       {
         "raceId": "202607040212",
@@ -10187,12 +10607,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 中京12R(鳴海特別): 上がり1位(36.1秒)も5着・不発",
+        "memo": "12/06 中京12R(鳴海特別): 上がり1位(36.1秒)も5着・不発・ドスロー(PCI:98.3)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -10203,9 +10624,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -10213,7 +10635,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 中京12R(鳴海特別): 上がり1位(36.1秒)も7着・不発",
+    "memo": "12/06 中京12R(鳴海特別): 上がり1位(36.1秒)も7着・不発・ドスロー(PCI:98.5)後方届かず",
     "recentEvents": [
       {
         "raceId": "202607040212",
@@ -10226,12 +10648,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 中京12R(鳴海特別): 上がり1位(36.1秒)も7着・不発",
+        "memo": "12/06 中京12R(鳴海特別): 上がり1位(36.1秒)も7着・不発・ドスロー(PCI:98.5)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -10242,9 +10665,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -10252,7 +10676,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 阪神9R(豊中特別): 上がり2位(34.7秒)も4着・不発",
+    "memo": "12/06 阪神9R(豊中特別): 上がり2位(34.7秒)も4着・不発・ドスロー(PCI:103.0)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050209",
@@ -10265,12 +10689,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 阪神9R(豊中特別): 上がり2位(34.7秒)も4着・不発",
+        "memo": "12/06 阪神9R(豊中特別): 上がり2位(34.7秒)も4着・不発・ドスロー(PCI:103.0)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -10320,9 +10745,10 @@
     "traffic_disadvantage": 2,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 2.2,
+    "video_bonus": 4.0,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 2,
     "excuse_dates": [
@@ -10332,7 +10758,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 阪神10R(元町S): 上がり最速(33.8秒)も5着・脚余し",
+    "memo": "12/06 阪神10R(元町S): 上がり最速(33.8秒)も5着・脚余し・ドスロー(PCI:107.0)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050210",
@@ -10345,12 +10771,13 @@
         "traffic_disadvantage": 2,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 2.2,
+        "video_bonus": 4.0,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 2,
-        "memo": "12/06 阪神10R(元町S): 上がり最速(33.8秒)も5着・脚余し",
+        "memo": "12/06 阪神10R(元町S): 上がり最速(33.8秒)も5着・脚余し・ドスロー(PCI:107.0)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -10400,9 +10827,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -10410,7 +10838,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 阪神11R(りんくうS): 上がり2位(34.6秒)も8着・不発",
+    "memo": "12/06 阪神11R(りんくうS): 上がり2位(34.6秒)も8着・不発・ドスロー(PCI:101.7)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050211",
@@ -10423,12 +10851,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 阪神11R(りんくうS): 上がり2位(34.6秒)も8着・不発",
+        "memo": "12/06 阪神11R(りんくうS): 上がり2位(34.6秒)も8着・不発・ドスロー(PCI:101.7)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -10439,9 +10868,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -10449,7 +10879,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 阪神12R(3歳以上2勝クラス): 上がり2位(33.6秒)も6着・不発",
+    "memo": "12/06 阪神12R(3歳以上2勝クラス): 上がり2位(33.6秒)も6着・不発・ドスロー(PCI:106.5)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050212",
@@ -10462,12 +10892,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 阪神12R(3歳以上2勝クラス): 上がり2位(33.6秒)も6着・不発",
+        "memo": "12/06 阪神12R(3歳以上2勝クラス): 上がり2位(33.6秒)も6着・不発・ドスロー(PCI:106.5)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -10517,9 +10948,10 @@
     "traffic_disadvantage": 1,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 1.5,
+    "video_bonus": 3.3,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 1,
     "excuse_dates": [],
@@ -10527,7 +10959,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 阪神12R(3歳以上2勝クラス): 上がり3位(33.8秒)も8着・不発",
+    "memo": "12/06 阪神12R(3歳以上2勝クラス): 上がり3位(33.8秒)も8着・不発・ドスロー(PCI:105.8)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050212",
@@ -10540,12 +10972,13 @@
         "traffic_disadvantage": 1,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 1.5,
+        "video_bonus": 3.3,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 1,
-        "memo": "12/06 阪神12R(3歳以上2勝クラス): 上がり3位(33.8秒)も8着・不発",
+        "memo": "12/06 阪神12R(3歳以上2勝クラス): 上がり3位(33.8秒)も8着・不発・ドスロー(PCI:105.8)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -10556,9 +10989,10 @@
     "traffic_disadvantage": 2,
     "corner_radius": 1.0,
     "finish_effort": 1.0,
-    "video_bonus": 2.2,
+    "video_bonus": 4.0,
     "trouble_flags": [
-      "left_with_energy"
+      "left_with_energy",
+      "pace_disadv"
     ],
     "excuse_level": 2,
     "excuse_dates": [
@@ -10568,7 +11002,7 @@
     "good_start_count": 0,
     "blocked_in_straight": false,
     "interference": false,
-    "memo": "12/06 阪神12R(3歳以上2勝クラス): 上がり最速(33.5秒)も10着・脚余し",
+    "memo": "12/06 阪神12R(3歳以上2勝クラス): 上がり最速(33.5秒)も10着・脚余し・ドスロー(PCI:107.5)後方届かず",
     "recentEvents": [
       {
         "raceId": "202609050212",
@@ -10581,12 +11015,13 @@
         "traffic_disadvantage": 2,
         "corner_radius": 1.0,
         "finish_effort": 1.0,
-        "video_bonus": 2.2,
+        "video_bonus": 4.0,
         "flags": [
-          "left_with_energy"
+          "left_with_energy",
+          "pace_disadv"
         ],
         "excuse_level": 2,
-        "memo": "12/06 阪神12R(3歳以上2勝クラス): 上がり最速(33.5秒)も10着・脚余し",
+        "memo": "12/06 阪神12R(3歳以上2勝クラス): 上がり最速(33.5秒)も10着・脚余し・ドスロー(PCI:107.5)後方届かず",
         "source": "auto_result"
       }
     ],
@@ -10626,6 +11061,1568 @@
         ],
         "excuse_level": 1,
         "memo": "12/05 中京10R(中京日経賞): ドスロー(PCI:102.7)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "リアライズグリント": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中山10R(市川S): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202606050210",
+        "date": "2026-12-06",
+        "venue": "中山",
+        "rNum": 10,
+        "raceName": "市川S",
+        "rank": 2,
+        "timeDiff": 0.3,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/06 中山10R(市川S): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "リフレックス": {
+    "traffic_disadvantage": 2,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 2.0,
+    "trouble_flags": [
+      "blocked_in_straight"
+    ],
+    "excuse_level": 2,
+    "excuse_dates": [
+      "2026-12-06"
+    ],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": true,
+    "interference": false,
+    "memo": "12/06 中山10R(市川S): 内馬群で進路窮屈・脚余し(4着/0.5秒差)",
+    "recentEvents": [
+      {
+        "raceId": "202606050210",
+        "date": "2026-12-06",
+        "venue": "中山",
+        "rNum": 10,
+        "raceName": "市川S",
+        "rank": 4,
+        "timeDiff": 0.5,
+        "traffic_disadvantage": 2,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 2.0,
+        "flags": [
+          "blocked_in_straight"
+        ],
+        "excuse_level": 2,
+        "memo": "12/06 中山10R(市川S): 内馬群で進路窮屈・脚余し(4着/0.5秒差)",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "ヒシアイラ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中山11R(ラピスラズリS): ドスロー(PCI:102.4)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202606050211",
+        "date": "2026-12-06",
+        "venue": "中山",
+        "rNum": 11,
+        "raceName": "ラピスラズリS",
+        "rank": 9,
+        "timeDiff": 0.6,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 中山11R(ラピスラズリS): ドスロー(PCI:102.4)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "ブラックチャリス": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中山11R(ラピスラズリS): ドスロー(PCI:103.3)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202606050211",
+        "date": "2026-12-06",
+        "venue": "中山",
+        "rNum": 11,
+        "raceName": "ラピスラズリS",
+        "rank": 11,
+        "timeDiff": 0.7,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 中山11R(ラピスラズリS): ドスロー(PCI:103.3)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "ロードフロリゼル": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中山12R(3歳以上1勝クラス): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202606050212",
+        "date": "2026-12-06",
+        "venue": "中山",
+        "rNum": 12,
+        "raceName": "3歳以上1勝クラス",
+        "rank": 3,
+        "timeDiff": 0.3,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/06 中山12R(3歳以上1勝クラス): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "ランスノーブル": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中山12R(3歳以上1勝クラス): ドスロー(PCI:95.8)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202606050212",
+        "date": "2026-12-06",
+        "venue": "中山",
+        "rNum": 12,
+        "raceName": "3歳以上1勝クラス",
+        "rank": 4,
+        "timeDiff": 0.7,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 中山12R(3歳以上1勝クラス): ドスロー(PCI:95.8)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "モンスターラッシュ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中山12R(3歳以上1勝クラス): ドスロー(PCI:95.5)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202606050212",
+        "date": "2026-12-06",
+        "venue": "中山",
+        "rNum": 12,
+        "raceName": "3歳以上1勝クラス",
+        "rank": 5,
+        "timeDiff": 0.8,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 中山12R(3歳以上1勝クラス): ドスロー(PCI:95.5)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "ゴールドアクセス": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中京9R(栄特別): ドスロー(PCI:104.4)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202607040209",
+        "date": "2026-12-06",
+        "venue": "中京",
+        "rNum": 9,
+        "raceName": "栄特別",
+        "rank": 9,
+        "timeDiff": 0.5,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 中京9R(栄特別): ドスロー(PCI:104.4)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "アンダーザライト": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中京10R(志摩特別): ドスロー(PCI:104.5)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202607040210",
+        "date": "2026-12-06",
+        "venue": "中京",
+        "rNum": 10,
+        "raceName": "志摩特別",
+        "rank": 5,
+        "timeDiff": 0.6,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 中京10R(志摩特別): ドスロー(PCI:104.5)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "パイロマンサー": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中京11R(チャンピオンズC): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202607040211",
+        "date": "2026-12-06",
+        "venue": "中京",
+        "rNum": 11,
+        "raceName": "チャンピオンズC",
+        "rank": 3,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/06 中京11R(チャンピオンズC): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "シルバーレシオ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中京11R(チャンピオンズC): ドスロー(PCI:103.2)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202607040211",
+        "date": "2026-12-06",
+        "venue": "中京",
+        "rNum": 11,
+        "raceName": "チャンピオンズC",
+        "rank": 6,
+        "timeDiff": 0.6,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 中京11R(チャンピオンズC): ドスロー(PCI:103.2)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "ドンインザムード": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 中京11R(チャンピオンズC): ドスロー(PCI:103.5)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202607040211",
+        "date": "2026-12-06",
+        "venue": "中京",
+        "rNum": 11,
+        "raceName": "チャンピオンズC",
+        "rank": 7,
+        "timeDiff": 0.8,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 中京11R(チャンピオンズC): ドスロー(PCI:103.5)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "グレーヌドジョワ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 阪神9R(豊中特別): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202609050209",
+        "date": "2026-12-06",
+        "venue": "阪神",
+        "rNum": 9,
+        "raceName": "豊中特別",
+        "rank": 1,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/06 阪神9R(豊中特別): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "ユメハハテシナク": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 阪神9R(豊中特別): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202609050209",
+        "date": "2026-12-06",
+        "venue": "阪神",
+        "rNum": 9,
+        "raceName": "豊中特別",
+        "rank": 2,
+        "timeDiff": 0.1,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/06 阪神9R(豊中特別): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "ドンレパルス": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 阪神11R(りんくうS): ドスロー(PCI:97.5)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202609050211",
+        "date": "2026-12-06",
+        "venue": "阪神",
+        "rNum": 11,
+        "raceName": "りんくうS",
+        "rank": 7,
+        "timeDiff": 0.7,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 阪神11R(りんくうS): ドスロー(PCI:97.5)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "タナスーペルノーバ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 阪神12R(3歳以上2勝クラス): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202609050212",
+        "date": "2026-12-06",
+        "venue": "阪神",
+        "rNum": 12,
+        "raceName": "3歳以上2勝クラス",
+        "rank": 2,
+        "timeDiff": 0.1,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/06 阪神12R(3歳以上2勝クラス): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "ハルオーブ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 阪神12R(3歳以上2勝クラス): ドスロー(PCI:104.2)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202609050212",
+        "date": "2026-12-06",
+        "venue": "阪神",
+        "rNum": 12,
+        "raceName": "3歳以上2勝クラス",
+        "rank": 14,
+        "timeDiff": 0.5,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 阪神12R(3歳以上2勝クラス): ドスロー(PCI:104.2)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "エイヨーアメジスト": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/06 阪神12R(3歳以上2勝クラス): ドスロー(PCI:102.5)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202609050212",
+        "date": "2026-12-06",
+        "venue": "阪神",
+        "rNum": 12,
+        "raceName": "3歳以上2勝クラス",
+        "rank": 15,
+        "timeDiff": 0.7,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/06 阪神12R(3歳以上2勝クラス): ドスロー(PCI:102.5)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-06"
+  },
+  "ホウオウワールド": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中山9R(葉牡丹賞): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202606050109",
+        "date": "2026-12-05",
+        "venue": "中山",
+        "rNum": 9,
+        "raceName": "葉牡丹賞",
+        "rank": 1,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/05 中山9R(葉牡丹賞): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "ミスターキャンベラ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中山10R(鹿島特別): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202606050110",
+        "date": "2026-12-05",
+        "venue": "中山",
+        "rNum": 10,
+        "raceName": "鹿島特別",
+        "rank": 1,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/05 中山10R(鹿島特別): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "レザンノワール": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中山12R(3歳以上2勝クラス): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202606050112",
+        "date": "2026-12-05",
+        "venue": "中山",
+        "rNum": 12,
+        "raceName": "3歳以上2勝クラス",
+        "rank": 1,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/05 中山12R(3歳以上2勝クラス): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "マキシマムドライブ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中山12R(3歳以上2勝クラス): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202606050112",
+        "date": "2026-12-05",
+        "venue": "中山",
+        "rNum": 12,
+        "raceName": "3歳以上2勝クラス",
+        "rank": 2,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/05 中山12R(3歳以上2勝クラス): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "ヴィヴァクラウン": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中山12R(3歳以上2勝クラス): ドスロー(PCI:98.0)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202606050112",
+        "date": "2026-12-05",
+        "venue": "中山",
+        "rNum": 12,
+        "raceName": "3歳以上2勝クラス",
+        "rank": 10,
+        "timeDiff": 0.6,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 中山12R(3歳以上2勝クラス): ドスロー(PCI:98.0)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "ラヴアンドライク": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中京10R(中京日経賞): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202607040110",
+        "date": "2026-12-05",
+        "venue": "中京",
+        "rNum": 10,
+        "raceName": "中京日経賞",
+        "rank": 1,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/05 中京10R(中京日経賞): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "グローリーリンク": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中京11R(飛騨S): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202607040111",
+        "date": "2026-12-05",
+        "venue": "中京",
+        "rNum": 11,
+        "raceName": "飛騨S",
+        "rank": 1,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/05 中京11R(飛騨S): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "ヴォーカライズ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中京11R(飛騨S): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202607040111",
+        "date": "2026-12-05",
+        "venue": "中京",
+        "rNum": 11,
+        "raceName": "飛騨S",
+        "rank": 3,
+        "timeDiff": 0.2,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/05 中京11R(飛騨S): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "ウォーターガーベラ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中京11R(飛騨S): ドスロー(PCI:110.0)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202607040111",
+        "date": "2026-12-05",
+        "venue": "中京",
+        "rNum": 11,
+        "raceName": "飛騨S",
+        "rank": 11,
+        "timeDiff": 0.8,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 中京11R(飛騨S): ドスロー(PCI:110.0)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "ビップディラン": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中京11R(飛騨S): ドスロー(PCI:109.0)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202607040111",
+        "date": "2026-12-05",
+        "venue": "中京",
+        "rNum": 11,
+        "raceName": "飛騨S",
+        "rank": 12,
+        "timeDiff": 0.8,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 中京11R(飛騨S): ドスロー(PCI:109.0)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "ホーリーステップ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中京12R(3歳以上1勝クラス): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202607040112",
+        "date": "2026-12-05",
+        "venue": "中京",
+        "rNum": 12,
+        "raceName": "3歳以上1勝クラス",
+        "rank": 3,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/05 中京12R(3歳以上1勝クラス): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "エグジスタンス": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中京12R(3歳以上1勝クラス): ドスロー(PCI:100.9)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202607040112",
+        "date": "2026-12-05",
+        "venue": "中京",
+        "rNum": 12,
+        "raceName": "3歳以上1勝クラス",
+        "rank": 5,
+        "timeDiff": 0.3,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 中京12R(3歳以上1勝クラス): ドスロー(PCI:100.9)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "エナジーショット": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中京12R(3歳以上1勝クラス): ドスロー(PCI:101.4)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202607040112",
+        "date": "2026-12-05",
+        "venue": "中京",
+        "rNum": 12,
+        "raceName": "3歳以上1勝クラス",
+        "rank": 10,
+        "timeDiff": 0.5,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 中京12R(3歳以上1勝クラス): ドスロー(PCI:101.4)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "サリュエ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中京12R(3歳以上1勝クラス): ドスロー(PCI:101.9)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202607040112",
+        "date": "2026-12-05",
+        "venue": "中京",
+        "rNum": 12,
+        "raceName": "3歳以上1勝クラス",
+        "rank": 11,
+        "timeDiff": 0.5,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 中京12R(3歳以上1勝クラス): ドスロー(PCI:101.9)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "スペードギニー": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 中京12R(3歳以上1勝クラス): ドスロー(PCI:102.0)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202607040112",
+        "date": "2026-12-05",
+        "venue": "中京",
+        "rNum": 12,
+        "raceName": "3歳以上1勝クラス",
+        "rank": 17,
+        "timeDiff": 0.8,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 中京12R(3歳以上1勝クラス): ドスロー(PCI:102.0)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "ヨシノヤッタルデー": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 阪神9R(3歳以上2勝クラス): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202609050109",
+        "date": "2026-12-05",
+        "venue": "阪神",
+        "rNum": 9,
+        "raceName": "3歳以上2勝クラス",
+        "rank": 2,
+        "timeDiff": 0.1,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/05 阪神9R(3歳以上2勝クラス): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "レッドスティンガー": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 阪神9R(3歳以上2勝クラス): ドスロー(PCI:100.6)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202609050109",
+        "date": "2026-12-05",
+        "venue": "阪神",
+        "rNum": 9,
+        "raceName": "3歳以上2勝クラス",
+        "rank": 6,
+        "timeDiff": 0.5,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 阪神9R(3歳以上2勝クラス): ドスロー(PCI:100.6)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "ベンダバール": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 阪神9R(3歳以上2勝クラス): ドスロー(PCI:102.2)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202609050109",
+        "date": "2026-12-05",
+        "venue": "阪神",
+        "rNum": 9,
+        "raceName": "3歳以上2勝クラス",
+        "rank": 9,
+        "timeDiff": 0.7,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 阪神9R(3歳以上2勝クラス): ドスロー(PCI:102.2)後方届かず",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "メイショウバルク": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 阪神10R(妙見山S): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202609050110",
+        "date": "2026-12-05",
+        "venue": "阪神",
+        "rNum": 10,
+        "raceName": "妙見山S",
+        "rank": 1,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/05 阪神10R(妙見山S): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "レディネス": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 阪神11R(鳴尾記念): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202609050111",
+        "date": "2026-12-05",
+        "venue": "阪神",
+        "rNum": 11,
+        "raceName": "鳴尾記念",
+        "rank": 1,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/05 阪神11R(鳴尾記念): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "ホウオウビスケッツ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 0.0,
+    "video_bonus": 0.0,
+    "trouble_flags": [
+      "good_start"
+    ],
+    "excuse_level": 0,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 1,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 阪神11R(鳴尾記念): 好スタートで先行安定",
+    "recentEvents": [
+      {
+        "raceId": "202609050111",
+        "date": "2026-12-05",
+        "venue": "阪神",
+        "rNum": 11,
+        "raceName": "鳴尾記念",
+        "rank": 2,
+        "timeDiff": 0.0,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 0.0,
+        "video_bonus": 0.0,
+        "flags": [
+          "good_start"
+        ],
+        "excuse_level": 0,
+        "memo": "12/05 阪神11R(鳴尾記念): 好スタートで先行安定",
+        "source": "auto_result"
+      }
+    ],
+    "source": "auto_result",
+    "updated_at": "2026-12-05"
+  },
+  "レイワノキセキ": {
+    "traffic_disadvantage": 0,
+    "corner_radius": 1.0,
+    "finish_effort": 1.0,
+    "video_bonus": 1.8,
+    "trouble_flags": [
+      "pace_disadv"
+    ],
+    "excuse_level": 1,
+    "excuse_dates": [],
+    "slow_start_count": 0,
+    "good_start_count": 0,
+    "blocked_in_straight": false,
+    "interference": false,
+    "memo": "12/05 阪神12R(3歳以上1勝クラス): ドスロー(PCI:105.0)後方届かず",
+    "recentEvents": [
+      {
+        "raceId": "202609050112",
+        "date": "2026-12-05",
+        "venue": "阪神",
+        "rNum": 12,
+        "raceName": "3歳以上1勝クラス",
+        "rank": 6,
+        "timeDiff": 0.7,
+        "traffic_disadvantage": 0,
+        "corner_radius": 1.0,
+        "finish_effort": 1.0,
+        "video_bonus": 1.8,
+        "flags": [
+          "pace_disadv"
+        ],
+        "excuse_level": 1,
+        "memo": "12/05 阪神12R(3歳以上1勝クラス): ドスロー(PCI:105.0)後方届かず",
         "source": "auto_result"
       }
     ],
