@@ -37,7 +37,7 @@ DEFAULT_MODEL_WEIGHTS = {
 }
 
 # 購入対象の最低信頼度スコア
-MIN_BUY_SCORE_LATE = 85    # 9〜12R: Aランク85点以上（85〜95点）
+MIN_BUY_SCORE_LATE = 85    # 9〜12R: A+ランク85点以上（85〜95点：馬単対象）
 MIN_BUY_SCORE_EARLY = 90   # 1〜8R:  Sランク（90点以上）のみ表示＆購入対象
 
 # トップ騎手軽補正用リスト
@@ -638,7 +638,6 @@ def calc_axis_stability_score(h, feat=None, race_class_base=68.0):
         is_top3 = (rk <= 3)
         is_close = (has_mg and mg_pos <= 0.5) or ((not has_mg) and rk <= 3)
         is_top5 = (has_mg and mg_pos <= 0.7) or ((not has_mg) and rk <= 5)
-        is_blowout = (has_mg and mg_pos >= 1.0) or ((not has_mg) and rk >= 10)
 
         if is_top3:
             top3_cnt += 1
@@ -746,7 +745,7 @@ def calc_axis_stability_score(h, feat=None, race_class_base=68.0):
 
 
 def save_predictions_archive(schedule_days, path=PREDICTIONS_ARCHIVE_PATH):
-    """答え合わせ（scripts/update_stats.py）用に予想スナップショット（信頼度・安定度付き）を軽量アーカイブへ保存"""
+    """答え合わせ（scripts/update_stats.py / calibrate_weights.py）用に予想スナップショットを軽量アーカイブへ保存"""
     existing = []
     if os.path.exists(path):
         try:
@@ -847,7 +846,6 @@ def restore_historical_json_from_git():
 def restore_last_valid_today_from_git():
     today_code = datetime.datetime.now(JST).strftime("%Y%m%d")
 
-    # 1) まず手元の today.json が本日以前の確定済みデータならそれをそのまま維持
     for target_file in ("data/today.json", "today.json"):
         if os.path.exists(target_file):
             try:
@@ -861,7 +859,6 @@ def restore_last_valid_today_from_git():
             except Exception:
                 pass
 
-    # 2) 過去コミットから本日以前の確定済みデータを探す
     for target_file in ("data/today.json", "today.json"):
         try:
             commits = subprocess.check_output(
@@ -1683,7 +1680,7 @@ def calc_axis_checklist_adj(
         elif not steep_tried and not any(bool(r.get("isOverseas")) for r in past_runs):
             adj -= 0.35
 
-    # トップ騎手・ハンデ斤量の軽補正（3連複の実力評価を邪魔しない控えめ幅）
+    # トップ騎手・ハンデ斤量の軽補正
     if any(k in jockey for k in TOP_JOCKEYS_S):
         adj += 0.55
         tags_plus.append("トップ騎手騎乗")
@@ -2144,6 +2141,7 @@ def simulate_race_monte_carlo(race_data, n_trials=1000, horse_features=None):
 def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name="", is_axis_aligned=False, is_axis_misaligned=False):
     """
     オッズ（人気）に一切頼らず、『◎本命＋相手○▲の上位3頭の実力断層』＋『能力1位×近5走安定度1位の一致ゲート』で信頼度を厳格判定する。
+    ・90点以上（Sランク：馬単1頭軸マルチ）と 85〜89点（A+ランク：馬単4頭BOX）を正しく切り分ける。
     """
     if not ranked:
         return "E", 10
@@ -2243,7 +2241,7 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""
         and not any(k in r_txt for k in ("新馬", "未勝利"))
     )
     if not can_be_90plus:
-        score = min(score, 84.0)
+        score = min(score, 89.0)
 
     can_be_85plus = (
         place_r1 >= 56.0
@@ -2253,7 +2251,7 @@ def calc_honest_confidence(horses, ranked, pace_pct, is_upset_race, race_name=""
         and axis_stab_1 >= 5.0
     )
     if not can_be_85plus:
-        score = min(score, 83.0)
+        score = min(score, 84.0)
 
     final_score = int(round(min(95.0, max(10.0, score))))
 
@@ -2732,40 +2730,53 @@ def evaluate_and_build_1000yen_strategy(race_data, horse_features=None, model_we
         extra_buy_reason = (
             f"🔥【追加購入推奨・ジェミ特選】信頼度S({conf_score}点)の絶対的自信レース！"
             f"基準馬{bench['name']}(100)比で絶対能力指数{honmei['indexScore']}・近5走安定度{honmei_stab}の◎{h1}番{honmei['name']}が"
-            f"能力×安定度とも最上位で、通常予算(1,000円)に加えての追加購入をおすすめします。"
+            f"能力×安定度とも最上位で、馬単1頭軸マルチ(12点/1,200円)に加えての追加購入をおすすめします。"
         )
 
     h1_stretch = honmei.get("stretchTag", "直線標準")
     h1_stab_tag = honmei.get("axisStabilityTag", "安定度標準")
     bench_desc = f"基準馬{bench['name']}(100)対比で絶対能力指数{honmei['indexScore']}"
 
-    # 3連複のみ（5頭BOX／1頭軸の2パターン・10点1,000円固定・オッズ完全非依存）
-    # 相手候補の優先順位：○, ▲, ☆(特注), △1, △2, その他純粋実力上位
+    # 3段階・上限12点（1,200円）買い目ロジック（オッズ完全非依存）
+    # 相手候補の優先順位：○, ▲, ☆(特注), △1, △2, △3, その他純粋実力上位
     all_real_ranked = [x["num"] for x in ranked if x["num"] != h1]
     partner_pool = _uniq([x for x in ([h2, h3, hs] + himo_nums + all_real_ranked) if x != h1])
 
-    # 信頼度85点以上を「本命信頼レース（1頭軸流し）」、84点以下を「5頭BOX」に統一
-    use_single_axis = (conf_score >= 85)
-
-    if use_single_axis and len(partner_pool) >= 5:
-        axis_opps = partner_pool[:5]
-        strategy_name = "3連複1頭軸流し（相手5頭・10点）"
-        ai_buy = f"【三連複1頭軸】{h1} - {', '.join(str(x) for x in axis_opps)} (10点/各100円) [計10点/1,000円]"
-        total_yen = 1000
+    if conf_score >= 90 and len(partner_pool) >= 4:
+        # Sランク（90点以上）：馬単1頭軸マルチ（相手最大6頭＝計7頭カバー・12点/1,200円）
+        multi_opps = partner_pool[:6]
+        pts = len(multi_opps) * 2
+        total_yen = pts * 100
+        strategy_name = f"馬単1頭軸マルチ（相手{len(multi_opps)}頭・{pts}点）"
+        ai_buy = f"【馬単1頭軸マルチ】{h1} ⇔ {', '.join(str(x) for x in multi_opps)} ({pts}点/各100円) [計{pts}点/{total_yen:,}円]"
         comment = (
             f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
-            f"信頼度{conf_rank}({conf_score}点)の本命信頼レース！{bench_desc}・{h1_stab_tag}・勢い({h1_stretch})が光る◎{h1}番{honmei['name']}({honmei['style']})を不動の軸に指名。"
-            f"オッズに左右されない純粋実力上位の相手5頭({', '.join(f'{x}番' for x in axis_opps)})への【3連複1頭軸流し(10点)】で的中率と回収率の両立を狙う。"
+            f"信頼度S({conf_score}点)の絶対軸レース！{bench_desc}・{h1_stab_tag}・勢い({h1_stretch})が抜ける◎{h1}番{honmei['name']}({honmei['style']})を不動の軸に指名。"
+            f"オッズに左右されない純粋実力上位の相手{len(multi_opps)}頭({', '.join(f'{x}番' for x in multi_opps)})への【馬単1頭軸マルチ({pts}点/計{len(multi_opps)+1}頭カバー)】で裏目やヒモ荒れまで高効率に射抜く。"
+        )
+    elif conf_score >= 85 and len(partner_pool) >= 3:
+        # A+ランク（85〜89点）：馬単4頭BOX（上位4頭・12点/1,200円）
+        box4 = _uniq([h1] + partner_pool)[:4]
+        pts = len(box4) * (len(box4) - 1)
+        total_yen = pts * 100
+        strategy_name = f"馬単{len(box4)}頭BOX（{pts}点）"
+        ai_buy = f"【馬単{len(box4)}頭BOX】{', '.join(str(x) for x in box4)} ({pts}点/各100円) [計{pts}点/{total_yen:,}円]"
+        comment = (
+            f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
+            f"信頼度A+({conf_score}点)の上位拮抗戦！{bench_desc}・{h1_stab_tag}の◎{h1}番{honmei['name']}({honmei['style']})を筆頭に、"
+            f"実力上位{len(box4)}頭({', '.join(f'{x}番' for x in box4)})の【馬単{len(box4)}頭BOX({pts}点)】で3着の紛れを切り離しつつ、人気薄の1着裏目まで高配当を狙う。"
         )
     else:
+        # 84点以下：3連複5頭BOX（上位5頭・10点/1,000円）
         box5 = _uniq([h1] + partner_pool)[:5]
-        strategy_name = "3連複5頭BOX（10点）"
-        ai_buy = f"【三連複BOX】{', '.join(str(x) for x in box5)} (10点/各100円) [計10点/1,000円]"
-        total_yen = 1000
+        pts = math.comb(len(box5), 3) if len(box5) >= 3 else 1
+        total_yen = pts * 100
+        strategy_name = f"3連複{len(box5)}頭BOX（{pts}点）"
+        ai_buy = f"【三連複BOX】{', '.join(str(x) for x in box5)} ({pts}点/各100円) [計{pts}点/{total_yen:,}円]"
         comment = (
             f"舞台は【{course_profile_label} / {pace_label} / {sim_summary}】。"
             f"{bench_desc}・{h1_stab_tag}の◎{h1}番{honmei['name']}({honmei['style']})を中心に、"
-            f"オッズ非依存の純粋実力上位5頭({', '.join(f'{x}番' for x in box5)})の【3連複5頭BOX(10点)】でタテ目や波乱決着も逃さず拾う。"
+            f"オッズ非依存の純粋実力上位{len(box5)}頭({', '.join(f'{x}番' for x in box5)})の【3連複{len(box5)}頭BOX({pts}点)】でタテ目や波乱決着も逃さず拾う。"
         )
 
     if axis_promoted_by_stability:
@@ -2932,7 +2943,7 @@ def build_win5_prediction(races, all_win5_sets=None, jra_win5_targets=None):
 
 
 def main():
-    print("🚀 ジェミ予想 AI Predictor 完全実力評価版（着差ベース・昇級精密化・オッズ非依存3連複統一）を開始します...")
+    print("🚀 ジェミ予想 AI Predictor 完全実力評価版（着差ベース・昇級精密化・馬単12点＆3連複10点3段階戦略）を開始します...")
     stats_obj = build_complete_stats()
     horse_features = load_horse_features()
     model_weights, venue_bias = load_model_weights()
@@ -2974,6 +2985,7 @@ def main():
             display_day_races.sort(key=lambda x: (venue_order.get(x.get("venue"), 99), x.get("rNum", 99)))
 
             buy_target_cnt = sum(1 for r in display_day_races if r.get("isBuyTarget"))
+            buy_target_budget = sum(int(r.get("budget", 1200)) for r in display_day_races if r.get("isBuyTarget"))
             b_plus_cnt = sum(1 for r in display_day_races if r.get("confidenceScore", 0) >= 55)
             early_s_cnt = sum(1 for r in display_day_races if r.get("isEarlyPick"))
 
@@ -2981,7 +2993,7 @@ def main():
                 if "topPicks" in r:
                     del r["topPicks"]
 
-            print(f"  -> {t_date_disp}: 全{len(all_day_races)}R解析 → 表示{len(display_day_races)}R (購入対象 {buy_target_cnt}R / うち1〜8R特選S {early_s_cnt}R)")
+            print(f"  -> {t_date_disp}: 全{len(all_day_races)}R解析 → 表示{len(display_day_races)}R (購入対象 {buy_target_cnt}R / 計{buy_target_budget:,}円 / うち1〜8R特選S {early_s_cnt}R)")
 
             schedule_days.append({
                 "date": d_str,
@@ -2991,6 +3003,7 @@ def main():
                 "displayCount": len(display_day_races),
                 "aPlusCount": buy_target_cnt,
                 "buyTargetCount": buy_target_cnt,
+                "totalBudget": buy_target_budget,
                 "bPlusCount": b_plus_cnt,
                 "earlyPickCount": early_s_cnt,
                 "minConfidenceScoreLate": MIN_BUY_SCORE_LATE,
@@ -3008,6 +3021,7 @@ def main():
         win5_data = primary_day["win5"]
         analyzed_out = primary_day.get("analyzedCount", len(races_out))
         buy_target_out = primary_day.get("buyTargetCount", 0)
+        total_budget_out = primary_day.get("totalBudget", buy_target_out * 1200)
         b_plus_out = primary_day.get("bPlusCount", 0)
     else:
         print("⏳ 枠順確定待ち（金曜午前更新）のため、前開催分の確定データを維持します。")
@@ -3020,6 +3034,7 @@ def main():
             schedule_days = prev_valid.get("scheduleDays", [])
             analyzed_out = prev_valid.get("analyzedCount", len(races_out))
             buy_target_out = prev_valid.get("buyTargetCount", 0)
+            total_budget_out = prev_valid.get("totalBudget", buy_target_out * 1200)
             b_plus_out = prev_valid.get("bPlusCount", 0)
         else:
             target_date_display = "枠順確定待ち（金曜午前更新）"
@@ -3027,14 +3042,15 @@ def main():
             win5_data = {}
             analyzed_out = 0
             buy_target_out = 0
+            total_budget_out = 0
             b_plus_out = 0
 
     now_str = datetime.datetime.now(JST).strftime("%Y-%m-%d %H:%M")
     final_json = {
         "targetDate": target_date_display,
         "updatedAt": now_str,
-        "budgetPerRace": 1000,
-        "totalBudget": buy_target_out * 1000,
+        "budgetPerRace": 1200,
+        "totalBudget": total_budget_out,
         "analyzedCount": analyzed_out,
         "displayCount": len(races_out),
         "aPlusCount": buy_target_out,
@@ -3069,7 +3085,7 @@ def main():
         with open(path, "w", encoding="utf-8") as f:
             json.dump(final_json, f, ensure_ascii=False, indent=2)
 
-    print(f"✅ 完了！ {len(schedule_days)}日分 / 表示{len(races_out)}レース（うち購入対象 {buy_target_out}レース）を出力しました。")
+    print(f"✅ 完了！ {len(schedule_days)}日分 / 表示{len(races_out)}レース（うち購入対象 {buy_target_out}レース / 合計予算 {total_budget_out:,}円）を出力しました。")
 
 
 if __name__ == "__main__":
