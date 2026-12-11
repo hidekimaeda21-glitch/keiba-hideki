@@ -672,15 +672,15 @@
     "raceName": "10R 赤穂特別 (ダ2000m)",
     "shortRaceName": "赤穂特別",
     "course": "ダ2000m",
-    "baba": "良",
+    "baba": "稍",
     "weather": "晴",
     "paceLabel": "平均ミドルペース",
-    "confidence": "C",
-    "confidenceScore": 44,
-    "isAxisAligned": false,
+    "confidence": "B",
+    "confidenceScore": 61,
+    "isAxisAligned": true,
     "axisPromotedByStability": false,
     "isBuyTarget": false,
-    "aiBuy": "【三連複BOX】3, 7, 8, 1, 4 (10点/各100円) [計10点/1,000円]",
+    "aiBuy": "【三連複BOX】7, 3, 8, 1, 4 (10点/各100円) [計10点/1,000円]",
     "budget": 1000,
     "horses": [
       {
@@ -714,8 +714,8 @@
       {
         "num": 3,
         "name": "クロノスバレット",
-        "mark": "◎",
-        "markJemi": "◎",
+        "mark": "○",
+        "markJemi": "○",
         "waku": 3,
         "style": "差し",
         "absIndex": 68.9,
@@ -770,8 +770,8 @@
       {
         "num": 7,
         "name": "セイントホース",
-        "mark": "○",
-        "markJemi": "○",
+        "mark": "◎",
+        "markJemi": "◎",
         "waku": 7,
         "style": "差し",
         "absIndex": 68.3,
@@ -1008,22 +1008,22 @@
     "raceName": "12R 3歳以上1勝クラス (ダ1400m)",
     "shortRaceName": "3歳以上1勝クラス",
     "course": "ダ1400m",
-    "baba": "良",
+    "baba": "重",
     "weather": "晴",
     "paceLabel": "差し有利ハイペース",
     "confidence": "B",
-    "confidenceScore": 70,
+    "confidenceScore": 71,
     "isAxisAligned": false,
     "axisPromotedByStability": false,
     "isBuyTarget": false,
-    "aiBuy": "【三連複BOX】5, 14, 12, 1, 8 (10点/各100円) [計10点/1,000円]",
+    "aiBuy": "【三連複BOX】5, 14, 12, 15, 3 (10点/各100円) [計10点/1,000円]",
     "budget": 1000,
     "horses": [
       {
         "num": 1,
         "name": "ビーチェマーレ",
-        "mark": "☆",
-        "markJemi": "☆",
+        "mark": "-",
+        "markJemi": "-",
         "waku": 1,
         "style": "差し",
         "absIndex": 60.6,
@@ -1050,8 +1050,8 @@
       {
         "num": 3,
         "name": "セッシュウ",
-        "mark": "-",
-        "markJemi": "-",
+        "mark": "△",
+        "markJemi": "△",
         "waku": 2,
         "style": "先行",
         "absIndex": 59.6,
@@ -1106,8 +1106,8 @@
       {
         "num": 7,
         "name": "キングクレオール",
-        "mark": "△",
-        "markJemi": "△",
+        "mark": "-",
+        "markJemi": "-",
         "waku": 4,
         "style": "差し",
         "absIndex": 59.0,
@@ -1148,8 +1148,8 @@
       {
         "num": 10,
         "name": "イスキオス",
-        "mark": "-",
-        "markJemi": "-",
+        "mark": "△",
+        "markJemi": "△",
         "waku": 5,
         "style": "先行",
         "absIndex": 59.7,
@@ -1218,8 +1218,8 @@
       {
         "num": 15,
         "name": "レイズテンペスト",
-        "mark": "△",
-        "markJemi": "△",
+        "mark": "☆",
+        "markJemi": "☆",
         "waku": 8,
         "style": "先行",
         "absIndex": 59.9,
@@ -1253,7 +1253,7 @@
     "raceName": "11R 中日新聞杯 (芝2000m)",
     "shortRaceName": "中日新聞杯",
     "course": "芝2000m",
-    "baba": "良",
+    "baba": "稍",
     "weather": "晴",
     "paceLabel": "平均ミドルペース",
     "confidence": "A",
@@ -1261,7 +1261,7 @@
     "isAxisAligned": false,
     "axisPromotedByStability": false,
     "isBuyTarget": false,
-    "aiBuy": "【三連複BOX】12, 5, 10, 9, 3 (10点/各100円) [計10点/1,000円]",
+    "aiBuy": "【三連複BOX】12, 5, 10, 9, 6 (10点/各100円) [計10点/1,000円]",
     "budget": 1000,
     "horses": [
       {
@@ -1449,8 +1449,8 @@
       {
         "num": 14,
         "name": "ヴェローチェエラ",
-        "mark": "△",
-        "markJemi": "△",
+        "mark": "-",
+        "markJemi": "-",
         "waku": 7,
         "style": "追込",
         "absIndex": 84.4,
@@ -1491,8 +1491,8 @@
       {
         "num": 17,
         "name": "サヴォアフェール",
-        "mark": "-",
-        "markJemi": "-",
+        "mark": "△",
+        "markJemi": "△",
         "waku": 8,
         "style": "差し",
         "absIndex": 81.5,
@@ -1526,7 +1526,7 @@
     "raceName": "10R 一宮特別 (芝2200m)",
     "shortRaceName": "一宮特別",
     "course": "芝2200m",
-    "baba": "良",
+    "baba": "稍",
     "weather": "晴",
     "paceLabel": "平均ミドルペース",
     "confidence": "A",
@@ -1729,16 +1729,16 @@
     "raceName": "9R 3歳以上1勝クラス (ダ1900m)",
     "shortRaceName": "3歳以上1勝クラス",
     "course": "ダ1900m",
-    "baba": "良",
+    "baba": "重",
     "weather": "晴",
     "paceLabel": "先行有利スローペース",
     "confidence": "A",
-    "confidenceScore": 89,
+    "confidenceScore": 75,
     "isAxisAligned": false,
     "axisPromotedByStability": false,
-    "isBuyTarget": true,
-    "aiBuy": "【馬単4頭BOX】8, 10, 4, 9 (12点/各100円) [計12点/1,200円]",
-    "budget": 1200,
+    "isBuyTarget": false,
+    "aiBuy": "【三連複BOX】10, 9, 4, 3, 1 (10点/各100円) [計10点/1,000円]",
+    "budget": 1000,
     "horses": [
       {
         "num": 1,
@@ -1752,7 +1752,7 @@
         "axisStabilityScore": 4.7,
         "stretchScore": 4.9,
         "paceAdj": 0.75,
-        "simPlaceRate": 20.6
+        "simPlaceRate": 33.2
       },
       {
         "num": 2,
@@ -1766,13 +1766,13 @@
         "axisStabilityScore": 3.5,
         "stretchScore": 5.1,
         "paceAdj": 0.14,
-        "simPlaceRate": 0.1
+        "simPlaceRate": 0.9
       },
       {
         "num": 3,
         "name": "ブリオメンテ",
-        "mark": "△",
-        "markJemi": "△",
+        "mark": "☆",
+        "markJemi": "☆",
         "waku": 3,
         "style": "先行",
         "absIndex": 58.1,
@@ -1780,7 +1780,7 @@
         "axisStabilityScore": 4.9,
         "stretchScore": 4.4,
         "paceAdj": 0.75,
-        "simPlaceRate": 28.5
+        "simPlaceRate": 40.5
       },
       {
         "num": 4,
@@ -1794,7 +1794,7 @@
         "axisStabilityScore": 4.2,
         "stretchScore": 6.3,
         "paceAdj": 0.14,
-        "simPlaceRate": 46.0
+        "simPlaceRate": 59.4
       },
       {
         "num": 5,
@@ -1808,13 +1808,13 @@
         "axisStabilityScore": 2.2,
         "stretchScore": 3.0,
         "paceAdj": 0.14,
-        "simPlaceRate": 0.0
+        "simPlaceRate": 0.2
       },
       {
         "num": 6,
         "name": "テイエムスターラン",
-        "mark": "-",
-        "markJemi": "-",
+        "mark": "△",
+        "markJemi": "△",
         "waku": 5,
         "style": "差し",
         "absIndex": 53.8,
@@ -1822,13 +1822,13 @@
         "axisStabilityScore": 3.1,
         "stretchScore": 3.9,
         "paceAdj": 0.14,
-        "simPlaceRate": 2.0
+        "simPlaceRate": 3.7
       },
       {
         "num": 7,
         "name": "チェイスザウィンド",
-        "mark": "-",
-        "markJemi": "-",
+        "mark": "△",
+        "markJemi": "△",
         "waku": 6,
         "style": "差し",
         "absIndex": 56.6,
@@ -1836,27 +1836,13 @@
         "axisStabilityScore": 4.8,
         "stretchScore": 4.7,
         "paceAdj": 0.14,
-        "simPlaceRate": 9.8
-      },
-      {
-        "num": 8,
-        "name": "ボーントゥウォリア",
-        "mark": "◎",
-        "markJemi": "◎",
-        "waku": 6,
-        "style": "差し",
-        "absIndex": 62.5,
-        "indexScore": 62.5,
-        "axisStabilityScore": 6.9,
-        "stretchScore": 6.2,
-        "paceAdj": 0.14,
-        "simPlaceRate": 80.1
+        "simPlaceRate": 16.4
       },
       {
         "num": 9,
         "name": "ステイアンビシャス",
-        "mark": "☆",
-        "markJemi": "☆",
+        "mark": "○",
+        "markJemi": "○",
         "waku": 7,
         "style": "追込",
         "absIndex": 59.7,
@@ -1864,13 +1850,13 @@
         "axisStabilityScore": 5.3,
         "stretchScore": 5.0,
         "paceAdj": -0.19,
-        "simPlaceRate": 38.9
+        "simPlaceRate": 56.3
       },
       {
         "num": 10,
         "name": "ポップアップ",
-        "mark": "○",
-        "markJemi": "○",
+        "mark": "◎",
+        "markJemi": "◎",
         "waku": 7,
         "style": "差し",
         "absIndex": 60.7,
@@ -1878,7 +1864,7 @@
         "axisStabilityScore": 7.1,
         "stretchScore": 6.1,
         "paceAdj": 0.14,
-        "simPlaceRate": 60.8
+        "simPlaceRate": 71.3
       },
       {
         "num": 11,
@@ -1892,13 +1878,13 @@
         "axisStabilityScore": 2.5,
         "stretchScore": 4.5,
         "paceAdj": 0.14,
-        "simPlaceRate": 7.7
+        "simPlaceRate": 10.8
       },
       {
         "num": 12,
         "name": "エクセルクラウン",
-        "mark": "△",
-        "markJemi": "△",
+        "mark": "-",
+        "markJemi": "-",
         "waku": 8,
         "style": "追込",
         "absIndex": 55.2,
@@ -1906,7 +1892,7 @@
         "axisStabilityScore": 2.4,
         "stretchScore": 4.8,
         "paceAdj": -0.19,
-        "simPlaceRate": 5.5
+        "simPlaceRate": 7.3
       }
     ]
   },
@@ -1922,11 +1908,11 @@
     "weather": "晴",
     "paceLabel": "差し有利ハイペース",
     "confidence": "C",
-    "confidenceScore": 48,
+    "confidenceScore": 49,
     "isAxisAligned": true,
     "axisPromotedByStability": false,
     "isBuyTarget": false,
-    "aiBuy": "【三連複BOX】3, 4, 10, 7, 12 (10点/各100円) [計10点/1,000円]",
+    "aiBuy": "【三連複BOX】3, 4, 10, 12, 15 (10点/各100円) [計10点/1,000円]",
     "budget": 1000,
     "horses": [
       {
@@ -1955,7 +1941,7 @@
         "axisStabilityScore": 5.4,
         "stretchScore": 5.2,
         "paceAdj": -0.05,
-        "simPlaceRate": 8.0
+        "simPlaceRate": 8.2
       },
       {
         "num": 3,
@@ -1969,7 +1955,7 @@
         "axisStabilityScore": 8.7,
         "stretchScore": 6.7,
         "paceAdj": -0.05,
-        "simPlaceRate": 59.6
+        "simPlaceRate": 59.8
       },
       {
         "num": 4,
@@ -1983,7 +1969,7 @@
         "axisStabilityScore": 7.7,
         "stretchScore": 7.3,
         "paceAdj": -0.05,
-        "simPlaceRate": 56.8
+        "simPlaceRate": 57.1
       },
       {
         "num": 5,
@@ -1997,7 +1983,7 @@
         "axisStabilityScore": 5.3,
         "stretchScore": 6.0,
         "paceAdj": 0.76,
-        "simPlaceRate": 20.0
+        "simPlaceRate": 20.2
       },
       {
         "num": 6,
@@ -2016,16 +2002,16 @@
       {
         "num": 7,
         "name": "ブレーザー",
-        "mark": "☆",
-        "markJemi": "☆",
+        "mark": "△",
+        "markJemi": "△",
         "waku": 4,
         "style": "差し",
-        "absIndex": 80.4,
-        "indexScore": 80.4,
+        "absIndex": 80.1,
+        "indexScore": 80.1,
         "axisStabilityScore": 5.5,
         "stretchScore": 5.5,
         "paceAdj": 0.76,
-        "simPlaceRate": 19.6
+        "simPlaceRate": 17.5
       },
       {
         "num": 8,
@@ -2039,7 +2025,7 @@
         "axisStabilityScore": 5.2,
         "stretchScore": 4.6,
         "paceAdj": -0.05,
-        "simPlaceRate": 4.2
+        "simPlaceRate": 4.3
       },
       {
         "num": 9,
@@ -2053,7 +2039,7 @@
         "axisStabilityScore": 7.2,
         "stretchScore": 7.2,
         "paceAdj": 0.76,
-        "simPlaceRate": 12.4
+        "simPlaceRate": 12.6
       },
       {
         "num": 10,
@@ -2067,7 +2053,7 @@
         "axisStabilityScore": 8.1,
         "stretchScore": 6.8,
         "paceAdj": -0.6,
-        "simPlaceRate": 30.3
+        "simPlaceRate": 30.4
       },
       {
         "num": 11,
@@ -2081,13 +2067,13 @@
         "axisStabilityScore": 5.4,
         "stretchScore": 6.2,
         "paceAdj": -0.6,
-        "simPlaceRate": 7.1
+        "simPlaceRate": 7.2
       },
       {
         "num": 12,
         "name": "クロジシジョー",
-        "mark": "△",
-        "markJemi": "△",
+        "mark": "☆",
+        "markJemi": "☆",
         "waku": 6,
         "style": "差し",
         "absIndex": 80.4,
@@ -2095,7 +2081,7 @@
         "axisStabilityScore": 5.3,
         "stretchScore": 7.2,
         "paceAdj": 0.76,
-        "simPlaceRate": 21.8
+        "simPlaceRate": 22.0
       },
       {
         "num": 13,
@@ -2123,7 +2109,7 @@
         "axisStabilityScore": 7.5,
         "stretchScore": 6.6,
         "paceAdj": -0.6,
-        "simPlaceRate": 14.8
+        "simPlaceRate": 14.9
       },
       {
         "num": 15,
@@ -2137,7 +2123,7 @@
         "axisStabilityScore": 5.9,
         "stretchScore": 6.4,
         "paceAdj": 0.76,
-        "simPlaceRate": 25.1
+        "simPlaceRate": 25.5
       },
       {
         "num": 16,
@@ -2163,7 +2149,7 @@
     "raceName": "12R 3歳以上2勝クラス (ダ1200m)",
     "shortRaceName": "3歳以上2勝クラス",
     "course": "ダ1200m",
-    "baba": "良",
+    "baba": "重",
     "weather": "晴",
     "paceLabel": "差し有利ハイペース",
     "confidence": "B",
@@ -2171,7 +2157,7 @@
     "isAxisAligned": false,
     "axisPromotedByStability": false,
     "isBuyTarget": false,
-    "aiBuy": "【三連複BOX】13, 10, 9, 15, 14 (10点/各100円) [計10点/1,000円]",
+    "aiBuy": "【三連複BOX】13, 10, 15, 6, 9 (10点/各100円) [計10点/1,000円]",
     "budget": 1000,
     "horses": [
       {
@@ -2247,8 +2233,8 @@
       {
         "num": 6,
         "name": "コウソクルリアン",
-        "mark": "△",
-        "markJemi": "△",
+        "mark": "☆",
+        "markJemi": "☆",
         "waku": 3,
         "style": "先行",
         "absIndex": 65.4,
@@ -2289,8 +2275,8 @@
       {
         "num": 9,
         "name": "サマースイートピー",
-        "mark": "▲",
-        "markJemi": "▲",
+        "mark": "△",
+        "markJemi": "△",
         "waku": 5,
         "style": "先行",
         "absIndex": 66.3,
@@ -2373,8 +2359,8 @@
       {
         "num": 15,
         "name": "ラベンダーヘイズ",
-        "mark": "☆",
-        "markJemi": "☆",
+        "mark": "▲",
+        "markJemi": "▲",
         "waku": 8,
         "style": "先行",
         "absIndex": 65.5,
@@ -2408,11 +2394,11 @@
     "raceName": "11R 常総S (芝1800m)",
     "shortRaceName": "常総S",
     "course": "芝1800m",
-    "baba": "良",
+    "baba": "稍",
     "weather": "晴",
     "paceLabel": "差し有利ハイペース",
     "confidence": "C",
-    "confidenceScore": 42,
+    "confidenceScore": 52,
     "isAxisAligned": false,
     "axisPromotedByStability": false,
     "isBuyTarget": false,
@@ -2653,11 +2639,11 @@
     "raceName": "10R アクアラインS (ダ1200m)",
     "shortRaceName": "アクアラインS",
     "course": "ダ1200m",
-    "baba": "良",
+    "baba": "重",
     "weather": "晴",
     "paceLabel": "差し有利ハイペース",
-    "confidence": "C",
-    "confidenceScore": 49,
+    "confidence": "B",
+    "confidenceScore": 61,
     "isAxisAligned": true,
     "axisPromotedByStability": false,
     "isBuyTarget": false,
@@ -2695,8 +2681,8 @@
       {
         "num": 3,
         "name": "ラインジーク",
-        "mark": "-",
-        "markJemi": "-",
+        "mark": "△",
+        "markJemi": "△",
         "waku": 3,
         "style": "追込",
         "absIndex": 70.6,
@@ -2709,8 +2695,8 @@
       {
         "num": 4,
         "name": "サンドブラスト",
-        "mark": "△",
-        "markJemi": "△",
+        "mark": "-",
+        "markJemi": "-",
         "waku": 3,
         "style": "先行",
         "absIndex": 69.8,
@@ -2737,8 +2723,8 @@
       {
         "num": 6,
         "name": "オカメノコイ",
-        "mark": "-",
-        "markJemi": "-",
+        "mark": "△",
+        "markJemi": "△",
         "waku": 4,
         "style": "追込",
         "absIndex": 70.2,
@@ -2779,8 +2765,8 @@
       {
         "num": 9,
         "name": "ショウナンハクウン",
-        "mark": "△",
-        "markJemi": "△",
+        "mark": "-",
+        "markJemi": "-",
         "waku": 6,
         "style": "差し",
         "absIndex": 71.4,
@@ -2870,7 +2856,7 @@
     "raceName": "9R 黒松賞 (芝1200m)",
     "shortRaceName": "黒松賞",
     "course": "芝1200m",
-    "baba": "良",
+    "baba": "稍",
     "weather": "晴",
     "paceLabel": "差し有利ハイペース",
     "confidence": "B",
