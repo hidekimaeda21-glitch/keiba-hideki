@@ -1,22 +1,22 @@
 {
   "weights": {
     "w_abs_index": 0.85,
-    "w_stretch": 0.885,
-    "w_pace": 0.976,
+    "w_stretch": 0.895,
+    "w_pace": 0.97,
     "w_sim": 0.65,
     "w_closer_bias": 0.939,
-    "w_front_hold": 1.056,
-    "w_inner_frame": 1.003
+    "w_front_hold": 1.081,
+    "w_inner_frame": 0.985
   },
   "venueBias": {
     "東京_ダ": 0.043,
     "東京_芝": 0.086,
-    "中山_芝": 0.004,
-    "中山_ダ": -0.017,
-    "阪神_ダ": 0.016,
+    "中山_芝": 0.031,
+    "中山_ダ": 0.03,
+    "阪神_ダ": 0.004,
     "阪神_芝": 0.132,
-    "中京_芝": -0.021,
-    "中京_ダ": 0.054
+    "中京_芝": -0.036,
+    "中京_ダ": 0.042
   },
   "calibratedRaceIds": [
     "202605050907",
@@ -51,7 +51,19 @@
     "202607040209",
     "202607040210",
     "202607040211",
-    "202607040212"
+    "202607040212",
+    "202609050312",
+    "202609050311",
+    "202609050310",
+    "202609050309",
+    "202607040312",
+    "202607040311",
+    "202607040310",
+    "202607040309",
+    "202606050312",
+    "202606050311",
+    "202606050310",
+    "202606050309"
   ],
   "history": [
     {
@@ -131,7 +143,38 @@
         "w_front_hold": 0.007,
         "w_inner_frame": 0.013
       }
+    },
+    {
+      "date": "2026-12-12 20:38",
+      "racesCount": 12,
+      "beforeTop3Rate": 30.6,
+      "afterTop3Rate": 30.6,
+      "beforeWinInTop3": 41.7,
+      "afterWinInTop3": 41.7,
+      "totalHitRate": 8.3,
+      "umatanHitRate": 0.0,
+      "sanrenpukuHitRate": 9.1,
+      "honmeiIn2Rate": 41.7,
+      "honmeiIn3Rate": 41.7,
+      "weights": {
+        "w_abs_index": 0.85,
+        "w_stretch": 0.895,
+        "w_pace": 0.97,
+        "w_sim": 0.65,
+        "w_closer_bias": 0.939,
+        "w_front_hold": 1.081,
+        "w_inner_frame": 0.985
+      },
+      "weightDeltas": {
+        "w_abs_index": 0.0,
+        "w_stretch": 0.01,
+        "w_pace": -0.006,
+        "w_sim": 0.0,
+        "w_closer_bias": 0.0,
+        "w_front_hold": 0.025,
+        "w_inner_frame": -0.018
+      }
     }
   ],
-  "updatedAt": "2026-12-06 17:44"
+  "updatedAt": "2026-12-12 20:38"
 }
