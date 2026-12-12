@@ -1,42 +1,151 @@
 {
-  "updatedAt": "2026-12-08 06:33",
+  "updatedAt": "2026-12-12 20:36",
   "evaluatedDays": [
-    "20261206"
+    "20261206",
+    "20261212"
   ],
   "styleWinCounts": {
     "逃げ": 0,
-    "先行": 1,
-    "差し": 1,
+    "先行": 2,
+    "差し": 4,
     "追込": 0,
-    "不明": 3
+    "不明": 4
   },
   "styleTotalRuns": {
-    "逃げ": 2,
-    "先行": 12,
-    "差し": 13,
-    "追込": 3,
+    "逃げ": 3,
+    "先行": 25,
+    "差し": 27,
+    "追込": 5,
     "不明": 0
   },
   "styleWinBias": {
     "逃げ": 0.0,
-    "先行": 0.0,
-    "差し": 0.0,
-    "追込": 0.0
+    "先行": -0.24,
+    "差し": 0.578,
+    "追込": -1.2
   },
   "oddsTierWins": {
-    "fav_1_3": 4,
-    "mid_3_7": 0,
-    "hole_7_15": 1,
+    "fav_1_3": 7,
+    "mid_3_7": 1,
+    "hole_7_15": 2,
     "long_15_plus": 0
   },
   "oddsTierBias": {
     "fav_1_3": 1.5,
-    "mid_3_7": -1.0,
+    "mid_3_7": -0.6,
     "hole_7_15": -0.2,
     "long_15_plus": -1.0
   },
   "paceHistory": [],
   "records": [
+    {
+      "dateCode": "20261212",
+      "targetDate": "2026年12月12日(土)",
+      "recommendedBudget": 3600,
+      "officialPayout100": 0,
+      "winnerNums": [
+        5,
+        11,
+        10,
+        9,
+        12
+      ],
+      "hitBudgets": [],
+      "legs": [
+        {
+          "leg": 1,
+          "raceId": "202606050310",
+          "venue": "中山",
+          "rNum": 10,
+          "raceName": "アクアラインS",
+          "winnerNum": 5,
+          "winnerName": "モーゲンセン",
+          "winnerStyle": "差し",
+          "winnerOdds": 7.1,
+          "actualPace": "スローペース",
+          "hitInTop2": false
+        },
+        {
+          "leg": 2,
+          "raceId": "202607040310",
+          "venue": "中京",
+          "rNum": 10,
+          "raceName": "一宮特別",
+          "winnerNum": 11,
+          "winnerName": "ロイドウェバー",
+          "winnerStyle": "差し",
+          "winnerOdds": 2.6,
+          "actualPace": "スローペース",
+          "hitInTop2": false
+        },
+        {
+          "leg": 3,
+          "raceId": "202609050311",
+          "venue": "阪神",
+          "rNum": 11,
+          "raceName": "リゲルS",
+          "winnerNum": 10,
+          "winnerName": "ヤマニンサンパ",
+          "winnerStyle": "不明",
+          "winnerOdds": 0.0,
+          "actualPace": "スローペース",
+          "hitInTop2": false
+        },
+        {
+          "leg": 4,
+          "raceId": "202606050311",
+          "venue": "中山",
+          "rNum": 11,
+          "raceName": "常総S",
+          "winnerNum": 9,
+          "winnerName": "カナルサンマルタン",
+          "winnerStyle": "先行",
+          "winnerOdds": 2.4,
+          "actualPace": "スローペース",
+          "hitInTop2": true
+        },
+        {
+          "leg": 5,
+          "raceId": "202607040311",
+          "venue": "中京",
+          "rNum": 11,
+          "raceName": "中日新聞杯",
+          "winnerNum": 12,
+          "winnerName": "ライヒスアドラー",
+          "winnerStyle": "差し",
+          "winnerOdds": 4.8,
+          "actualPace": "ミドルペース",
+          "hitInTop2": true
+        }
+      ],
+      "budgetResults": {
+        "800": {
+          "cost": 800,
+          "hit": false,
+          "payout": 0
+        },
+        "1600": {
+          "cost": 1600,
+          "hit": false,
+          "payout": 0
+        },
+        "3600": {
+          "cost": 3200,
+          "hit": false,
+          "payout": 0
+        },
+        "7200": {
+          "cost": 7200,
+          "hit": false,
+          "payout": 0
+        },
+        "14400": {
+          "cost": 12000,
+          "hit": false,
+          "payout": 0
+        }
+      }
+    },
     {
       "dateCode": "20261206",
       "targetDate": "2026年12月6日(日)",
