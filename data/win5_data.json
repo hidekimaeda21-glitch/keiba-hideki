@@ -1760,12 +1760,120 @@
     }
   ],
   "history": {
-    "totalWeeks": 2,
+    "totalWeeks": 3,
     "hitWeeks": 0,
-    "totalInvestment": 4000,
+    "totalInvestment": 7200,
     "totalReturn": 0,
     "roi": 0.0,
     "records": [
+      {
+        "dateCode": "20261213",
+        "targetDate": "2026年12月13日(日)",
+        "recommendedBudget": 3600,
+        "officialPayout100": 0,
+        "winnerNums": [
+          13,
+          10,
+          8,
+          10,
+          1
+        ],
+        "hitBudgets": [],
+        "legs": [
+          {
+            "leg": 1,
+            "raceId": "202606050410",
+            "venue": "中山",
+            "rNum": 10,
+            "raceName": "師走S",
+            "winnerNum": 13,
+            "winnerName": "サムシャイン",
+            "winnerStyle": "差し",
+            "winnerOdds": 4.0,
+            "actualPace": "スローペース",
+            "hitInTop2": false
+          },
+          {
+            "leg": 2,
+            "raceId": "202609050410",
+            "venue": "阪神",
+            "rNum": 10,
+            "raceName": "灘S",
+            "winnerNum": 10,
+            "winnerName": "ボクマダネムイヨ",
+            "winnerStyle": "差し",
+            "winnerOdds": 3.3,
+            "actualPace": "ミドルペース",
+            "hitInTop2": true
+          },
+          {
+            "leg": 3,
+            "raceId": "202607040411",
+            "venue": "中京",
+            "rNum": 11,
+            "raceName": "知立S",
+            "winnerNum": 8,
+            "winnerName": "ノクナレア",
+            "winnerStyle": "差し",
+            "winnerOdds": 4.0,
+            "actualPace": "スローペース",
+            "hitInTop2": true
+          },
+          {
+            "leg": 4,
+            "raceId": "202606050411",
+            "venue": "中山",
+            "rNum": 11,
+            "raceName": "カペラS",
+            "winnerNum": 10,
+            "winnerName": "エコロレーヴ",
+            "winnerStyle": "逃げ",
+            "winnerOdds": 4.8,
+            "actualPace": "スローペース",
+            "hitInTop2": false
+          },
+          {
+            "leg": 5,
+            "raceId": "202609050411",
+            "venue": "阪神",
+            "rNum": 11,
+            "raceName": "阪神JF",
+            "winnerNum": 1,
+            "winnerName": "ジーティーマイカ",
+            "winnerStyle": "先行",
+            "winnerOdds": 2.7,
+            "actualPace": "ミドルペース",
+            "hitInTop2": true
+          }
+        ],
+        "budgetResults": {
+          "800": {
+            "cost": 800,
+            "hit": false,
+            "payout": 0
+          },
+          "1600": {
+            "cost": 1600,
+            "hit": false,
+            "payout": 0
+          },
+          "3600": {
+            "cost": 3200,
+            "hit": false,
+            "payout": 0
+          },
+          "7200": {
+            "cost": 7200,
+            "hit": false,
+            "payout": 0
+          },
+          "14400": {
+            "cost": 14400,
+            "hit": false,
+            "payout": 0
+          }
+        }
+      },
       {
         "dateCode": "20261212",
         "targetDate": "2026年12月12日(土)",
