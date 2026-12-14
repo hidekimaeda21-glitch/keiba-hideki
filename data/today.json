@@ -1,7 +1,8 @@
 {
+  "schemaVersion": "2.0-zero-overlap",
   "targetDate": "2026年12月13日 ※次週分は枠順確定待ち（金曜午前更新）",
-  "updatedAt": "2026-12-14 21:22",
-  "budgetPerRace": 1200,
+  "updatedAt": "2026-12-15 00:54",
+  "budgetPerRace": 1000,
   "totalBudget": 8400,
   "analyzedCount": 36,
   "displayCount": 12,
