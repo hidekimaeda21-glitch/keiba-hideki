@@ -212,6 +212,21 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      flex-wrap: wrap;
+    }
+    .schema-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.20);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.55);
+    }
+    .schema-badge.legacy {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.40);
     }
     .suggestion-list {
       display: flex;
@@ -544,7 +559,18 @@
   </main>
 
   <script>
-    const WEIGHT_LABELS = {
+    // 重複ゼロ版（v2.0）の独立6項目ラベル
+    const WEIGHT_LABELS_V2 = {
+      w_base_ability: '第1層: 基礎能力',
+      w_condition: '第2層: 条件適性',
+      w_pace: '第3層A: ペース×脚質',
+      w_course_style: '第3層B: コース×脚質',
+      w_frame: '第3層C: コース×枠順',
+      w_stretch: '第3層D: 終いの脚'
+    };
+
+    // 旧形式レポート閲覧用の7項目ラベル（過去履歴互換）
+    const WEIGHT_LABELS_V1 = {
       w_abs_index: '絶対能力指数',
       w_stretch: '直線の勢い',
       w_pace: 'ペース・脚質',
@@ -565,6 +591,15 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+    }
+
+    function isZeroOverlapV2(rep) {
+      if (!rep || typeof rep !== 'object') return false;
+      if (String(rep.schemaVersion || '').includes('2.0')) return true;
+      const uw = rep.updatedWeights || {};
+      return Object.prototype.hasOwnProperty.call(uw, 'w_base_ability')
+        || Object.prototype.hasOwnProperty.call(uw, 'w_condition')
+        || Object.prototype.hasOwnProperty.call(uw, 'w_course_style');
     }
 
     function showToast(msg) {
@@ -736,14 +771,23 @@
 
     function formatCopyText(rep) {
       const sm = computeNormalizedSummary(rep);
+      const isV2 = isZeroOverlapV2(rep);
+      const labelMap = isV2 ? WEIGHT_LABELS_V2 : WEIGHT_LABELS_V1;
+      const updatedW = rep.updatedWeights || {};
       const sugs = Array.isArray(rep.improvementSuggestions) ? rep.improvementSuggestions : [];
       const diags = Array.isArray(rep.raceDiagnostics) ? rep.raceDiagnostics : [];
+      const verTag = isV2 ? '重複ゼロv2・6項目' : '旧形式';
+      const betBreakdown = sm.umatanTotalCount > 0
+        ? `（3連複 ${sm.sanrenpukuTotalCount}戦 / 馬単 ${sm.umatanTotalCount}戦）`
+        : `（3連複 ${sm.sanrenpukuTotalCount}戦）`;
+
       const lines = [
-        `【最終レース後 検証レポート (${rep.date || ''})】`,
-        `対象: ${rep.racesEvaluated || sm.totalRaces || 0}R（馬単 ${sm.umatanTotalCount}戦 / 3連複 ${sm.sanrenpukuTotalCount}戦）`,
+        `【最終レース後 検証レポート (${rep.date || ''} / ${verTag})】`,
+        `対象: ${rep.racesEvaluated || sm.totalRaces || 0}R${betBreakdown}`,
         `◎本命: 連対率(2着内) ${sm.honmeiIn2Rate}% (${sm.honmeiIn2Count}/${sm.totalRaces}) / 3着内率 ${sm.honmeiIn3Rate}% (${sm.honmeiIn3Count}/${sm.totalRaces})`,
-        `買い目的中: ${sm.totalHitCount}戦 (${sm.totalHitRate}%) [馬単 ${sm.umatanHitCount}/${sm.umatanTotalCount}・3連複 ${sm.sanrenpukuHitCount}/${sm.sanrenpukuTotalCount}] / 惜敗: ${sm.nearMissCount}戦`,
+        `買い目的中: ${sm.totalHitCount}戦 (${sm.totalHitRate}%) / 惜敗: ${sm.nearMissCount}戦`,
         `再予想一致率(◎○▲3着内): ${rep.beforeTop3Rate || 0}% → ${rep.afterTop3Rate || 0}%`,
+        `最新重み: ${Object.keys(labelMap).map(k => `${labelMap[k]}=${updatedW[k] != null ? Number(updatedW[k]).toFixed(3) : '-'}`).join(' / ')}`,
         ''
       ];
       if (sugs.length > 0) {
@@ -755,7 +799,7 @@
       diags.forEach(d => {
         const cat = getBetCategory(d);
         const out = d.betOutcome || `上位3頭中${d.hitInTop3 || 0}頭`;
-        lines.push(`[${d.race || ''}] (${d.buyType || cat}) 結果:${out} / 買い目:${JSON.stringify(d.coveredNums || d.predTop3 || [])} vs 確定:${JSON.stringify(d.actualTop3 || [])} / ◎:${d.honmei || '-'}`);
+        lines.push(`[${d.race || ''}] (${d.buyType || cat}) 結果:${out} / カバー:${JSON.stringify(d.coveredNums || d.predTop3 || [])} vs 確定:${JSON.stringify(d.actualTop3 || [])} / ◎:${d.honmei || '-'}`);
         if (Array.isArray(d.gapReasons) && d.gapReasons.length > 0) {
           lines.push(`  要因: ${d.gapReasons.join(' / ')}`);
         }
@@ -810,6 +854,8 @@
       }
 
       const sm = computeNormalizedSummary(rep);
+      const isV2 = isZeroOverlapV2(rep);
+      const activeWeightLabels = isV2 ? WEIGHT_LABELS_V2 : WEIGHT_LABELS_V1;
       const sugs = Array.isArray(rep.improvementSuggestions) ? rep.improvementSuggestions : [];
       const diags = Array.isArray(rep.raceDiagnostics) ? rep.raceDiagnostics : [];
       const confBd = sm.confidenceBreakdown || {};
@@ -817,16 +863,16 @@
       const changesW = rep.weightChanges || {};
       const venueBias = rep.venueBias || {};
 
-      // 馬単・3連複 券種別ミニカード（馬単が1戦以上ある場合に表示）
+      // 馬単と3連複が混在する過去レポート時のみ券種別カードを表示
       const betSplitHtml = sm.umatanTotalCount > 0 ? `
         <div class="bet-split-grid">
           <div class="bet-split-card umatan">
-            <div class="bet-split-title">🎯 馬単（85点〜・上限12点）</div>
+            <div class="bet-split-title">🎯 馬単（旧戦略・上限12点）</div>
             <div class="bet-split-val">${sm.umatanHitCount} / ${sm.umatanTotalCount}的中 (${sm.umatanHitRate}%)</div>
             <div class="bet-split-sub">惜敗: ${sm.umatanNearMissCount}戦</div>
           </div>
           <div class="bet-split-card sanren">
-            <div class="bet-split-title">🎲 3連複（84点以下・5頭BOX）</div>
+            <div class="bet-split-title">🎲 3連複（BOX・フォーメーション）</div>
             <div class="bet-split-val">${sm.sanrenpukuHitCount} / ${sm.sanrenpukuTotalCount}的中 (${sm.sanrenpukuHitRate}%)</div>
             <div class="bet-split-sub">惜敗: ${sm.sanrenpukuNearMissCount}戦</div>
           </div>
@@ -912,12 +958,15 @@
         : filteredDiags.map(d => {
             const cls = classifyOutcome(d);
             const cat = getBetCategory(d);
+            const isFormation = String(d.buyType || '').includes('フォーメーション');
             const cardCls = cls === 'HIT' ? 'hit' : (cls === 'NEAR' ? 'near' : '');
             const targetTopNums = cat === '馬単' ? (d.actualTop3 || []).slice(0, 2) : (d.actualTop3 || []);
             const actualHitSet = new Set(targetTopNums.map(Number));
             const covered = Array.isArray(d.coveredNums) && d.coveredNums.length > 0 ? d.coveredNums : (d.predTop3 || []);
             const coveredSet = new Set(covered.map(Number));
-            const coveredLabel = Array.isArray(d.coveredNums) && d.coveredNums.length > 0 ? `${cat}買い目` : '予想上位3頭';
+            const coveredLabel = Array.isArray(d.coveredNums) && d.coveredNums.length > 0
+              ? (isFormation ? `${cat}カバー馬番` : `${cat}買い目`)
+              : '予想上位3頭';
             const catBadge = `<span class="cat-badge ${cat === '馬単' ? 'cat-umatan' : 'cat-sanren'}">${escapeHtml(cat)}</span>`;
             const confText = d.confidence ? `信頼度${d.confidence}(${d.confidenceScore || 0}点) / ${d.buyType || cat}` : '旧形式レポート';
             const paceBaba = `実ペース: ${escapeHtml(d.actualPace || '-')} / 馬場: ${escapeHtml(d.actualBaba || '-')}`;
@@ -952,8 +1001,8 @@
               </div>`;
           }).join('');
 
-      // 自動更新された重みパラメータHTML
-      const wKeys = Object.keys(WEIGHT_LABELS);
+      // 自動更新された重みパラメータHTML（新6項目／旧7項目を自動切替）
+      const wKeys = Object.keys(activeWeightLabels);
       const paramItemsHtml = wKeys.map(k => {
         const val = updatedW[k] != null ? Number(updatedW[k]).toFixed(3) : '-';
         const ch = changesW[k] != null ? Number(changesW[k]) : 0;
@@ -961,10 +1010,14 @@
         const chStr = ch > 0 ? `+${ch.toFixed(3)}` : (ch < 0 ? ch.toFixed(3) : '±0.000');
         return `
           <div class="param-item">
-            <div class="param-name">${escapeHtml(WEIGHT_LABELS[k])}</div>
+            <div class="param-name">${escapeHtml(activeWeightLabels[k])}</div>
             <div class="param-val">${val}<span class="${chClass}">(${chStr})</span></div>
           </div>`;
       }).join('');
+
+      const schemaBadgeHtml = isV2
+        ? '<span class="schema-badge">重複ゼロv2・独立6項目</span>'
+        : '<span class="schema-badge legacy">旧形式7項目</span>';
 
       const vbEntries = Object.entries(venueBias);
       const biasHtml = vbEntries.length > 0 ? `
@@ -1022,7 +1075,10 @@
         </div>
 
         <div class="section-card">
-          <div class="section-title"><span>🔧 自動微調整されたAI思考パラメータ</span></div>
+          <div class="section-title">
+            <span>🔧 自動微調整されたAI思考パラメータ</span>
+            ${schemaBadgeHtml}
+          </div>
           <div class="param-grid">${paramItemsHtml}</div>
           ${biasHtml}
         </div>
@@ -1058,7 +1114,8 @@
           const btn = document.createElement('div');
           btn.className = 'report-tab-btn' + (idx === 0 ? ' active' : '');
           const shortDate = String(r.date || `レポート${idx + 1}`).replace(/^\d{4}-/, '');
-          btn.textContent = `📅 ${shortDate} (${r.racesEvaluated || 0}R)`;
+          const verMark = isZeroOverlapV2(r) ? ' [v2]' : '';
+          btn.textContent = `📅 ${shortDate}${verMark} (${r.racesEvaluated || 0}R)`;
           btn.onclick = () => selectReport(idx);
           tabsEl.appendChild(btn);
         });
@@ -1072,7 +1129,7 @@
           <div class="empty-state">
             ⏳ <strong>本日の確認レポートは待機中です</strong><br><br>
             土・日・月の最終レース終了後（18:30頃）に自動で結果収集・乖離診断が行われると、<br>
-            ここに馬単・3連複の的中・惜敗・評価ミスの原因・自動学習の結果が表示されます。
+            ここに3連複BOX・フォーメーションの的中・惜敗・評価ミスの原因・重複ゼロ6重みの自動学習結果が表示されます。
           </div>`;
       }
     }
