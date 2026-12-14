@@ -1,22 +1,22 @@
 {
   "weights": {
     "w_abs_index": 0.85,
-    "w_stretch": 0.895,
-    "w_pace": 0.97,
+    "w_stretch": 0.901,
+    "w_pace": 0.976,
     "w_sim": 0.65,
-    "w_closer_bias": 0.939,
-    "w_front_hold": 1.081,
-    "w_inner_frame": 0.985
+    "w_closer_bias": 0.944,
+    "w_front_hold": 1.087,
+    "w_inner_frame": 0.991
   },
   "venueBias": {
     "東京_ダ": 0.043,
     "東京_芝": 0.086,
-    "中山_芝": 0.031,
-    "中山_ダ": 0.03,
+    "中山_芝": 0.029,
+    "中山_ダ": 0.015,
     "阪神_ダ": 0.004,
-    "阪神_芝": 0.132,
-    "中京_芝": -0.036,
-    "中京_ダ": 0.042
+    "阪神_芝": 0.101,
+    "中京_芝": 0.005,
+    "中京_ダ": 0.036
   },
   "calibratedRaceIds": [
     "202605050907",
@@ -63,7 +63,19 @@
     "202606050312",
     "202606050311",
     "202606050310",
-    "202606050309"
+    "202606050309",
+    "202609050412",
+    "202609050411",
+    "202609050410",
+    "202609050409",
+    "202607040412",
+    "202607040411",
+    "202607040410",
+    "202607040409",
+    "202606050412",
+    "202606050411",
+    "202606050410",
+    "202606050409"
   ],
   "history": [
     {
@@ -174,7 +186,38 @@
         "w_front_hold": 0.025,
         "w_inner_frame": -0.018
       }
+    },
+    {
+      "date": "2026-12-14 10:17",
+      "racesCount": 12,
+      "beforeTop3Rate": 41.7,
+      "afterTop3Rate": 41.7,
+      "beforeWinInTop3": 41.7,
+      "afterWinInTop3": 41.7,
+      "totalHitRate": 33.3,
+      "umatanHitRate": 57.1,
+      "sanrenpukuHitRate": 0.0,
+      "honmeiIn2Rate": 66.7,
+      "honmeiIn3Rate": 75.0,
+      "weights": {
+        "w_abs_index": 0.85,
+        "w_stretch": 0.901,
+        "w_pace": 0.976,
+        "w_sim": 0.65,
+        "w_closer_bias": 0.944,
+        "w_front_hold": 1.087,
+        "w_inner_frame": 0.991
+      },
+      "weightDeltas": {
+        "w_abs_index": 0.0,
+        "w_stretch": 0.006,
+        "w_pace": 0.006,
+        "w_sim": 0.0,
+        "w_closer_bias": 0.005,
+        "w_front_hold": 0.006,
+        "w_inner_frame": 0.006
+      }
     }
   ],
-  "updatedAt": "2026-12-12 20:38"
+  "updatedAt": "2026-12-14 10:17"
 }
