@@ -1,11 +1,26 @@
 import os
+import sys
 import re
 import json
 import time
 import math
 import datetime
+from itertools import combinations
 from bs4 import BeautifulSoup
 import requests
+
+# scripts/scoring_engine.py を実行ディレクトリに関わらず確実に読み込む
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
+from scoring_engine import (
+    DEFAULT_MODEL_WEIGHTS,
+    MODEL_WEIGHTS_PATH,
+    WEIGHT_KEYS,
+    compute_weighted_score,
+    load_model_weights_state,
+)
 
 JST = datetime.timezone(datetime.timedelta(hours=9))
 
@@ -14,25 +29,14 @@ HEADERS = {
 }
 
 PREDICTIONS_ARCHIVE_PATH = "data/predictions_archive.json"
-MODEL_WEIGHTS_PATH = "data/model_weights.json"
 CALIBRATION_REPORT_PATH = "data/calibration_report.json"
 LATEST_REVIEW_MD_PATH = "data/latest_review.md"
-
-DEFAULT_WEIGHTS = {
-    "w_abs_index": 1.00,    # 全クラス共通・絶対能力指数の重み
-    "w_stretch": 1.00,      # 4角以降の勢い（伸び・粘り）の重み
-    "w_pace": 1.00,         # ペース＆脚質適性の重み
-    "w_sim": 1.00,          # 展開試走1,000回の重み
-    "w_closer_bias": 1.00,  # コース直線・差し有利バイアスの重み
-    "w_front_hold": 1.00,   # 逃げ・先行の前残り補正の重み
-    "w_inner_frame": 1.00,  # 内枠有利補正の重み
-}
 
 # 過学習（1日の大波乱への過剰反応）を防ぐ安全レンジ
 MIN_WEIGHT = 0.65
 MAX_WEIGHT = 1.40
 WEIGHT_BOUNDS = {
-    "w_abs_index": (0.85, 1.25),  # メイン軸の絶対能力指数は崩れすぎないよう保護
+    "w_base_ability": (0.85, 1.25),  # 第1層・基礎能力は崩れすぎないよう保護
 }
 LEARNING_RATE = 0.025
 L2_REG = 0.03
@@ -59,38 +63,9 @@ def fetch_html(url, default_enc="euc-jp", retries=3):
     return ""
 
 
-def load_model_weights(path=MODEL_WEIGHTS_PATH):
-    base = {
-        "weights": dict(DEFAULT_WEIGHTS),
-        "venueBias": {},
-        "calibratedRaceIds": [],
-        "history": [],
-        "updatedAt": "",
-    }
-    if not os.path.exists(path):
-        return base
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            loaded = json.load(f)
-        if isinstance(loaded, dict):
-            w = dict(DEFAULT_WEIGHTS)
-            if isinstance(loaded.get("weights"), dict):
-                for k in DEFAULT_WEIGHTS:
-                    if k in loaded["weights"]:
-                        w[k] = float(loaded["weights"][k])
-            base["weights"] = w
-            base["venueBias"] = loaded.get("venueBias", {}) if isinstance(loaded.get("venueBias"), dict) else {}
-            base["calibratedRaceIds"] = list(loaded.get("calibratedRaceIds", []))
-            base["history"] = list(loaded.get("history", []))
-            base["updatedAt"] = str(loaded.get("updatedAt", ""))
-    except Exception as e:
-        print(f"load_model_weights warning: {e}")
-    return base
-
-
 def fetch_race_result_details(race_id):
     """
-    netkeiba result.html から確定着順・実ペース・実馬場・4角通過順を取得する。
+    netkeiba result.html から確定着順・人気・実ペース・実馬場・4角通過順を取得する。
     """
     url = f"https://race.netkeiba.com/race/result.html?race_id={race_id}"
     html = fetch_html(url, default_enc="euc_jp")
@@ -156,62 +131,106 @@ def fetch_race_result_details(race_id):
     }
 
 
-def _horse_feature_vector(h, race_avg_idx, n_horses=14):
-    """
-    本番 scripts/collect_races.py のスコア計算式と整合する特徴量を取り出す。
-    """
-    abs_idx = float(h.get("absIndex", h.get("indexScore", race_avg_idx))) - race_avg_idx
-    stretch = (float(h.get("stretchScore", 5.0)) - 5.0) * 0.34
-    pace_adj = float(h.get("paceAdj", 0.0)) * 0.50
-    base_place = 3.0 / max(1, int(n_horses))
-    sim_prob = float(h.get("simPlaceRate", base_place * 100.0)) / 100.0
-    sim_bonus = (sim_prob - base_place) * 5.5
-
-    style = str(h.get("style", "先行"))
-    waku = int(h.get("waku", 4) or 4)
-    closer_coeff = 0.45 if style in ("差し", "追込") else (-0.30 if style == "逃げ" else -0.15)
-    front_coeff = 0.60 if style in ("逃げ", "先行") else -0.30
-    inner_coeff = 0.50 if waku <= 3 else (-0.30 if waku >= 7 else 0.0)
-
-    return {
-        "w_abs_index": abs_idx,
-        "w_stretch": stretch,
-        "w_pace": pace_adj,
-        "w_sim": sim_bonus,
-        "w_closer_bias": closer_coeff,
-        "w_front_hold": front_coeff,
-        "w_inner_frame": inner_coeff,
-    }
+def _parse_unique_nums(text):
+    out = []
+    for x in re.findall(r"\d{1,2}", str(text or "")):
+        v = int(x)
+        if 1 <= v <= 18 and v not in out:
+            out.append(v)
+    return out
 
 
-def _score_horse(fv, weights, venue_front_bias=0.0):
-    sc = (
-        float(weights.get("w_abs_index", 1.0)) * fv["w_abs_index"]
-        + float(weights.get("w_stretch", 1.0)) * fv["w_stretch"]
-        + float(weights.get("w_pace", 1.0)) * fv["w_pace"]
-        + float(weights.get("w_sim", 1.0)) * fv["w_sim"]
-        + (float(weights.get("w_closer_bias", 1.0)) - 1.0) * fv["w_closer_bias"]
-        + ((float(weights.get("w_front_hold", 1.0)) - 1.0) * 2.0 + float(venue_front_bias)) * fv["w_front_hold"]
-        + (float(weights.get("w_inner_frame", 1.0)) - 1.0) * 2.0 * fv["w_inner_frame"]
-    )
-    return sc
+def _expand_formation_combos(col1, col2, col3):
+    combos = set()
+    for a in col1:
+        for b in col2:
+            for c in col3:
+                if len({a, b, c}) == 3:
+                    combos.add(tuple(sorted((a, b, c))))
+    return combos
 
 
 def _parse_bet_buy(race):
     """
-    aiBuy 文字列から馬単（1頭軸マルチ／4頭BOX）または3連複（1頭軸流し／5頭BOX）の買い目を解析する。
+    aiBuy 文字列から 3連複フォーメーション（1頭軸／2頭軸）・3連複BOX・
+    旧形式（3連複1頭軸流し／馬単マルチ／馬単BOX）の買い目を厳密に解析する。
     """
     ai_buy = str(race.get("aiBuy", "") or "")
+    body_clean = re.sub(r"\([^)]*点[^)]*\)", "", ai_buy)
+    body_clean = re.sub(r"\[[^\]]*計\d+点[^\]]*\]", "", body_clean).strip()
 
-    # 1. 馬単1頭軸マルチ（Sランク: 90点以上）
-    m_um = re.search(r"馬単1頭軸マルチ】\s*(\d{1,2})\s*(?:⇔|↔|[-ー－]+)\s*([\d,\s]+)", ai_buy)
+    # 1. 3連複フォーメーション（S: 1頭軸F / A+: 2頭軸F）
+    m_f = re.search(r"(?:三|3)連複F】\s*([^【]+)", body_clean)
+    if m_f:
+        parts = [p.strip() for p in re.split(r"[-ー－✕×xX]+", m_f.group(1).strip()) if p.strip()]
+        if len(parts) >= 3:
+            c1 = _parse_unique_nums(parts[0])
+            c2 = _parse_unique_nums(parts[1])
+            c3 = _parse_unique_nums(parts[2])
+            combos = _expand_formation_combos(c1, c2, c3)
+            covered = []
+            for n in c1 + c2 + c3:
+                if n not in covered:
+                    covered.append(n)
+            if len(c1) == 1:
+                btype = "sanrenpuku_f1"
+                label = "3連複1頭軸フォーメーション"
+            elif len(c1) == 2:
+                btype = "sanrenpuku_f2"
+                label = "3連複2頭軸フォーメーション"
+            else:
+                btype = "sanrenpuku_f"
+                label = "3連複フォーメーション"
+            return {
+                "category": "3連複",
+                "type": btype,
+                "label": label,
+                "axis": c1[0] if c1 else 0,
+                "col1": c1,
+                "col2": c2,
+                "col3": c3,
+                "opps": [n for n in covered if n not in c1],
+                "covered": covered,
+                "combos": combos,
+            }
+
+    # 2. 3連複BOX（メイン：84点以下）
+    m_box = re.search(r"(?:三|3)連複\d*頭?BOX】\s*([\d,\s]+)", body_clean)
+    if m_box:
+        nums = _parse_unique_nums(m_box.group(1))
+        if nums:
+            combos = {tuple(sorted(c)) for c in combinations(nums, 3)}
+            return {
+                "category": "3連複",
+                "type": "sanrenpuku_box",
+                "label": f"3連複{len(nums)}頭BOX",
+                "axis": nums[0],
+                "opps": nums[1:],
+                "covered": nums,
+                "combos": combos,
+            }
+
+    # 3. 3連複1頭軸流し（旧形式互換）
+    m_axis = re.search(r"(?:三|3)連複1頭軸】\s*(\d{1,2})\s*[-ー－]+\s*([\d,\s]+)", body_clean)
+    if m_axis:
+        axis_num = int(m_axis.group(1))
+        opps = [v for v in _parse_unique_nums(m_axis.group(2)) if v != axis_num]
+        combos = {tuple(sorted((axis_num, a, b))) for a, b in combinations(opps, 2)}
+        return {
+            "category": "3連複",
+            "type": "sanrenpuku_axis",
+            "label": "3連複1頭軸流し",
+            "axis": axis_num,
+            "opps": opps,
+            "covered": [axis_num] + opps,
+            "combos": combos,
+        }
+
+    # 4. 馬単1頭軸マルチ（旧形式互換）
+    m_um = re.search(r"馬単1頭軸マルチ】\s*(\d{1,2})\s*(?:⇔|↔|[-ー－]+)\s*([\d,\s]+)", body_clean)
     if m_um:
         axis_num = int(m_um.group(1))
-        opps = []
-        for x in re.findall(r"\d{1,2}", m_um.group(2)):
-            v = int(x)
-            if 1 <= v <= 18 and v != axis_num and v not in opps:
-                opps.append(v)
+        opps = [v for v in _parse_unique_nums(m_um.group(2)) if v != axis_num]
         return {
             "category": "馬単",
             "type": "umatan_multi",
@@ -221,14 +240,10 @@ def _parse_bet_buy(race):
             "covered": [axis_num] + opps,
         }
 
-    # 2. 馬単BOX（A+ランク: 85〜89点）
-    m_ub = re.search(r"馬単\d*頭?BOX】\s*([\d,\s]+)", ai_buy)
+    # 5. 馬単BOX（旧形式互換）
+    m_ub = re.search(r"馬単\d*頭?BOX】\s*([\d,\s]+)", body_clean)
     if m_ub:
-        nums = []
-        for x in re.findall(r"\d{1,2}", m_ub.group(1)):
-            v = int(x)
-            if 1 <= v <= 18 and v not in nums:
-                nums.append(v)
+        nums = _parse_unique_nums(m_ub.group(1))
         if nums:
             return {
                 "category": "馬単",
@@ -239,86 +254,31 @@ def _parse_bet_buy(race):
                 "covered": nums,
             }
 
-    # 3. 3連複1頭軸流し（旧形式互換）
-    m_axis = re.search(r"(?:三|3)連複1頭軸】\s*(\d{1,2})\s*[-ー－]\s*([\d,\s]+)", ai_buy)
-    if m_axis:
-        axis_num = int(m_axis.group(1))
-        opps = []
-        for x in re.findall(r"\d{1,2}", m_axis.group(2)):
-            v = int(x)
-            if 1 <= v <= 18 and v != axis_num and v not in opps:
-                opps.append(v)
-        return {
-            "category": "3連複",
-            "type": "sanrenpuku_axis",
-            "label": "3連複1頭軸流し",
-            "axis": axis_num,
-            "opps": opps,
-            "covered": [axis_num] + opps,
-        }
-
-    # 4. 3連複BOX（84点以下）
-    m_box = re.search(r"(?:三|3)連複\d*頭?BOX】\s*([\d,\s]+)", ai_buy)
-    if m_box:
-        nums = []
-        for x in re.findall(r"\d{1,2}", m_box.group(1)):
-            v = int(x)
-            if 1 <= v <= 18 and v not in nums:
-                nums.append(v)
-        if nums:
-            return {
-                "category": "3連複",
-                "type": "sanrenpuku_box",
-                "label": f"3連複{len(nums)}頭BOX",
-                "axis": nums[0],
-                "opps": nums[1:],
-                "covered": nums,
-            }
-
-    # フォールバック：印・絶対能力指数と信頼度から買い目を補完
+    # フォールバック：印・総合スコア順から3連複5頭BOXとして補完
     mark_order = {"◎": 1, "○": 2, "▲": 3, "☆": 4, "△": 5}
     horses = sorted(
         race.get("horses", []),
         key=lambda x: (
             mark_order.get(x.get("markJemi") or x.get("mark") or "-", 9),
-            -float(x.get("absIndex", x.get("indexScore", 70.0))),
+            -float(x.get("totalScore", x.get("absIndex", x.get("indexScore", 70.0)))),
         ),
     )
-    sc = int(race.get("confidenceScore", 0) or 0)
-    if sc >= 90 and len(horses) >= 7:
-        nums = [int(h["num"]) for h in horses[:7] if h.get("num")]
-        return {
-            "category": "馬単",
-            "type": "umatan_multi",
-            "label": "馬単1頭軸マルチ",
-            "axis": nums[0],
-            "opps": nums[1:],
-            "covered": nums,
-        }
-    if sc >= 85 and len(horses) >= 4:
-        nums = [int(h["num"]) for h in horses[:4] if h.get("num")]
-        return {
-            "category": "馬単",
-            "type": "umatan_box",
-            "label": "馬単4頭BOX",
-            "axis": nums[0],
-            "opps": nums[1:],
-            "covered": nums,
-        }
     fallback_nums = [int(h["num"]) for h in horses[:5] if h.get("num")]
     return {
         "category": "3連複",
         "type": "sanrenpuku_box",
-        "label": "3連複5頭BOX",
+        "label": f"3連複{len(fallback_nums)}頭BOX",
         "axis": fallback_nums[0] if fallback_nums else 0,
         "opps": fallback_nums[1:],
         "covered": fallback_nums,
+        "combos": {tuple(sorted(c)) for c in combinations(fallback_nums, 3)},
     }
 
 
 def _evaluate_bet_outcome(buy_info, actual_top3):
     """
-    馬単（1頭軸マルチ／4頭BOX）および3連複（1頭軸流し／5頭BOX）の的中・惜敗・不的中を判定する。
+    3連複（5頭BOX／1頭軸フォーメーション／2頭軸フォーメーション／1頭軸流し）および
+    旧形式の馬単について、的中・惜敗・不的中を厳密に判定する。
     """
     if len(actual_top3) < 2:
         return "判定不可", 0
@@ -332,6 +292,7 @@ def _evaluate_bet_outcome(buy_info, actual_top3):
     btype = buy_info.get("type", "sanrenpuku_box")
     covered_set = set(buy_info.get("covered", []))
 
+    # 旧形式：馬単互換
     if btype == "umatan_multi":
         axis_num = buy_info.get("axis", 0)
         opps_set = set(buy_info.get("opps", []))
@@ -362,10 +323,30 @@ def _evaluate_bet_outcome(buy_info, actual_top3):
             return "1頭のみ連対", 1
         return "不的中", 0
 
+    # 3連複判定
     if len(top3_set) < 3:
         return "判定不可", 0
 
+    actual_combo = tuple(sorted(actual_top3[:3]))
+    combos_set = buy_info.get("combos") or set()
     covered_hits = len(top3_set & covered_set)
+
+    if btype in ("sanrenpuku_f1", "sanrenpuku_f2", "sanrenpuku_f"):
+        if actual_combo in combos_set:
+            return "的中", 3
+        col1_set = set(buy_info.get("col1", []))
+        if covered_hits >= 3:
+            if btype == "sanrenpuku_f1" and not (top3_set & col1_set):
+                return "軸飛びタテ目（惜敗）", 3
+            if btype == "sanrenpuku_f2" and not (top3_set & col1_set):
+                return "2頭軸飛びタテ目（惜敗）", 3
+            return "フォーメーション抜け（惜敗）", 3
+        if covered_hits == 2:
+            if btype == "sanrenpuku_f1":
+                return ("ヒモ1頭抜け（惜敗）" if (top3_set & col1_set) else "軸飛び（相手2頭的中）"), 2
+            return "1頭抜け（惜敗）", 2
+        return "不的中", covered_hits
+
     if btype == "sanrenpuku_axis":
         axis_num = buy_info.get("axis", 0)
         opps_set = set(buy_info.get("opps", []))
@@ -383,6 +364,7 @@ def _evaluate_bet_outcome(buy_info, actual_top3):
                 return "軸飛び（相手2頭的中）", 2
             return "軸飛び不的中", opp_hits
 
+    # 3連複BOX
     if covered_hits >= 3:
         return "的中", 3
     if covered_hits == 2:
@@ -397,7 +379,7 @@ def _is_near_miss(outcome):
 
 def diagnose_race_gap(race, res_detail):
     """
-    『最初の予想（馬単／3連複買い目・印・信頼度）』と『実際の結果』の乖離を徹底分析し、
+    『最初の予想（3連複BOX・フォーメーション／印・信頼度）』と『実際の結果』の乖離を分析し、
     評価ミス要因・買い目漏れ激走馬の特徴・軸馬凡走理由を構造化して返す。
     """
     finish_map = res_detail.get("finishMap", {})
@@ -409,8 +391,12 @@ def diagnose_race_gap(race, res_detail):
     horses = race.get("horses", [])
     h_by_num = {h.get("num"): h for h in horses}
 
-    by_idx = sorted(horses, key=lambda x: float(x.get("absIndex", x.get("indexScore", 70.0))), reverse=True)
-    idx_rank_map = {h.get("num"): i + 1 for i, h in enumerate(by_idx)}
+    by_score = sorted(
+        horses,
+        key=lambda x: float(x.get("totalScore", x.get("absIndex", x.get("indexScore", 70.0)))),
+        reverse=True,
+    )
+    score_rank_map = {h.get("num"): i + 1 for i, h in enumerate(by_score)}
 
     honmei = next((h for h in horses if (h.get("markJemi") or h.get("mark")) == "◎"), None)
     pred_top3 = [h.get("num") for h in horses if (h.get("markJemi") or h.get("mark")) in ("◎", "○", "▲")]
@@ -423,7 +409,6 @@ def diagnose_race_gap(race, res_detail):
     bet_outcome, covered_hit_cnt = _evaluate_bet_outcome(buy_info, actual_top3)
     bet_category = buy_info.get("category", "3連複")
 
-    # 馬単は1〜2着の漏れ馬、3連複は1〜3着の漏れ馬を評価ミス対象として抽出
     target_finishers = actual_top3[:2] if bet_category == "馬単" else actual_top3
     covered_set = set(buy_info.get("covered", []))
     missed_top3 = []
@@ -435,7 +420,7 @@ def diagnose_race_gap(race, res_detail):
             continue
         mh = h_by_num.get(num, {})
         rk = finish_map.get(num, 99)
-        idx_rk = idx_rank_map.get(num, 99)
+        sc_rk = score_rank_map.get(num, 99)
         m_style = str(mh.get("style", "?"))
         m_waku = int(mh.get("waku", 0) or 0)
         m_idx = float(mh.get("absIndex", mh.get("indexScore", 0.0)) or 0.0)
@@ -443,12 +428,12 @@ def diagnose_race_gap(race, res_detail):
         m_pop = pop_map.get(num, 0)
 
         cause_parts = []
-        near_border = (len(covered_set) + 2)
-        if idx_rk <= near_border:
-            cause_parts.append(f"指数{idx_rk}位の僅差漏れ")
+        near_border = len(covered_set) + 2
+        if sc_rk <= near_border:
+            cause_parts.append(f"総合{sc_rk}位の僅差漏れ")
             miss_tags.append("僅差漏れ")
         else:
-            cause_parts.append(f"指数{idx_rk}位と過小評価")
+            cause_parts.append(f"総合{sc_rk}位と過小評価")
             miss_tags.append("能力過小評価")
 
         if m_style in ("逃げ", "先行") and avg_p4 > 0 and avg_p4 <= 4.5:
@@ -469,13 +454,13 @@ def diagnose_race_gap(race, res_detail):
             "name": mh.get("name", f"{num}番"),
             "rank": rk,
             "pop": m_pop,
-            "idxRank": idx_rk,
+            "idxRank": sc_rk,
             "absIndex": m_idx,
             "stability": m_stab,
             "style": m_style,
             "waku": m_waku,
             "cause": "・".join(cause_parts),
-            "label": f"{num}番{mh.get('name', '')}({rk}着{pop_str}/指数{idx_rk}位:{m_idx}/脚質:{m_style}/枠:{m_waku})",
+            "label": f"{num}番{mh.get('name', '')}({rk}着{pop_str}/総合{sc_rk}位・基礎{m_idx}/脚質:{m_style}/枠:{m_waku})",
         })
 
     reasons = []
@@ -505,7 +490,7 @@ def diagnose_race_gap(race, res_detail):
         elif avg_waku >= 6.5:
             reasons.append("外枠有利の馬場バイアス（1〜3着が外枠集中）")
 
-    if honmei and honmei_rk >= (3 if buy_info.get("type") == "umatan_multi" else 4):
+    if honmei and honmei_rk >= 4:
         h_style = str(honmei.get("style", ""))
         if h_style in ("逃げ", "先行") and actual_pace == "H":
             reasons.append(f"◎{honmei['num']}番({honmei_rk}着)がハイペースで先行消耗")
@@ -514,14 +499,16 @@ def diagnose_race_gap(race, res_detail):
 
     if not reasons:
         if bet_outcome == "的中":
-            reasons.append(f"実力評価・買い目構成ともに結果と整合（{bet_category}的中）")
+            reasons.append(f"重複ゼロ実力評価・買い目構成ともに結果と整合（{buy_info.get('label', bet_category)}的中）")
+        elif "フォーメーション抜け" in bet_outcome:
+            reasons.append("上位6頭カバー内に1〜3着全頭が入るもフォーメーション条件から僅差抜け")
         elif honmei_rk <= 3 and hit_cnt >= 2:
             reasons.append("軸・相手上位は概ね整合もあと1頭が評価僅差で漏れ")
         else:
             reasons.append("上位僅差の展開アヤ・個別馬の当日デキ差")
 
-    orig_top_idx_num = by_idx[0]["num"] if by_idx else 0
-    orig_top_idx_rk = finish_map.get(orig_top_idx_num, 99) if orig_top_idx_num else 99
+    orig_top_num = by_score[0]["num"] if by_score else 0
+    orig_top_rk = finish_map.get(orig_top_num, 99) if orig_top_num else 99
 
     return {
         "raceId": race.get("raceId"),
@@ -531,7 +518,7 @@ def diagnose_race_gap(race, res_detail):
         "confidenceScore": int(race.get("confidenceScore", 0) or 0),
         "isBuyTarget": bool(race.get("isBuyTarget", False)),
         "isAxisAligned": bool(race.get("isAxisAligned", False)),
-        "axisPromotedByStability": bool(race.get("axisPromotedByStability", False)),
+        "axisPromotedByStability": False,
         "betCategory": bet_category,
         "buyType": buy_info.get("label", "3連複5頭BOX"),
         "coveredNums": buy_info.get("covered", []),
@@ -541,7 +528,7 @@ def diagnose_race_gap(race, res_detail):
         "actualTop3": actual_top3,
         "honmei": f"{honmei['num']}番{honmei['name']}({honmei_rk}着)" if honmei else "-",
         "honmeiRank": honmei_rk,
-        "origTopIdxRank": orig_top_idx_rk,
+        "origTopIdxRank": orig_top_rk,
         "hitInTop3": hit_cnt,
         "actualPace": actual_pace or "-",
         "actualBaba": actual_baba or pred_baba,
@@ -553,7 +540,7 @@ def diagnose_race_gap(race, res_detail):
 
 def build_review_summary_and_suggestions(race_diagnostics, weight_deltas, new_vb):
     """
-    レース群の診断結果を集計し、馬単・3連複別の実績、信頼度別実績、評価ミス傾向、システム改善提案を生成する。
+    レース群の診断結果を集計し、3連複BOX／フォーメーション別の実績・信頼度別実績・改善提案を生成する。
     """
     total = len(race_diagnostics)
     if total == 0:
@@ -572,19 +559,19 @@ def build_review_summary_and_suggestions(race_diagnostics, weight_deltas, new_vb
     sanren_hits = sum(1 for d in sanren_races if d.get("betOutcome") == "的中")
     sanren_near = sum(1 for d in sanren_races if _is_near_miss(d.get("betOutcome", "")))
 
-    # 信頼度ランク別集計（S:馬単マルチ / A+:馬単4BOX / 84点以下:3連複5BOX）
+    # 信頼度ランク別集計（S:3連複1頭軸F / A+:3連複2頭軸F / 84点以下:3連複5頭BOX）
     conf_buckets = {}
     for d in race_diagnostics:
         sc = int(d.get("confidenceScore", 0) or 0)
         rk = str(d.get("confidence", "-") or "-")
         if sc >= 90:
-            key = "S(90+/馬単マルチ)"
+            key = "S(90+/3連複1頭軸F)"
         elif sc >= 85:
-            key = "A+(85-89/馬単4BOX)"
+            key = "A+(85-89/3連複2頭軸F)"
         elif sc >= 75:
-            key = "A(75-84/3連複BOX)"
+            key = "A(75-84/3連複5BOX)"
         elif sc >= 55:
-            key = "B(55-74/3連複BOX)"
+            key = "B(55-74/3連複5BOX)"
         else:
             key = f"{rk}(〜54/見送り)"
         b = conf_buckets.setdefault(key, {"races": 0, "honmeiIn2": 0, "honmeiIn3": 0, "hits": 0, "nearMiss": 0})
@@ -598,13 +585,8 @@ def build_review_summary_and_suggestions(race_diagnostics, weight_deltas, new_vb
         elif _is_near_miss(d.get("betOutcome", "")):
             b["nearMiss"] += 1
 
-    s_multi_races = [d for d in race_diagnostics if d.get("buyType") == "馬単1頭軸マルチ"]
-    aplus_box_races = [d for d in race_diagnostics if d.get("buyType") == "馬単4頭BOX"]
-
-    # 安定度繰り上げ検証
-    promoted = [d for d in race_diagnostics if d.get("axisPromotedByStability")]
-    promo_good = sum(1 for d in promoted if int(d.get("honmeiRank", 99)) <= 3)
-    promo_orig_good = sum(1 for d in promoted if int(d.get("origTopIdxRank", 99)) <= 3)
+    f1_races = [d for d in race_diagnostics if d.get("buyType") == "3連複1頭軸フォーメーション"]
+    f2_races = [d for d in race_diagnostics if d.get("buyType") == "3連複2頭軸フォーメーション"]
 
     miss_counter = {}
     reason_counter = {"ペース想定ズレ": 0, "前残り決着": 0, "差し・追込決着": 0, "内枠有利": 0, "外枠有利": 0, "馬場変化": 0}
@@ -617,57 +599,49 @@ def build_review_summary_and_suggestions(race_diagnostics, weight_deltas, new_vb
                     reason_counter[k] += 1
 
     suggestions = []
-    # 1. Sランク（馬単1頭軸マルチ）の◎連対率チェック
-    if len(s_multi_races) >= 3:
-        s_in2_rate = sum(1 for d in s_multi_races if int(d.get("honmeiRank", 99)) <= 2) / len(s_multi_races) * 100.0
-        if s_in2_rate < 45.0:
+
+    # 1. Sランク（3連複1頭軸フォーメーション）の◎3着内率チェック
+    if len(f1_races) >= 3:
+        f1_in3_rate = sum(1 for d in f1_races if int(d.get("honmeiRank", 99)) <= 3) / len(f1_races) * 100.0
+        if f1_in3_rate < 60.0:
             suggestions.append(
-                f"【Sランク軸選定の見直し候補】馬単1頭軸マルチ（90点以上）の◎連対率（2着内率）が {s_in2_rate:.1f}% と低めです。"
-                f"複数週続く場合は、Sランクでも馬単4頭BOXへ寄せるか、軸安定度の要件強化を検討してください。"
+                f"【Sランク1頭軸Fの見直し候補】3連複1頭軸フォーメーション（90点以上）の◎3着内率が {f1_in3_rate:.1f}% と低めです。"
+                f"複数週続く場合は、Sランクの軸安定度要件強化または2頭軸フォーメーションへの寄席を検討してください。"
             )
 
-    # 2. A+ランク（馬単4頭BOX）の取りこぼし傾向チェック
-    if len(aplus_box_races) >= 3:
-        box_3rd_miss = sum(1 for d in aplus_box_races if "3着抜け" in str(d.get("betOutcome", "")))
-        if box_3rd_miss >= max(2, int(len(aplus_box_races) * 0.45)):
-            suggestions.append(
-                f"【馬単4頭BOXの惜敗傾向】85〜89点レース {len(aplus_box_races)}戦中 {box_3rd_miss}戦で1・3着/2・3着抜けが発生しています。"
-                f"5番手（△1）の2着食い込みが多い場合は、馬単フォーメーション（◎○▲→◎○▲☆△1：12点）への切替候補です。"
-            )
-
-    # 3. 安定度繰り上げの効果チェック
-    if len(promoted) >= 3 and promo_good < promo_orig_good:
+    # 2. フォーメーション抜け（カバー6頭内に1〜3着全頭あり）の傾向チェック
+    form_miss_cnt = sum(1 for d in (f1_races + f2_races) if "フォーメーション抜け" in str(d.get("betOutcome", "")))
+    if form_miss_cnt >= 2:
         suggestions.append(
-            f"【◎繰り上げ条件の見直し候補】近5走安定度で◎へ繰り上げた {len(promoted)}戦中、"
-            f"繰り上げ馬の3着内 {promo_good}回に対し元の能力1位が {promo_orig_good}回好走しています。"
-            f"繰り上げ許容差（現在1.8pt）を狭める候補です。"
+            f"【フォーメーション列配置の見直し候補】カバー6頭内に1〜3着が入ったにも関わらず列条件で外れたレースが {form_miss_cnt}戦あります。"
+            f"△勢の食い込みが多い場合は、2列目の拡大または3連複5頭BOXへの統一を検討してください。"
         )
 
-    # 4. 展開・バイアス傾向チェック
+    # 3. 展開・バイアス傾向チェック
     if reason_counter["前残り決着"] >= max(3, int(total * 0.35)):
         suggestions.append(
             f"【前残り傾向の検出】全{total}戦中{reason_counter['前残り決着']}戦で前残り決着。"
-            f"会場別トラックバイアス（venueBias）を自動補正済みですが、継続する場合は先行粘り係数の強化が有効です。"
+            f"会場別トラックバイアス（venueBias）を自動補正済みです。"
         )
     if reason_counter["差し・追込決着"] >= max(3, int(total * 0.35)):
         suggestions.append(
             f"【差し決着傾向の検出】全{total}戦中{reason_counter['差し・追込決着']}戦で後方差し決着。"
-            f"トラックバイアスを自動補正済みです。"
+            f"会場別トラックバイアスを自動補正済みです。"
         )
     if miss_counter.get("僅差漏れ", 0) >= max(3, int(total * 0.30)):
         suggestions.append(
             f"【惜敗（僅差漏れ）多数】買い目外から好走した馬のうち、僅差漏れが {miss_counter['僅差漏れ']}頭ありました。"
-            f"評価の方向性自体は合っており、重み付けの自動微調整で精度向上の余地があります。"
+            f"重複ゼロ6項目の重み微調整で順位精度をさらに詰められる状態です。"
         )
     if miss_counter.get("能力過小評価", 0) >= max(4, int(total * 0.40)):
         suggestions.append(
-            f"【過小評価馬の多発】下位指数からの好走が {miss_counter['能力過小評価']}頭発生しています。"
-            f"該当馬の共通点（距離短縮・格上転戦・休み明け・斤量等）を数週分集めて計算式の改善候補に挙げましょう。"
+            f"【過小評価馬の多発】下位評価からの好走が {miss_counter['能力過小評価']}頭発生しています。"
+            f"該当馬の共通点（左右回り・同コース・同距離・休み明け等）を年末検証の追加候補に挙げましょう。"
         )
 
     if not suggestions:
         suggestions.append(
-            "現時点で大きな構造的歪みは検出されていません。自動微調整されたパラメータ（model_weights.json）のまま次週の検証を継続してください。"
+            "現時点で大きな構造的歪みは検出されていません。重複ゼロ6項目の自動微調整パラメータ（model_weights.json）のまま検証を継続してください。"
         )
 
     summary = {
@@ -687,11 +661,6 @@ def build_review_summary_and_suggestions(race_diagnostics, weight_deltas, new_vb
         "sanrenpukuHitCount": sanren_hits,
         "sanrenpukuHitRate": round(sanren_hits / len(sanren_races) * 100.0, 1) if sanren_races else 0.0,
         "sanrenpukuNearMissCount": sanren_near,
-        "stabilityPromotionCheck": {
-            "count": len(promoted),
-            "promotedIn3": promo_good,
-            "origTopIdxIn3": promo_orig_good,
-        },
         "confidenceBreakdown": conf_buckets,
         "missTagCounts": miss_counter,
         "gapReasonCounts": reason_counter,
@@ -710,11 +679,11 @@ def write_markdown_review(report_entry, path=LATEST_REVIEW_MD_PATH):
     sugs = report_entry.get("improvementSuggestions", []) or []
 
     lines = [
-        "# 🏁 最終レース後 予想検証＆システム改善レポート",
+        "# 🏁 最終レース後 予想検証＆システム改善レポート（重複ゼロ・4層分離版）",
         f"- 更新日時: {report_entry.get('date', '')} (JST)",
-        f"- 対象レース数: **{report_entry.get('racesEvaluated', 0)}レース**（馬単 {sm.get('umatanTotalCount', 0)}戦 / 3連複 {sm.get('sanrenpukuTotalCount', 0)}戦）",
+        f"- 対象レース数: **{report_entry.get('racesEvaluated', 0)}レース**（3連複 {sm.get('sanrenpukuTotalCount', 0)}戦 / 馬単 {sm.get('umatanTotalCount', 0)}戦）",
         f"- ◎本命 成績: 連対率(2着内) **{sm.get('honmeiIn2Rate', 0.0)}%** ({sm.get('honmeiIn2Count', 0)}/{sm.get('totalRaces', 0)}) / 3着内率 **{sm.get('honmeiIn3Rate', 0.0)}%** ({sm.get('honmeiIn3Count', 0)}/{sm.get('totalRaces', 0)})",
-        f"- 買い目 的中合計: **{sm.get('totalHitCount', 0)}的中** ({sm.get('totalHitRate', 0.0)}%) 〔馬単 {sm.get('umatanHitCount', 0)}/{sm.get('umatanTotalCount', 0)}・3連複 {sm.get('sanrenpukuHitCount', 0)}/{sm.get('sanrenpukuTotalCount', 0)}〕 / 惜敗: **{sm.get('nearMissCount', 0)}戦**",
+        f"- 買い目 的中合計: **{sm.get('totalHitCount', 0)}的中** ({sm.get('totalHitRate', 0.0)}%) / 惜敗: **{sm.get('nearMissCount', 0)}戦**",
         f"- 自動学習による再予想一致率（◎○▲の3着内）: **{report_entry.get('beforeTop3Rate', 0.0)}% → {report_entry.get('afterTop3Rate', 0.0)}%**",
         "",
         "## 💡 システム改善ポイント・自動診断",
@@ -737,7 +706,7 @@ def write_markdown_review(report_entry, path=LATEST_REVIEW_MD_PATH):
 
     lines += [
         "",
-        "## 🔧 今回自動更新した重みパラメータ",
+        "## 🔧 今回自動更新した重みパラメータ（重複ゼロ独立6項目）",
         f"- 変更量: `{json.dumps(report_entry.get('weightChanges', {}), ensure_ascii=False)}`",
         f"- 最新重み: `{json.dumps(report_entry.get('updatedWeights', {}), ensure_ascii=False)}`",
         f"- 会場別トラックバイアス(＋前残り/－差し): `{json.dumps(report_entry.get('venueBias', {}), ensure_ascii=False)}`",
@@ -752,7 +721,7 @@ def write_markdown_review(report_entry, path=LATEST_REVIEW_MD_PATH):
             f"### {mark_icon} {d.get('race', '')} 〔信頼度{d.get('confidence', '-')}:{d.get('confidenceScore', 0)}点 / {d.get('buyType', '')}〕 → **{outcome}**"
         )
         lines.append(
-            f"- {cat}買い目: `{d.get('coveredNums', [])}` / 結果1〜3着: `{d.get('actualTop3', [])}` / ◎本命: {d.get('honmei', '-')}"
+            f"- {cat}カバー馬番: `{d.get('coveredNums', [])}` / 結果1〜3着: `{d.get('actualTop3', [])}` / ◎本命: {d.get('honmei', '-')}"
         )
         lines.append(f"- 乖離・展開要因: {' / '.join(d.get('gapReasons', []))}")
         missed = d.get("missedTop3", []) or []
@@ -777,25 +746,70 @@ def write_markdown_review(report_entry, path=LATEST_REVIEW_MD_PATH):
             print(f"GITHUB_STEP_SUMMARY write skip: {e}")
 
 
+def _extract_learnable_components(race, horses):
+    """
+    重複ゼロ版（v2.0）で保存された独立6コンポーネントを取り出す。
+    旧形式（scoreComponents未保存）のレースは学習対象外（None）とする。
+    """
+    valid_map = {}
+    for h in horses:
+        comps = h.get("scoreComponents")
+        if not isinstance(comps, dict):
+            continue
+        if all(k in comps for k in ("base_ability_rel", "condition", "pace", "course_style", "frame", "stretch")):
+            valid_map[h["num"]] = {
+                "base_ability": float(comps.get("base_ability", h.get("absIndex", 70.0))),
+                "base_ability_rel": float(comps["base_ability_rel"]),
+                "condition": float(comps["condition"]),
+                "pace": float(comps["pace"]),
+                "course_style": float(comps["course_style"]),
+                "frame": float(comps["frame"]),
+                "stretch": float(comps["stretch"]),
+                "front_unit": float(comps.get("front_unit", 0.0)),
+            }
+    if len(valid_map) < 5:
+        return None, 0.0
+
+    race_avg_base = float(race.get("raceAvgBase", 0.0) or 0.0)
+    if race_avg_base <= 0.0:
+        race_avg_base = sum(v["base_ability"] for v in valid_map.values()) / len(valid_map)
+    return valid_map, race_avg_base
+
+
+def _component_grad_vector(comps):
+    """compute_weighted_score の各重みパラメータに対する偏微分ベクトル（100%数式一致）"""
+    return {
+        "w_base_ability": float(comps["base_ability_rel"]),
+        "w_condition": float(comps["condition"]),
+        "w_pace": float(comps["pace"]),
+        "w_course_style": float(comps["course_style"]),
+        "w_frame": float(comps["frame"]),
+        "w_stretch": float(comps["stretch"]),
+    }
+
+
 def _eval_top3_alignment(races_with_details, weights, venue_bias):
+    """scoring_engine.compute_weighted_score を使って◎○▲の3着内一致率・1着カバー率を評価"""
     total_races = 0
     top3_hits = 0
     winner_in_top3 = 0
+
     for r, res_detail in races_with_details:
         finish_map = res_detail["finishMap"]
         horses = [h for h in r.get("horses", []) if h.get("num") in finish_map]
-        if len(horses) < 5:
+        comps_map, race_avg_base = _extract_learnable_components(r, horses)
+        if not comps_map:
             continue
-        n_horses = len(horses)
-        avg_idx = sum(float(h.get("absIndex", h.get("indexScore", 70.0))) for h in horses) / n_horses
-        v_key = f"{r.get('venue', '')}_{'ダ' if 'ダ' in str(r.get('course', '')) else '芝'}"
+
+        v_key = str(r.get("venueBiasKey") or f"{r.get('venue', '')}_{'ダ' if 'ダ' in str(r.get('course', '')) else '芝'}")
         vb = float(venue_bias.get(v_key, 0.0))
 
         scored = []
-        for h in horses:
-            fv = _horse_feature_vector(h, avg_idx, n_horses=n_horses)
-            scored.append((_score_horse(fv, weights, vb), h["num"]))
+        for num, comps in comps_map.items():
+            sc, _ = compute_weighted_score(comps, weights, race_avg_base, venue_front_bias=vb)
+            scored.append((sc, num))
         scored.sort(key=lambda x: x[0], reverse=True)
+
         pred_top3 = {num for _, num in scored[:3]}
         actual_top3 = {num for num, rk in finish_map.items() if rk <= 3}
         actual_win = {num for num, rk in finish_map.items() if rk == 1}
@@ -811,41 +825,38 @@ def _eval_top3_alignment(races_with_details, weights, venue_bias):
 
 
 def calibrate_from_results(races_with_details, model_state, epochs=6):
+    """
+    scoring_engine.compute_weighted_score と 100% 同一の数式を用いて、
+    重複ゼロ独立6重み＋会場別トラックバイアスをペアワイズランキング学習で微調整する。
+    """
     weights = dict(model_state["weights"])
     venue_bias = dict(model_state.get("venueBias", {}))
 
     before_top3, before_win = _eval_top3_alignment(races_with_details, weights, venue_bias)
 
-    grad_scales = {
-        "w_abs_index": 1.0,
-        "w_stretch": 1.0,
-        "w_pace": 1.0,
-        "w_sim": 1.0,
-        "w_closer_bias": 1.0,
-        "w_front_hold": 2.0,
-        "w_inner_frame": 2.0,
-    }
-
     for _ in range(epochs):
-        grads = {k: 0.0 for k in DEFAULT_WEIGHTS}
+        grads = {k: 0.0 for k in WEIGHT_KEYS}
         vb_grads = {}
         pair_count = 0
 
         for r, res_detail in races_with_details:
             finish_map = res_detail["finishMap"]
             horses = [h for h in r.get("horses", []) if h.get("num") in finish_map]
-            if len(horses) < 5:
+            comps_map, race_avg_base = _extract_learnable_components(r, horses)
+            if not comps_map:
                 continue
-            n_horses = len(horses)
-            avg_idx = sum(float(h.get("absIndex", h.get("indexScore", 70.0))) for h in horses) / n_horses
-            v_key = f"{r.get('venue', '')}_{'ダ' if 'ダ' in str(r.get('course', '')) else '芝'}"
+
+            v_key = str(r.get("venueBiasKey") or f"{r.get('venue', '')}_{'ダ' if 'ダ' in str(r.get('course', '')) else '芝'}")
             vb = float(venue_bias.get(v_key, 0.0))
 
-            fvs = {h["num"]: _horse_feature_vector(h, avg_idx, n_horses=n_horses) for h in horses}
-            scores = {num: _score_horse(fv, weights, vb) for num, fv in fvs.items()}
+            fvs = {num: _component_grad_vector(comps) for num, comps in comps_map.items()}
+            scores = {
+                num: compute_weighted_score(comps, weights, race_avg_base, venue_front_bias=vb)[0]
+                for num, comps in comps_map.items()
+            }
 
-            winners = [h["num"] for h in horses if finish_map[h["num"]] <= 3]
-            losers = [h["num"] for h in horses if finish_map[h["num"]] >= 4]
+            winners = [num for num in comps_map if finish_map[num] <= 3]
+            losers = [num for num in comps_map if finish_map[num] >= 4]
             for w_num in winners:
                 w_rk = finish_map[w_num]
                 imp = 1.6 if w_rk == 1 else (1.2 if w_rk == 2 else 1.0)
@@ -854,16 +865,18 @@ def calibrate_from_results(races_with_details, model_state, epochs=6):
                     prob_err = 1.0 / (1.0 + math.exp(max(-10.0, min(10.0, diff))))
                     if prob_err < 0.05:
                         continue
-                    for k in DEFAULT_WEIGHTS:
-                        grads[k] += imp * prob_err * grad_scales[k] * (fvs[w_num][k] - fvs[l_num][k])
-                    vb_grads[v_key] = vb_grads.get(v_key, 0.0) + imp * prob_err * (fvs[w_num]["w_front_hold"] - fvs[l_num]["w_front_hold"])
+                    for k in WEIGHT_KEYS:
+                        grads[k] += imp * prob_err * (fvs[w_num][k] - fvs[l_num][k])
+                    vb_grads[v_key] = vb_grads.get(v_key, 0.0) + imp * prob_err * (
+                        comps_map[w_num]["front_unit"] - comps_map[l_num]["front_unit"]
+                    )
                     pair_count += 1
 
         if pair_count == 0:
             break
 
-        for k in DEFAULT_WEIGHTS:
-            step = LEARNING_RATE * (grads[k] / pair_count) - L2_REG * (weights[k] - DEFAULT_WEIGHTS[k])
+        for k in WEIGHT_KEYS:
+            step = LEARNING_RATE * (grads[k] / pair_count) - L2_REG * (weights[k] - DEFAULT_MODEL_WEIGHTS[k])
             lo, hi = WEIGHT_BOUNDS.get(k, (MIN_WEIGHT, MAX_WEIGHT))
             weights[k] = round(min(hi, max(lo, weights[k] + step)), 3)
 
@@ -877,7 +890,7 @@ def calibrate_from_results(races_with_details, model_state, epochs=6):
 
 
 def main():
-    print("🧠 最終レース後 予想検証＆思考回路自動補正（馬単・3連複両対応・評価ミス分析・改善提案付き）を開始します...")
+    print("🧠 最終レース後 予想検証＆思考回路自動補正（重複ゼロ6重み統一・3連複BOX/フォーメーション厳密判定版）を開始します...")
     archive = []
     if os.path.exists(PREDICTIONS_ARCHIVE_PATH):
         try:
@@ -923,7 +936,7 @@ def main():
         print("  -> 予想データ（predictions_archive.json / today.json）が見つからないためスキップします。")
         return
 
-    model_state = load_model_weights()
+    model_state = load_model_weights_state(MODEL_WEIGHTS_PATH)
     already_done = set(model_state.get("calibratedRaceIds", []))
 
     now_jst = datetime.datetime.now(JST)
@@ -969,9 +982,10 @@ def main():
     new_w, new_vb, (b_top3, b_win), (a_top3, a_win) = calibrate_from_results(races_with_details, model_state)
 
     race_diagnostics = [diagnose_race_gap(r, det) for r, det in races_with_details]
-    weight_deltas = {k: round(new_w[k] - old_weights.get(k, 1.0), 3) for k in DEFAULT_WEIGHTS}
+    weight_deltas = {k: round(new_w[k] - old_weights.get(k, 1.0), 3) for k in WEIGHT_KEYS}
     summary, suggestions = build_review_summary_and_suggestions(race_diagnostics, weight_deltas, new_vb)
 
+    model_state["schemaVersion"] = "2.0-zero-overlap"
     model_state["weights"] = new_w
     model_state["venueBias"] = new_vb
     model_state["calibratedRaceIds"] = (model_state.get("calibratedRaceIds", []) + newly_calibrated_ids)[-300:]
@@ -984,7 +998,6 @@ def main():
         "beforeWinInTop3": b_win,
         "afterWinInTop3": a_win,
         "totalHitRate": summary.get("totalHitRate", 0.0),
-        "umatanHitRate": summary.get("umatanHitRate", 0.0),
         "sanrenpukuHitRate": summary.get("sanrenpukuHitRate", 0.0),
         "honmeiIn2Rate": summary.get("honmeiIn2Rate", 0.0),
         "honmeiIn3Rate": summary.get("honmeiIn3Rate", 0.0),
@@ -997,6 +1010,7 @@ def main():
         json.dump(model_state, f, ensure_ascii=False, indent=2)
 
     report_entry = {
+        "schemaVersion": "2.0-zero-overlap",
         "date": now_jst.strftime("%Y-%m-%d %H:%M"),
         "racesEvaluated": len(races_with_details),
         "beforeTop3Rate": b_top3,
@@ -1025,15 +1039,14 @@ def main():
 
     write_markdown_review(report_entry, path=LATEST_REVIEW_MD_PATH)
 
-    print(f"✅ {len(races_with_details)}レースの確定結果から検証＆思考回路の自動補正を完了しました！")
+    print(f"✅ {len(races_with_details)}レースの確定結果から検証＆重複ゼロ6重みの自動補正を完了しました！")
     print(
         f"  -> ◎連対率: {summary.get('honmeiIn2Rate', 0.0)}% / ◎3着内率: {summary.get('honmeiIn3Rate', 0.0)}% | "
-        f"的中: {summary.get('totalHitCount', 0)}戦({summary.get('totalHitRate', 0.0)}%) "
-        f"[馬単{summary.get('umatanHitCount', 0)}/{summary.get('umatanTotalCount', 0)}・3連複{summary.get('sanrenpukuHitCount', 0)}/{summary.get('sanrenpukuTotalCount', 0)}] / "
+        f"的中: {summary.get('totalHitCount', 0)}戦({summary.get('totalHitRate', 0.0)}%) / "
         f"惜敗: {summary.get('nearMissCount', 0)}戦"
     )
     print(f"  -> 再予想一致率(◎○▲の3着内): {b_top3}% → {a_top3}% / 1着馬カバー率: {b_win}% → {a_win}%")
-    print(f"  -> パラメータ補正量: {json.dumps(weight_deltas, ensure_ascii=False)}")
+    print(f"  -> パラメータ補正量(重複ゼロ6項目): {json.dumps(weight_deltas, ensure_ascii=False)}")
     if new_vb:
         print(f"  -> 会場別トラックバイアス(＋前残り/－差し): {json.dumps(new_vb, ensure_ascii=False)}")
     print("  --- システム改善提案 ---")
@@ -1042,7 +1055,7 @@ def main():
     print("  --- レース別の整合性・評価ミス診断 ---")
     for d in race_diagnostics:
         miss_txt = f" | 漏れ馬:{', '.join(m['label'] for m in d['missedTop3'])}" if d["missedTop3"] else ""
-        print(f"  [{d['race']}] ({d['buyType']}) {d['betOutcome']} | 買い目{d['coveredNums']} vs 結果{d['actualTop3']} | ◎:{d['honmei']} | 要因: {' / '.join(d['gapReasons'])}{miss_txt}")
+        print(f"  [{d['race']}] ({d['buyType']}) {d['betOutcome']} | カバー{d['coveredNums']} vs 結果{d['actualTop3']} | ◎:{d['honmei']} | 要因: {' / '.join(d['gapReasons'])}{miss_txt}")
 
 
 if __name__ == "__main__":
