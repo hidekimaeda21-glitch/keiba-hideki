@@ -1,5 +1,5 @@
 """
-ジェミ予想 AI Predictor 共通スコアリングエンジン（重複ゼロ・4層完全分離版）
+ジェミ予想 AI Predictor 共通スコアリングエンジン（重複ゼロ・4層完全分離 v2.1）
 ==========================================================================
 本番予想 (scripts/collect_races.py) と 最終レース後自動学習 (scripts/calibrate_weights.py) の
 両方から 100% 同一の計算式を呼び出すための共通モジュール。
@@ -20,6 +20,11 @@ JST = datetime.timezone(datetime.timedelta(hours=9))
 HORSE_FEATURES_PATH = "data/horse_features.json"
 MODEL_WEIGHTS_PATH = "data/model_weights.json"
 
+ALL_JRA_VENUES = ("札幌", "函館", "福島", "新潟", "東京", "中山", "中京", "京都", "阪神", "小倉")
+LEFT_HAND_VENUES = ("東京", "新潟", "中京")
+RIGHT_HAND_VENUES = ("札幌", "函館", "福島", "中山", "京都", "阪神", "小倉")
+STEEP_HILL_VENUES = ("中山", "阪神", "中京")
+
 # ==============================================================================
 # 再発防止：全評価要素の所有権マップ（将来の項目追加時に重複チェック用として参照）
 # ==============================================================================
@@ -33,10 +38,10 @@ COMPONENT_OWNERSHIP_REGISTRY = {
     "condition": (
         "距離変更ローテ/適距離復帰",
         "馬場適性(道悪実績・良替わり)",
-        "急坂コース実績(中山/阪神/中京)",
+        "コース・回り適性(同競馬場巧者／左右回り適性／他場急坂実績 ※重複抑制)",
+        "ローテーション間隔(長期休み明け／中1週過密／休養明け叩き2走目)",
         "初芝/初ダート適性未知",
         "ダート牝馬限定→混合戦替わり",
-        "長期休み明け(180日以上)",
         "トップ騎手軽補正",
         "ハンデ戦の斤量補正",
         "前走PCI展開アヤ(定性不利救済と排他)",
@@ -70,7 +75,7 @@ COMPONENT_OWNERSHIP_REGISTRY = {
     ),
 }
 
-# 重複ゼロ・完全独立の6重みパラメータ（旧重複キー w_sim 等は完全廃止）
+# 重複ゼロ・完全独立の6重みパラメータ
 DEFAULT_MODEL_WEIGHTS = {
     "w_base_ability": 1.00,  # 第1層: 基礎能力（レース内偏差への重み）
     "w_condition": 1.00,     # 第2層: 今回条件適性
@@ -113,6 +118,46 @@ def norm_horse_name(name):
     return re.sub(r"\s+", "", str(name or "")).strip()
 
 
+def _parse_iso_date(date_str):
+    s = str(date_str or "").strip()
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", s):
+        try:
+            return datetime.datetime.strptime(s, "%Y-%m-%d").date()
+        except Exception:
+            return None
+    if re.match(r"^\d{8}$", s):
+        try:
+            return datetime.datetime.strptime(s, "%Y%m%d").date()
+        except Exception:
+            return None
+    return None
+
+
+def _extract_venue_from_run(run):
+    v = str(run.get("venue", "") or "").strip()
+    if v in ALL_JRA_VENUES:
+        return v
+    summary = str(run.get("summary", "") or "")
+    for cand in ALL_JRA_VENUES:
+        if cand in summary:
+            return cand
+    return ""
+
+
+def _is_good_run(run):
+    rk = int(run.get("rank", 9) or 9)
+    has_mg = bool(run.get("hasMargin", False))
+    mg = float(run.get("margin", 9.9) or 9.9)
+    return rk <= 3 or (has_mg and mg <= 0.4)
+
+
+def _is_poor_run(run):
+    rk = int(run.get("rank", 6) or 6)
+    has_mg = bool(run.get("hasMargin", False))
+    mg = float(run.get("margin", 0.0) or 0.0)
+    return rk >= 6 and ((not has_mg) or mg >= 0.8)
+
+
 def get_benchmark_horse(course_str):
     """レースの芝/ダ・距離から基準馬（能力100.0）を返す"""
     c_str = str(course_str or "芝1600m")
@@ -147,10 +192,12 @@ def get_course_detailed_profile(venue, course_str):
     dist = int(m_dist.group(1)) if m_dist else 1600
 
     prof = {
+        "venue": venue,
+        "direction": "left" if venue in LEFT_HAND_VENUES else "right",
         "closer_bias": 0.0,
         "straight_type": "middle",
         "frame_bias": 0.0,
-        "steep_hill": venue in ("中山", "阪神", "中京"),
+        "steep_hill": venue in STEEP_HILL_VENUES,
         "turf_start": False,
         "label": f"{venue}{'ダ' if is_dirt else '芝'}{dist}m(標準コース)",
     }
@@ -298,10 +345,10 @@ def get_course_detailed_profile(venue, course_str):
 
 def load_model_weights_state(path=MODEL_WEIGHTS_PATH):
     """
-    学習済みパラメータを読み込む。旧形式の重複キーは無視し、新6キーへ安全に初期化する。
+    学習済みパラメータを読み込む。重複ゼロの独立6キーのみを安全に保持する。
     """
     state = {
-        "schemaVersion": "2.0-zero-overlap",
+        "schemaVersion": "2.1-zero-overlap",
         "weights": dict(DEFAULT_MODEL_WEIGHTS),
         "venueBias": {},
         "calibratedRaceIds": [],
@@ -589,7 +636,7 @@ def calc_layer1_base_ability(h, race_class_base=68.0, feat=None):
 
 
 # ==============================================================================
-# 第2層：今回条件適性層（距離・馬場・急坂・初替わり・騎手・斤量・休養・排他PCI）
+# 第2層：今回条件適性層（距離・馬場・コース/回り/急坂・ローテ・初替わり・騎手・斤量・排他PCI）
 # ※枠順・脚質・同型逃げ・昇級/クラス格は一切参照しない
 # ==============================================================================
 def calc_layer2_condition(
@@ -600,10 +647,13 @@ def calc_layer2_condition(
     is_hinba_race=False,
     is_handicap=False,
     excused_dates_applied=None,
+    race_date_str="",
 ):
     is_dirt = "ダ" in str(course_str)
     m_dist = re.search(r"(\d{3,4})", str(course_str))
     curr_dist = int(m_dist.group(1)) if m_dist else 1600
+    curr_venue = str(course_prof.get("venue", "") or "")
+    curr_dir = str(course_prof.get("direction", "right"))
     jockey = str(h.get("jockey", ""))
     weight = float(h.get("weight", 56.0) or 56.0)
     past_runs = h.get("pastRuns", [])
@@ -614,15 +664,76 @@ def calc_layer2_condition(
     tags_plus = []
     tags_minus = []
 
-    # 1) 急坂コース実績
-    if course_prof.get("steep_hill") and past_runs:
-        steep_good = any(bool(r.get("isSteepHill")) and int(r.get("rank", 9)) <= 3 for r in past_runs)
-        steep_tried = any(bool(r.get("isSteepHill")) for r in past_runs)
-        if steep_good:
-            adj += 0.45
-            tags_plus.append("急坂コース好走実績")
-        elif not steep_tried and not any(bool(r.get("isOverseas")) for r in past_runs):
-            adj -= 0.35
+    # 1) コース適性統合ブロック（同競馬場巧者／左右回り適性／急坂実績を重複なく階層評価）
+    if past_runs:
+        track_apt_adj = 0.0
+        same_venue_runs = []
+        same_dir_runs = []
+        other_steep_good = False
+        steep_tried = False
+
+        for r in past_runs[:5]:
+            rv = _extract_venue_from_run(r)
+            if not rv:
+                if bool(r.get("isSteepHill")):
+                    steep_tried = True
+                    if int(r.get("rank", 9)) <= 3:
+                        other_steep_good = True
+                continue
+            if rv == curr_venue:
+                same_venue_runs.append(r)
+            r_dir = "left" if rv in LEFT_HAND_VENUES else "right"
+            if r_dir == curr_dir:
+                same_dir_runs.append(r)
+            if rv in STEEP_HILL_VENUES:
+                steep_tried = True
+                if rv != curr_venue and int(r.get("rank", 9)) <= 3:
+                    other_steep_good = True
+
+        # 1a) 同競馬場コース実績（最優先・1回のみ）
+        same_venue_good_cnt = sum(1 for r in same_venue_runs if _is_good_run(r))
+        same_venue_top2_cnt = sum(1 for r in same_venue_runs if int(r.get("rank", 9)) <= 2)
+        same_venue_poor_cnt = sum(1 for r in same_venue_runs if _is_poor_run(r))
+        got_same_venue_bonus = False
+
+        if same_venue_good_cnt >= 2:
+            track_apt_adj += 0.50
+            got_same_venue_bonus = True
+            tags_plus.append(f"{curr_venue}コース巧者")
+        elif same_venue_top2_cnt >= 1:
+            track_apt_adj += 0.25
+            got_same_venue_bonus = True
+            tags_plus.append(f"{curr_venue}好走実績")
+        elif len(same_venue_runs) >= 2 and same_venue_good_cnt == 0 and same_venue_poor_cnt == len(same_venue_runs):
+            track_apt_adj -= 0.40
+            tags_minus.append(f"{curr_venue}コース不振")
+
+        # 1b) 回り方向適性（左回り／右回り：同競馬場加点済み馬は重複を抑え上限+0.20）
+        if same_dir_runs:
+            dir_label = "左回り" if curr_dir == "left" else "右回り"
+            dir_good_cnt = sum(1 for r in same_dir_runs if _is_good_run(r))
+            dir_poor_cnt = sum(1 for r in same_dir_runs if _is_poor_run(r))
+            if dir_good_cnt >= 2 and (dir_good_cnt / len(same_dir_runs)) >= 0.65:
+                dir_bonus = (0.45 if curr_dir == "left" else 0.35)
+                if got_same_venue_bonus:
+                    dir_bonus = min(0.20, dir_bonus * 0.45)
+                else:
+                    tags_plus.append(f"{dir_label}巧者")
+                track_apt_adj += dir_bonus
+            elif len(same_dir_runs) >= 2 and dir_good_cnt == 0 and dir_poor_cnt == len(same_dir_runs):
+                track_apt_adj -= (0.45 if curr_dir == "left" else 0.35)
+                tags_minus.append(f"{dir_label}不振")
+
+        # 1c) 急坂コース実績（中山・阪神・中京：同競馬場巧者で既に加点済みなら重複加算しない）
+        if course_prof.get("steep_hill"):
+            if (not got_same_venue_bonus) and other_steep_good:
+                track_apt_adj += 0.35
+                tags_plus.append("急坂コース好走実績")
+            elif (not steep_tried) and (not any(bool(r.get("isOverseas")) for r in past_runs)):
+                track_apt_adj -= 0.35
+
+        # コース・回り・急坂ブロックの合算上限（重複肥大防止）
+        adj += max(-0.85, min(0.85, track_apt_adj))
 
     # 2) トップ騎手軽補正
     if any(k in jockey for k in TOP_JOCKEYS_S):
@@ -662,7 +773,7 @@ def calc_layer2_condition(
                 tags_plus.append(f"道悪({baba_today})適性高")
 
     if not past_runs:
-        return round(max(-4.0, min(3.2, adj)), 2), {
+        return round(max(-4.5, min(3.8, adj)), 2), {
             "babaAdjRef": baba_adj_ref,
             "tagsPlus": tags_plus,
             "tagsMinus": tags_minus,
@@ -678,7 +789,7 @@ def calc_layer2_condition(
     has_curr_dist_good = any(
         int(r.get("dist", 0) or 0) > 0
         and abs(int(r.get("dist", 0) or 0) - curr_dist) <= 100
-        and (int(r.get("rank", 9)) <= 3 or (bool(r.get("hasMargin", False)) and float(r.get("margin", 9.9)) <= 0.4))
+        and _is_good_run(r)
         for r in past_runs
     )
     if last_dist > 0:
@@ -724,16 +835,22 @@ def calc_layer2_condition(
         adj -= 0.9
         tags_minus.append("牝馬限定からの混合戦")
 
-    # 9) 長期休み明け（180日以上）
-    if re.match(r"^\d{4}-\d{2}-\d{2}$", last_date_str):
-        try:
-            dt_last = datetime.datetime.strptime(last_date_str, "%Y-%m-%d").replace(tzinfo=JST)
-            days_off = (datetime.datetime.now(JST) - dt_last).days
-            if days_off >= 180:
-                adj -= 1.0
-                tags_minus.append("長期休み明け")
-        except Exception:
-            pass
+    # 9) ローテーション間隔（長期休み明け／中1週以内の過密／長期休養明け叩き2走目を排他評価）
+    ref_date = _parse_iso_date(race_date_str) or datetime.datetime.now(JST).date()
+    dt_last = _parse_iso_date(last_date_str)
+    if dt_last is not None:
+        days_off = (ref_date - dt_last).days
+        if days_off >= 180:
+            adj -= 1.0
+            tags_minus.append("長期休み明け")
+        elif 0 < days_off <= 15:
+            adj -= 0.55
+            tags_minus.append("中1週以内の過密ローテ")
+        elif 16 <= days_off <= 70 and len(past_runs) >= 2:
+            dt_prev2 = _parse_iso_date(past_runs[1].get("dateStr", ""))
+            if dt_prev2 is not None and (dt_last - dt_prev2).days >= 120:
+                adj += 0.45
+                tags_plus.append("休養明け叩き2走目")
 
     # 10) 前走PCI展開アヤ（前走に定性不利救済が未適用かつ1角通過順があるときのみ排他適用）
     if (not last_run.get("isOverseas", False)) and (last_date_str not in excused_set):
@@ -751,7 +868,7 @@ def calc_layer2_condition(
                 adj += min(0.85, 0.45 + (last_pci - 53.0) * 0.07)
                 tags_plus.append("前走スロー展開不向き巻き返し")
 
-    return round(max(-4.0, min(3.2, adj)), 2), {
+    return round(max(-4.5, min(3.8, adj)), 2), {
         "babaAdjRef": baba_adj_ref,
         "tagsPlus": tags_plus,
         "tagsMinus": tags_minus,
@@ -789,7 +906,6 @@ def get_race_pace_context(horses):
 def calc_layer3a_pace(h, pace_ctx):
     style = str(h.get("style", "先行"))
     val = float(pace_ctx["paceFavor"].get(style, 0.0))
-    # 同型逃げ馬が複数いる場合の逃げ争い消耗リスクをここで1回だけ評価
     if style == "逃げ" and pace_ctx["nigeCount"] >= 2:
         val -= 0.45 if pace_ctx["nigeCount"] == 2 else 0.75
     return round(max(-1.6, min(1.4, val)), 2)
@@ -807,7 +923,6 @@ def calc_layer3b_course_style(h, course_prof):
         "差し": +0.65,
         "追込": +0.85,
     }.get(style, 0.0)
-    # 学習済み会場別バイアス（＋前残り / －差し）用の脚質単位係数
     front_unit = {
         "逃げ": +0.65,
         "先行": +0.40,
@@ -832,7 +947,6 @@ def calc_layer3c_frame(h, course_prof, course_str="芝1600m", n_horses=14):
     tags_plus = []
     tags_minus = []
 
-    # 1) コースの1角距離・芝スタートによる枠順有利不利
     if fb >= 0.6:
         if waku <= 3:
             val += 0.80 * fb
@@ -856,7 +970,6 @@ def calc_layer3c_frame(h, course_prof, course_str="芝1600m", n_horses=14):
             val -= 0.55
             tags_minus.append("ダート内枠砂被り懸念")
 
-    # 2) 枠×脚質の物理的リスク（旧 struct_score_adj をここへ一本化・重複ゼロ）
     if waku in (1, 2) and style == "追込" and straight_type != "long":
         val -= 0.70
         tags_minus.append("内枠追込で進路詰まり懸念")
@@ -869,7 +982,6 @@ def calc_layer3c_frame(h, course_prof, course_str="芝1600m", n_horses=14):
 
 # ==============================================================================
 # 第3層D：終いの脚層（上がり3F基準差＋4角からの伸び/粘り）
-# ※着順そのものの評価は第1層へ任せ、ここでは終いの脚の質だけを1回評価
 # ==============================================================================
 def calc_layer3d_stretch(h, straight_type="middle", is_dirt=False):
     past_runs = h.get("pastRuns", [])
@@ -891,7 +1003,6 @@ def calc_layer3d_stretch(h, straight_type="middle", is_dirt=False):
         ag = float(run.get("agari", 0.0) or 0.0)
         is_os = bool(run.get("isOverseas", False))
 
-        # 通過順も上がりもない走（海外戦など）は中立5.0とし、着順での二重加点はしない
         run_pt = 5.0
         if p4 > 0:
             gain = p4 - rk
@@ -938,11 +1049,6 @@ def calc_layer3d_stretch(h, straight_type="middle", is_dirt=False):
 # 第4層：安定度層（ブレ幅・大敗回避専用：総合スコアには一切足さない）
 # ==============================================================================
 def calc_layer4_stability_dispersion(h, feat=None):
-    """
-    近5走の着差ブレ幅（標準偏差）と大敗回避から『崩れにくさ（1.0〜10.0）』および
-    モンテカルロ試走用の馬別ノイズ幅（sigma）を算出する。
-    ※平均の強さは第1層に任せ、ここではバラつきと大敗リスクのみを扱う。
-    """
     past_runs = h.get("pastRuns", [])[:5]
     n_runs = len(past_runs)
     slow_cnt = int((feat or {}).get("slow_start_count", 0) or 0)
@@ -990,7 +1096,6 @@ def calc_layer4_stability_dispersion(h, feat=None):
     var_m = sum((x - mean_m) ** 2 for x in margins_for_std) / len(margins_for_std)
     std_m = math.sqrt(var_m)
 
-    # 基準8.2点から「バラつき(std_m)」「大敗回数」「出遅れ癖」で減点する純粋フロア評価
     raw_score = 8.4 - std_m * 3.2 - blowout_recent3 * 1.45 - max(0, blowout_total - blowout_recent3) * 0.70
     if n_runs >= 4 and blowout_total == 0 and std_m <= 0.30:
         raw_score += 0.65
@@ -1003,8 +1108,6 @@ def calc_layer4_stability_dispersion(h, feat=None):
         raw_score += min(0.6, 0.35 + (good_cnt - 2) * 0.15)
 
     score = round(min(10.0, max(1.0, raw_score)), 1)
-
-    # 安定度が高い馬は試走ブレ幅(sigma)を小さく、ムラ駆け馬は大きくする
     sim_sigma = round(max(2.3, min(4.2, 3.85 - (score - 4.0) * 0.24)), 2)
 
     if score >= 7.6 and blowout_recent3 == 0:
@@ -1036,10 +1139,6 @@ def calc_layer4_stability_dispersion(h, feat=None):
 # 統合スコア算出＆自動検算（本番・学習 100% 共通関数）
 # ==============================================================================
 def compute_weighted_score(components, weights, race_avg_base, venue_front_bias=0.0):
-    """
-    6つの独立コンポーネントと学習済み重みから最終スコアと内訳明細を計算し、
-    『内訳の合計 == 最終スコア』を自動検算（再発防止チェック）する。
-    """
     w = dict(DEFAULT_MODEL_WEIGHTS)
     if isinstance(weights, dict):
         for k in WEIGHT_KEYS:
@@ -1064,7 +1163,6 @@ def compute_weighted_score(components, weights, race_avg_base, venue_front_bias=
 
     total = float(race_avg_base) + d_base + d_cond + d_pace + d_cstyle + d_frame + d_stretch
 
-    # 再発防止：内訳合計と総合スコアの完全一致を自動検証
     recomputed = float(race_avg_base) + sum(weighted_deltas.values())
     if abs(total - recomputed) > 0.002:
         raise ValueError(f"Score integrity check failed: total={total} vs recomputed={recomputed}")
@@ -1090,9 +1188,6 @@ def compute_weighted_score(components, weights, race_avg_base, venue_front_bias=
 
 
 def evaluate_race_components(race_data, horse_features=None, model_weights=None, venue_bias=None):
-    """
-    レース全頭の独立6コンポーネント・総合スコア・第4層安定度を一括算出する。
-    """
     horses = race_data.get("horses", [])
     n_horses = len(horses)
     venue_base = race_data.get("venueBase", race_data.get("venue", "京都"))
@@ -1101,6 +1196,7 @@ def evaluate_race_components(race_data, horse_features=None, model_weights=None,
     is_hinba_race = bool(race_data.get("isHinbaRace", False))
     is_handicap = bool(race_data.get("isHandicap", False))
     race_class_base = float(race_data.get("classBase", 68.0))
+    race_date_str = str(race_data.get("raceDate", "") or "")
     is_dirt = "ダ" in str(course_str)
 
     course_prof = get_course_detailed_profile(venue_base, course_str)
@@ -1111,7 +1207,6 @@ def evaluate_race_components(race_data, horse_features=None, model_weights=None,
     v_bias_key = f"{venue_base}_{'ダ' if is_dirt else '芝'}"
     learned_front_bias = float(vb_map.get(v_bias_key, 0.0))
 
-    # 全頭の第1層〜第4層を独立算出
     temp_rows = []
     for h in horses:
         feat = (horse_features or {}).get(norm_horse_name(h.get("name", "")), {})
@@ -1125,6 +1220,7 @@ def evaluate_race_components(race_data, horse_features=None, model_weights=None,
             is_hinba_race=is_hinba_race,
             is_handicap=is_handicap,
             excused_dates_applied=l1_meta["excusedDatesApplied"],
+            race_date_str=race_date_str,
         )
         pace_val = calc_layer3a_pace(h, pace_ctx)
         cstyle_val, front_unit = calc_layer3b_course_style(h, course_prof)
@@ -1179,7 +1275,6 @@ def evaluate_race_components(race_data, horse_features=None, model_weights=None,
             venue_front_bias=learned_front_bias,
         )
 
-        # 既存画面（index.html / win5.html / review.html）互換フィールド＋新内訳明細をセット
         h["absIndex"] = round(r["base_ability"], 1)
         h["indexScore"] = round(r["base_ability"], 1)
         h["speedScore"] = round(r["base_ability"], 1)
@@ -1214,7 +1309,6 @@ def evaluate_race_components(race_data, horse_features=None, model_weights=None,
 
 # ==============================================================================
 # 第4層：重複ゼロ・モンテカルロ試走（確定スコアからの確率・展開分布算出専用）
-# ※この出力は totalScore に絶対に足し戻さない
 # ==============================================================================
 def simulate_race_from_scores(race_data, pace_ctx, n_trials=1000):
     horses = race_data.get("horses", [])
@@ -1236,7 +1330,6 @@ def simulate_race_from_scores(race_data, pace_ctx, n_trials=1000):
     shock_sens = {"逃げ": -0.75, "先行": -0.25, "差し": +0.50, "追込": +0.70}
 
     for _ in range(n_trials):
-        # 予測ペースからの想定外ブレ（平均0なので第3層Aの期待値を二重カウントしない）
         pace_shock = rng.gauss(0.0, 0.85)
         realized_pace = max(-2.5, min(2.5, pace_mean + pace_shock))
         if realized_pace >= 0.85:
@@ -1275,9 +1368,7 @@ def simulate_race_from_scores(race_data, pace_ctx, n_trials=1000):
 
 
 def audit_race_zero_overlap(race_data):
-    """
-    再発防止の自動診断：全馬のスコア内訳が重複なく完全一致しているか検証する。
-    """
+    """再発防止の自動診断：全馬のスコア内訳が重複なく完全一致しているか検証する"""
     horses = race_data.get("horses", [])
     for h in horses:
         bd = h.get("scoreBreakdown")
