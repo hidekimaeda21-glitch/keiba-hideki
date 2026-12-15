@@ -105,7 +105,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 11px 13px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       border-radius: 12px;
       text-decoration: none;
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.94));
@@ -144,6 +144,117 @@
       padding: 6px 10px;
       border-radius: 8px;
       white-space: nowrap;
+    }
+    /* 成績集計期間・リセット／日付復元バー */
+    .stats-control-card {
+      background: #141622;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .stats-control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .stats-period-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .stats-period-badge.filtered {
+      color: #fde047;
+    }
+    .stats-ctrl-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .stats-mini-btn {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: #1e2130;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+    .stats-mini-btn.restore-btn {
+      border-color: rgba(59, 130, 246, 0.55);
+      background: rgba(59, 130, 246, 0.16);
+      color: #bfdbfe;
+    }
+    .stats-mini-btn.reset-btn {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+    .stats-mini-btn:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+    .stats-date-panel {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.10);
+    }
+    .stats-date-panel.open {
+      display: block;
+    }
+    .stats-date-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .stats-date-input {
+      flex: 1;
+      min-width: 135px;
+      padding: 7px 8px;
+      border-radius: 7px;
+      border: 1px solid #3b82f6;
+      background: #0b0d14;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      color-scheme: dark;
+    }
+    .stats-apply-btn {
+      padding: 7px 11px;
+      border-radius: 7px;
+      border: 1px solid #34d399;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .stats-all-btn {
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid #64748b;
+      background: rgba(148, 163, 184, 0.16);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .stats-date-help {
+      font-size: 10px;
+      color: #9ca3af;
+      margin-top: 6px;
+      line-height: 1.45;
     }
     .stats-bar { display: flex; gap: 8px; margin-bottom: 8px; }
     .stat-card {
@@ -198,7 +309,8 @@
     .tier-rec-val { color: #fde047; }
     .tier-sub { font-size: 8.5px; color: #9ca3af; margin-top: 4px; border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 3px; }
     .mark-rate-card { background: #151722; border: 1px solid var(--border-color); border-radius: 10px; margin-bottom: 12px; padding: 10px 12px; }
-    .mark-rate-header { font-size: 12px; font-weight: bold; color: #93c5fd; margin-bottom: 8px; }
+    .mark-rate-header { font-size: 12px; font-weight: bold; color: #93c5fd; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mark-rate-note { font-size: 9.5px; color: #9ca3af; font-weight: normal; }
     .mark-rate-body { display: flex; gap: 6px; justify-content: space-between; }
     .mark-item { flex: 1; text-align: center; background: rgba(255,255,255,0.03); padding: 6px 2px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.04); }
     .mark-item-symbol { font-size: 12px; font-weight: bold; margin-bottom: 2px; }
@@ -242,6 +354,7 @@
     .badge-aplus { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid #10b981; }
     .badge-early { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; border: 1px solid #38bdf8; }
     .badge-skip { background: rgba(107, 114, 128, 0.22); color: #9ca3af; border: 1px solid #4b5563; }
+    .badge-insuff { background: rgba(245, 158, 11, 0.20); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.55); }
     .race-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 16px; overflow: hidden; }
     .race-card.extra-buy-card { border: 1.5px solid #f59e0b; box-shadow: 0 0 14px rgba(245, 158, 11, 0.2); }
     .race-card.aplus-race-card { border: 1px solid rgba(16, 185, 129, 0.55); }
@@ -262,11 +375,9 @@
     .ai-box { margin: 10px 14px 12px; padding: 12px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 8px; }
     .ai-box-title { font-size: 12px; font-weight: bold; color: #60a5fa; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .extra-buy-box { background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(234, 179, 8, 0.12)); border: 1px solid rgba(251, 191, 36, 0.55); border-left: 3px solid #f59e0b; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; font-size: 11.5px; font-weight: bold; line-height: 1.5; color: #fde68a; }
-    .ai-summary { font-size: 12px; line-height: 1.55; color: #d1d5db; margin-bottom: 8px; }
-    .danger-pop-box { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(248, 113, 113, 0.45); border-left: 3px solid #ef4444; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; font-size: 11.5px; line-height: 1.5; color: #fecaca; }
-    .danger-pop-line { margin-bottom: 3px; }
-    .danger-pop-line:last-child { margin-bottom: 0; }
+    .ai-summary { font-size: 12px; line-height: 1.55; color: #d1d5db; margin-bottom: 8px; white-space: pre-line; }
     .ai-buy { background: rgba(0,0,0,0.3); padding: 9px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; color: var(--gold-color); line-height: 1.5; }
+    .ai-buy.insuff-buy { color: #fde68a; border: 1px dashed rgba(245, 158, 11, 0.45); }
     .race-ipat-btn {
       width: 100%; margin-top: 9px; padding: 11px 12px;
       background: linear-gradient(135deg, #059669, #10b981); color: #ffffff;
@@ -305,15 +416,14 @@
     .style-senkou { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
     .style-sashi { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
     .style-oikomi { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
-    .unfav-tag { background: rgba(239, 68, 68, 0.25); color: #fca5a5; font-size: 8px; padding: 1px 3px; border-radius: 3px; }
     .ai-compare-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: rgba(0,0,0,0.25); padding: 4px 2px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05); min-width: 104px; cursor: pointer; }
     .ai-col { text-align: center; display: flex; flex-direction: column; align-items: center; }
     .ai-col-label { font-size: 8px; color: #9ca3af; white-space: nowrap; letter-spacing: -0.5px; }
     .ai-col-mark { font-size: 12px; font-weight: 800; margin-top: 1px; }
-    .horse-odds { text-align: right; font-weight: bold; font-size: 12px; }
-    .horse-score { font-size: 9px; color: #60a5fa; text-align: right; }
-    .ev-high { color: #fbbf24; font-weight: 800; font-size: 9px; text-align: right; }
-    .ev-normal { color: #9ca3af; font-size: 9px; text-align: right; }
+    .horse-total { text-align: right; font-weight: 800; font-size: 12px; color: #fde047; }
+    .horse-score { font-size: 9.5px; color: #60a5fa; text-align: right; }
+    .horse-stab { font-size: 9px; color: #6ee7b7; text-align: right; }
+    .horse-stab.low { color: #fca5a5; }
     .mark-honmei { color: #f87171; font-weight: bold; }
     .mark-taikou { color: #60a5fa; font-weight: bold; }
     .mark-tanana { color: #fbbf24; font-weight: bold; }
@@ -395,8 +505,8 @@
   <div id="win5Modal" class="custom-modal">
     <div class="modal-content">
       <button class="close-btn" onclick="closeAllModals()">&times;</button>
-      <div class="modal-title" style="color: #c084fc;">🎯 WIN5 的中実績・詳細買い目</div>
-      <div id="win5ModalSummary" style="font-size: 12px; color: var(--text-sub); margin-bottom: 12px;">AI厳選WIN5（少点数フォーメーション）の買い目＆結果明細</div>
+      <div class="modal-title" style="color: #c084fc;">🎯 WIN5 信頼度別 5段階推奨買い目</div>
+      <div id="win5ModalSummary" style="font-size: 12px; color: var(--text-sub); margin-bottom: 12px;">8点・16点・32点・72点・144点から信頼度と1強有無に応じて自動推奨</div>
       <div id="win5ModalList" style="background: rgba(255,255,255,0.03); border-radius: 8px; max-height: 360px; overflow-y: auto;"></div>
     </div>
   </div>
@@ -449,16 +559,37 @@
     <span class="review-banner-cta">開く ↗</span>
   </a>
 
+  <!-- 成績集計期間コントロール（リセット＆誤リセット時の日付復元） -->
+  <div class="stats-control-card">
+    <div class="stats-control-top">
+      <div class="stats-period-badge" id="statsPeriodLabel">📅 集計期間: 全期間（通算）</div>
+      <div class="stats-ctrl-btns">
+        <button class="stats-mini-btn restore-btn" onclick="toggleStatsDatePanel()">📅 日付から復元</button>
+        <button class="stats-mini-btn reset-btn" onclick="resetStatsNow()">🔄 リセット</button>
+      </div>
+    </div>
+    <div class="stats-date-panel" id="statsDatePanel">
+      <div class="stats-date-row">
+        <input type="date" id="statsStartDateInput" class="stats-date-input" aria-label="集計開始日">
+        <button class="stats-apply-btn" onclick="applyStatsStartDate()">適用（復元）</button>
+        <button class="stats-all-btn" onclick="restoreAllTimeStats()">全期間に戻す</button>
+      </div>
+      <div class="stats-date-help">
+        ※リセットしても過去データ自体は消えません。誤ってリセットした場合は、上のカレンダーで開始日を選んで「適用（復元）」を押すと、その日付からの通算成績を再表示します。
+      </div>
+    </div>
+  </div>
+
   <div class="stats-bar">
     <div class="stat-card" onclick="openHitModal()">
-      <div class="stat-label">AI 的中率 (全体) <span>詳細</span></div>
+      <div class="stat-label">AI 的中率 <span id="hitScopeTag">全体</span> <span>詳細</span></div>
       <div class="stat-value val-hit" id="hitRateDisplay">--%</div>
       <div class="stat-sub" id="hitCountDisplay">--R 的中</div>
     </div>
     <div class="stat-card" onclick="openPayoutModal()">
-      <div class="stat-label">AI 回収率 (全体) <span>明細</span></div>
+      <div class="stat-label">AI 回収率 <span id="recScopeTag">全体</span> <span>明細</span></div>
       <div class="stat-value val-rec" id="recoveryRateDisplay">--%</div>
-      <div class="stat-sub">全予想レース通算</div>
+      <div class="stat-sub" id="recoverySubDisplay">全予想レース通算</div>
     </div>
   </div>
 
@@ -504,39 +635,42 @@
   </div>
 
   <div class="mark-rate-card">
-    <div class="mark-rate-header">📊 印別 複勝圏内率（3着内確率）</div>
+    <div class="mark-rate-header">
+      <span>📊 印別 複勝圏内率（3着内確率）</span>
+      <span class="mark-rate-note" id="markRateScopeNote">全期間通算</span>
+    </div>
     <div class="mark-rate-body">
       <div class="mark-item">
         <div class="mark-item-symbol mark-honmei">◎ 本命</div>
-        <div class="mark-item-pct" id="markPctHonmei">64.8%</div>
-        <div class="mark-item-sub" id="markCountHonmei">59/91</div>
+        <div class="mark-item-pct" id="markPctHonmei">--%</div>
+        <div class="mark-item-sub" id="markCountHonmei">--/--</div>
       </div>
       <div class="mark-item">
         <div class="mark-item-symbol mark-taikou">○ 対抗</div>
-        <div class="mark-item-pct" id="markPctTaikou">51.6%</div>
-        <div class="mark-item-sub" id="markCountTaikou">47/91</div>
+        <div class="mark-item-pct" id="markPctTaikou">--%</div>
+        <div class="mark-item-sub" id="markCountTaikou">--/--</div>
       </div>
       <div class="mark-item">
         <div class="mark-item-symbol mark-tanana">▲ 単穴</div>
-        <div class="mark-item-pct" id="markPctTanana">41.8%</div>
-        <div class="mark-item-sub" id="markCountTanana">38/91</div>
+        <div class="mark-item-pct" id="markPctTanana">--%</div>
+        <div class="mark-item-sub" id="markCountTanana">--/--</div>
       </div>
       <div class="mark-item">
         <div class="mark-item-symbol mark-ana">☆ 穴</div>
-        <div class="mark-item-pct" id="markPctAna">28.6%</div>
-        <div class="mark-item-sub" id="markCountAna">26/91</div>
+        <div class="mark-item-pct" id="markPctAna">--%</div>
+        <div class="mark-item-sub" id="markCountAna">--/--</div>
       </div>
       <div class="mark-item">
         <div class="mark-item-symbol mark-renge">△ 連下</div>
-        <div class="mark-item-pct" id="markPctRenge">24.2%</div>
-        <div class="mark-item-sub" id="markCountRenge">22/91</div>
+        <div class="mark-item-pct" id="markPctRenge">--%</div>
+        <div class="mark-item-sub" id="markCountRenge">--/--</div>
       </div>
     </div>
   </div>
 
   <div class="win5-card" id="win5Card">
     <div class="win5-header" onclick="openWin5Modal()">
-      <div class="win5-title">🎯 WIN5 AI厳選戦略（タップで詳細買い目・実績）</div>
+      <div class="win5-title">🎯 WIN5 AI厳選戦略（タップで詳細買い目）</div>
       <div class="win5-toggle-icon" id="win5ToggleIcon">明細 ↗</div>
     </div>
     <div class="win5-body" id="win5Body" onclick="toggleWin5()" style="display: block;"></div>
@@ -569,10 +703,14 @@
     const IPAT_SP_URL = 'https://www.ipat.jra.go.jp/sp/';
     const MIN_BUY_SCORE_LATE = 85;
     const MIN_BUY_SCORE_EARLY = 90;
+    const STATS_START_DATE_KEY = 'jemi_stats_start_date_v1';
 
     let globalRaces = [];
     let currentFilter = 'ALL';
-    let statsObj = null;
+    let rawStatsObj = null;
+    let rawTopTierStats = { bPlus: null, aPlus: null, s: null };
+    let activeStatsView = null;
+    let activeStatsStartDate = '';
     let cachedWin5Text = '';
     let currentWin5Obj = null;
     let scheduleDays = [];
@@ -591,8 +729,40 @@
       return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth <= 768;
     }
 
+    function getJstIsoDate(offsetDays = 0) {
+      const now = new Date();
+      const jstMs = now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000 + offsetDays * 86400000;
+      const d = new Date(jstMs);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadSavedStatsStartDate() {
+      try {
+        const v = String(localStorage.getItem(STATS_START_DATE_KEY) || '').trim();
+        return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function saveStatsStartDate(isoStr) {
+      try {
+        if (isoStr && /^\d{4}-\d{2}-\d{2}$/.test(isoStr)) {
+          localStorage.setItem(STATS_START_DATE_KEY, isoStr);
+        } else {
+          localStorage.removeItem(STATS_START_DATE_KEY);
+        }
+      } catch (e) {}
+    }
+
     function isBuyTargetRace(r) {
       if (!r) return false;
+      if (r.isInsufficientData || Number(r.budget || 0) <= 0 || String(r.aiBuy || '').includes('【見送り推奨】')) {
+        return false;
+      }
       const rn = Number(r.rNum || parseRaceNum(r.raceName) || 9);
       const sc = Number(r.confidenceScore || 0);
       return rn <= 8 ? (sc >= MIN_BUY_SCORE_EARLY) : (sc >= MIN_BUY_SCORE_LATE);
@@ -612,7 +782,7 @@
       el.textContent = msg;
       el.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.classList.remove('show'); }, 3200);
+      toastTimer = setTimeout(() => { el.classList.remove('show'); }, 3400);
     }
 
     function copyTextToClipboard(text) {
@@ -634,6 +804,252 @@
       }
     }
 
+    function toggleStatsDatePanel(forceOpen) {
+      const panel = document.getElementById('statsDatePanel');
+      if (!panel) return;
+      if (typeof forceOpen === 'boolean') {
+        panel.classList.toggle('open', forceOpen);
+      } else {
+        panel.classList.toggle('open');
+      }
+      const inp = document.getElementById('statsStartDateInput');
+      if (inp && !inp.value) {
+        inp.value = activeStatsStartDate || getJstIsoDate(0);
+      }
+    }
+
+    function resetStatsNow() {
+      const ok = window.confirm(
+        '通算成績の表示をリセット（0戦から再集計）しますか？\n\n※過去のデータ自体は消えません。\n誤ってリセットした場合も「📅 日付から復元」から開始日を入力すれば、いつでもその日付からの通算成績に戻せます。'
+      );
+      if (!ok) return;
+
+      const todayIso = getJstIsoDate(0);
+      const todayInt = parseDateVal(todayIso);
+      const allList = (rawStatsObj && (rawStatsObj.allBetRaces || rawStatsObj.results)) || [];
+      const hasTodayFinished = allList.some(item => parseDateVal(item.date, item.raceId) >= todayInt);
+      const resetStartIso = hasTodayFinished ? getJstIsoDate(1) : todayIso;
+
+      activeStatsStartDate = resetStartIso;
+      saveStatsStartDate(resetStartIso);
+
+      const inp = document.getElementById('statsStartDateInput');
+      if (inp) inp.value = resetStartIso;
+
+      applyStatsFilterAndRender();
+      showToast(`🔄 成績をリセットしました（${resetStartIso} 以降から集計）。日付入力でいつでも復元できます`);
+    }
+
+    function applyStatsStartDate() {
+      const inp = document.getElementById('statsStartDateInput');
+      const val = inp ? String(inp.value || '').trim() : '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+        showToast('⚠️ 集計を開始する日付を選択してください');
+        return;
+      }
+      activeStatsStartDate = val;
+      saveStatsStartDate(val);
+      applyStatsFilterAndRender();
+      showToast(`📅 ${val} 以降の通算成績を表示しました`);
+    }
+
+    function restoreAllTimeStats() {
+      activeStatsStartDate = '';
+      saveStatsStartDate('');
+      const inp = document.getElementById('statsStartDateInput');
+      if (inp) inp.value = '';
+      applyStatsFilterAndRender();
+      showToast('✅ 全期間の通算成績へ復元しました');
+    }
+
+    function isRecordHit(rec) {
+      if (!rec) return false;
+      if (rec.isHit === true) return true;
+      const resStr = String(rec.result || '').trim();
+      if (resStr.includes('不的中') || resStr.includes('ハズレ') || resStr.includes('外れ')) return false;
+      if (resStr.includes('的中')) return true;
+      return Number(rec.payout || rec.return || 0) > 0;
+    }
+
+    function buildRecordKey(item) {
+      const rNum = parseRaceNum(item.venue || item.raceName);
+      return item.raceId
+        ? String(item.raceId)
+        : `${parseDateVal(item.date, item.raceId)}_${item.venue || ''}_${rNum}_${item.raceName || ''}`;
+    }
+
+    function computeFilteredStats(baseStats, startDateIso) {
+      if (!baseStats) return null;
+      if (!startDateIso) {
+        return {
+          ...baseStats,
+          isFiltered: false,
+          startDate: '',
+          bPlusStats: baseStats.bPlusStats || rawTopTierStats.bPlus,
+          aPlusStats: baseStats.aPlusStats || rawTopTierStats.aPlus,
+          sStats: baseStats.sStats || rawTopTierStats.s,
+          tierDataAvailable: true,
+          markScopeText: '全期間通算'
+        };
+      }
+
+      const cutoffInt = parseDateVal(startDateIso);
+      const sortedAll = sortRaceRecords(baseStats.allBetRaces || baseStats.results || []);
+      const sortedHits = sortRaceRecords(baseStats.hitDetails || baseStats.history || []);
+
+      const filteredHits = sortedHits.filter(h => parseDateVal(h.date, h.raceId) >= cutoffInt);
+      let filteredAll = sortedAll.filter(r => parseDateVal(r.date, r.raceId) >= cutoffInt);
+      if (filteredAll.length === 0 && filteredHits.length > 0) {
+        filteredAll = [...filteredHits];
+      }
+
+      const hitPayoutMap = new Map();
+      filteredHits.forEach(h => {
+        hitPayoutMap.set(buildRecordKey(h), Number(h.payout ?? h.return ?? 0));
+      });
+
+      let totalBets = filteredAll.length;
+      let hitCount = 0;
+      let totalInv = 0;
+      let totalRet = 0;
+
+      const makeTier = () => ({ totalBets: 0, hitCount: 0, totalInvestment: 0, totalReturn: 0 });
+      const tB = makeTier(), tA = makeTier(), tS = makeTier();
+      let hasTierInfo = false;
+
+      filteredAll.forEach(r => {
+        const key = buildRecordKey(r);
+        const inv = Number(r.invest ?? r.cost ?? r.budget ?? 1000);
+        const rawPay = r.payout ?? r.return;
+        const pay = rawPay != null ? Number(rawPay) : Number(hitPayoutMap.get(key) || 0);
+        const hit = isRecordHit(r) || pay > 0;
+
+        totalInv += inv;
+        totalRet += pay;
+        if (hit) hitCount += 1;
+
+        const cScore = r.confidenceScore != null ? Number(r.confidenceScore) : null;
+        const cRank = String(r.confidence || '').trim().toUpperCase();
+        if (cScore != null || ['S', 'A', 'A+', 'B', 'C', 'D', 'E'].includes(cRank)) {
+          hasTierInfo = true;
+          const isB = cScore != null ? cScore >= 55 : ['S', 'A', 'A+', 'B'].includes(cRank);
+          const isA = cScore != null ? cScore >= 75 : ['S', 'A', 'A+'].includes(cRank);
+          const isS = cScore != null ? cScore >= 90 : cRank === 'S';
+          if (isB) { tB.totalBets++; tB.totalInvestment += inv; tB.totalReturn += pay; if (hit) tB.hitCount++; }
+          if (isA) { tA.totalBets++; tA.totalInvestment += inv; tA.totalReturn += pay; if (hit) tA.hitCount++; }
+          if (isS) { tS.totalBets++; tS.totalInvestment += inv; tS.totalReturn += pay; if (hit) tS.hitCount++; }
+        }
+      });
+
+      const finalizeTier = (t) => ({
+        totalBets: t.totalBets,
+        hitCount: t.hitCount,
+        totalInvestment: t.totalInvestment,
+        totalReturn: t.totalReturn,
+        hitRate: t.totalBets > 0 ? Number(((t.hitCount * 100) / t.totalBets).toFixed(1)) : null,
+        recoveryRate: t.totalInvestment > 0 ? Number(((t.totalReturn * 100) / t.totalInvestment).toFixed(1)) : null
+      });
+
+      const hitRate = totalBets > 0 ? Number(((hitCount * 100) / totalBets).toFixed(1)) : 0.0;
+      const recRate = totalInv > 0 ? Number(((totalRet * 100) / totalInv).toFixed(1)) : 0.0;
+
+      return {
+        ...baseStats,
+        isFiltered: true,
+        startDate: startDateIso,
+        totalBets,
+        totalRaces: totalBets,
+        hitCount,
+        hitRate,
+        totalInvestment: totalInv,
+        totalReturn: totalRet,
+        recoveryRate: recRate,
+        roi: recRate,
+        hitDetails: filteredHits,
+        allBetRaces: filteredAll,
+        bPlusStats: finalizeTier(tB),
+        aPlusStats: finalizeTier(tA),
+        sStats: finalizeTier(tS),
+        tierDataAvailable: totalBets === 0 || hasTierInfo,
+        markScopeText: totalBets === 0
+          ? `${startDateIso}〜 集計待ち`
+          : '※印別率は全期間通算（明細に印履歴なし）'
+      };
+    }
+
+    function applyStatsFilterAndRender() {
+      const periodEl = document.getElementById('statsPeriodLabel');
+      const hitTag = document.getElementById('hitScopeTag');
+      const recTag = document.getElementById('recScopeTag');
+      const recSub = document.getElementById('recoverySubDisplay');
+      const markNote = document.getElementById('markRateScopeNote');
+
+      if (!rawStatsObj) return;
+      activeStatsView = computeFilteredStats(rawStatsObj, activeStatsStartDate);
+      if (!activeStatsView) return;
+
+      if (activeStatsView.isFiltered) {
+        periodEl.textContent = `📅 集計期間: ${activeStatsView.startDate} 〜 現在`;
+        periodEl.classList.add('filtered');
+        hitTag.textContent = '期間内';
+        recTag.textContent = '期間内';
+        recSub.textContent = `${activeStatsView.startDate}以降の通算`;
+      } else {
+        periodEl.textContent = '📅 集計期間: 全期間（通算）';
+        periodEl.classList.remove('filtered');
+        hitTag.textContent = '全体';
+        recTag.textContent = '全体';
+        recSub.textContent = '全予想レース通算';
+      }
+
+      if (activeStatsView.totalBets <= 0) {
+        document.getElementById('hitRateDisplay').textContent = '0.0%';
+        document.getElementById('hitCountDisplay').textContent = '0戦 0的中';
+        document.getElementById('recoveryRateDisplay').textContent = '0.0%';
+      } else {
+        document.getElementById('hitRateDisplay').textContent = `${Number(activeStatsView.hitRate).toFixed(1)}%`;
+        document.getElementById('hitCountDisplay').textContent = `${activeStatsView.totalBets}戦 ${activeStatsView.hitCount}的中`;
+        document.getElementById('recoveryRateDisplay').textContent = `${Number(activeStatsView.recoveryRate).toFixed(1)}%`;
+      }
+
+      if (activeStatsView.isFiltered && !activeStatsView.tierDataAvailable) {
+        renderTierStats('bPlus', null, '日付別ランク未記録');
+        renderTierStats('aPlus', null, '日付別ランク未記録');
+        renderTierStats('s', null, '日付別ランク未記録');
+      } else {
+        const emptyLbl = activeStatsView.isFiltered ? '0戦 0的中' : '今週末から集計';
+        renderTierStats('bPlus', activeStatsView.bPlusStats, emptyLbl);
+        renderTierStats('aPlus', activeStatsView.aPlusStats, activeStatsView.isFiltered ? '0戦 0的中' : '75点〜・集計待');
+        renderTierStats('s', activeStatsView.sStats, activeStatsView.isFiltered ? '0戦 0的中' : '特選・集計待');
+      }
+
+      if (markNote) markNote.textContent = activeStatsView.markScopeText || '全期間通算';
+
+      const mr = activeStatsView.markRates || activeStatsView.markStats || {};
+      const markPairs = [
+        ['◎', 'markPctHonmei', 'markCountHonmei'],
+        ['○', 'markPctTaikou', 'markCountTaikou'],
+        ['▲', 'markPctTanana', 'markCountTanana'],
+        ['☆', 'markPctAna', 'markCountAna'],
+        ['△', 'markPctRenge', 'markCountRenge']
+      ];
+      markPairs.forEach(([sym, pctId, cntId]) => {
+        const pctEl = document.getElementById(pctId);
+        const cntEl = document.getElementById(cntId);
+        if (!pctEl || !cntEl) return;
+        if (activeStatsView.isFiltered && activeStatsView.totalBets === 0) {
+          pctEl.textContent = '--%';
+          cntEl.textContent = '0/0';
+        } else if (mr[sym]) {
+          pctEl.textContent = `${mr[sym].rate}%`;
+          cntEl.textContent = mr[sym].countText || mr[sym].count || '--/--';
+        } else {
+          pctEl.textContent = '--%';
+          cntEl.textContent = '--/--';
+        }
+      });
+    }
+
     function buildRaceIpatText(r) {
       const lines = [
         `【${r.venue} ${r.raceName}】(${r.startTime || ''}発走 / 信頼度${r.confidence || ''}:${r.confidenceScore || ''}点)`,
@@ -651,17 +1067,17 @@
         wrap.style.display = 'none';
         return;
       }
-      const pts = (currentWin5Obj && (currentWin5Obj.totalCombinations || currentWin5Obj.points)) || 8;
+      const pts = (currentWin5Obj && (currentWin5Obj.totalCombinations || currentWin5Obj.points)) || 32;
       const cost = (currentWin5Obj && (currentWin5Obj.estimatedCost || currentWin5Obj.budget)) || (pts * 100);
       const lockIcon = isMobileDevice() ? '🔒 ' : '';
-      btn.textContent = `🏆 ${lockIcon}WIN5買い目をコピーしてJRA IPATへ（${pts}点 / ${Number(cost).toLocaleString()}円）`;
+      btn.textContent = `🏆 ${lockIcon}WIN5買い目をコピーしてJRA IPATへ（推奨${pts}点 / ${Number(cost).toLocaleString()}円）`;
       wrap.style.display = 'block';
     }
 
     function executeIpatAction(mode, rIdx) {
       if (mode === 'SINGLE') {
         const r = globalRaces[rIdx];
-        if (!r) return;
+        if (!r || r.isInsufficientData || Number(r.budget || 0) <= 0) return;
         const text = buildRaceIpatText(r);
         copyTextToClipboard(text);
         const budget = (r.budget || 1000).toLocaleString();
@@ -670,10 +1086,10 @@
       } else if (mode === 'WIN5') {
         const text = (currentWin5Obj && currentWin5Obj.text) ? currentWin5Obj.text : cachedWin5Text;
         if (!text) return;
-        const pts = (currentWin5Obj && (currentWin5Obj.totalCombinations || currentWin5Obj.points)) || 8;
+        const pts = (currentWin5Obj && (currentWin5Obj.totalCombinations || currentWin5Obj.points)) || 32;
         const cost = (currentWin5Obj && (currentWin5Obj.estimatedCost || currentWin5Obj.budget)) || (pts * 100);
         copyTextToClipboard(text);
-        showToast(`🏆 WIN5（${pts}点 / ${Number(cost).toLocaleString()}円）をコピーしました。IPAT画面を開きます`);
+        showToast(`🏆 WIN5（推奨${pts}点 / ${Number(cost).toLocaleString()}円）をコピーしました。IPAT画面を開きます`);
         window.open(IPAT_SP_URL, '_blank', 'noopener');
       } else {
         const visibleTargets = globalRaces.filter(r => (currentFilter === 'ALL' || r.venue === currentFilter) && isBuyTargetRace(r));
@@ -758,12 +1174,22 @@
       if (simAnimId) { cancelAnimationFrame(simAnimId); simAnimId = null; }
     }
 
-    function parseDateVal(dateStr) {
+    function parseDateVal(dateStr, raceId) {
       if (!dateStr) return 0;
       const s = String(dateStr).trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return parseInt(s.replace(/-/g, ''), 10);
+      if (/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(s)) {
+        const [y, m, d] = s.split('/').map(Number);
+        return y * 10000 + m * 100 + d;
+      }
+      if (/^\d{8}$/.test(s)) return parseInt(s, 10);
       const parts = s.split('/');
-      if (parts.length === 2) return 20260000 + parseInt(parts[0], 10) * 100 + parseInt(parts[1], 10);
+      if (parts.length === 2) {
+        let yr = new Date().getFullYear();
+        const ridStr = String(raceId || '');
+        if (/^20\d{2}/.test(ridStr)) yr = parseInt(ridStr.slice(0, 4), 10);
+        return yr * 10000 + parseInt(parts[0], 10) * 100 + parseInt(parts[1], 10);
+      }
       return 0;
     }
 
@@ -782,12 +1208,11 @@
     function sortRaceRecords(list) {
       const uniqueMap = new Map();
       (list || []).forEach(item => {
-        const rNum = parseRaceNum(item.venue || item.raceName);
-        const key = item.raceId ? String(item.raceId) : `${item.date}_${item.venue}_${rNum}_${item.raceName || ''}`;
+        const key = buildRecordKey(item);
         uniqueMap.set(key, item);
       });
       return Array.from(uniqueMap.values()).sort((a, b) => {
-        const dA = parseDateVal(a.date), dB = parseDateVal(b.date);
+        const dA = parseDateVal(a.date, a.raceId), dB = parseDateVal(b.date, b.raceId);
         if (dA !== dB) return dB - dA;
         const vA = getVenueOrder(a.venue), vB = getVenueOrder(b.venue);
         if (vA !== vB) return vA - vB;
@@ -796,7 +1221,7 @@
     }
 
     function buildDynamicWin5TextFromRaces(racesList) {
-      if (!racesList || racesList.length === 0) return 'WIN5対象レースの出走表が確定次第、厳選買い目を配信します。';
+      if (!racesList || racesList.length === 0) return 'WIN5対象レースの出走表が確定次第、信頼度別5段階（8・16・32・72・144点）で厳選買い目を配信します。';
       let cands = racesList.filter(r => { const rn = r.rNum || parseRaceNum(r.raceName); return rn === 10 || rn === 11; });
       if (cands.length < 5) cands = racesList.filter(r => { const rn = r.rNum || parseRaceNum(r.raceName); return rn === 9 || rn === 10 || rn === 11; });
       if (cands.length < 5) cands = [...racesList];
@@ -808,33 +1233,30 @@
       const win5Selected = cands.slice(-5);
       racesList.forEach(r => { r.isWin5 = false; });
       win5Selected.forEach(r => { r.isWin5 = true; });
-      const alloc = [2, 2, 2, 1, 1];
-      const lines = ['【AI厳選WIN5戦略】計8点（不利なし突出1頭固定×2戦 ＋ 2頭押さえ×3戦） / 予算800円'];
+      const lines = ['【AI厳選WIN5戦略】推奨32点（全戦2頭押さえ） / 予算3,200円'];
       win5Selected.forEach((r, idx) => {
-        const horses = [...(r.horses || [])].sort((a, b) => parseFloat(b.speedScore || 80) - parseFloat(a.speedScore || 80));
-        const picked = horses.slice(0, alloc[idx] || 1).map(h => `${h.num}番 ${h.name}`);
+        const horses = [...(r.horses || [])].sort((a, b) => parseFloat(b.totalScore || b.speedScore || 70) - parseFloat(a.totalScore || a.speedScore || 70));
+        const picked = horses.slice(0, 2).map(h => `${h.num}番 ${h.name}`);
         const cleanTitle = String(r.raceName || '').replace(/\s*\(.*?\)/g, '');
-        lines.push(`第${idx + 1}戦 [${r.venue} ${cleanTitle}]: ${picked.join(', ')}`);
+        lines.push(`第${idx + 1}戦 [${r.venue} ${cleanTitle}] (2頭押さえ): ${picked.join(', ')}`);
       });
-      lines.push('狙い: コース直線適性・4角以降の勢い・前走クラス格を重視し、純粋実力上位で高配当を射抜く。');
+      lines.push('狙い: 重複ゼロv2.1の完全実力評価に基づき、ずば抜け1強馬不在時は1頭固定を避けて手堅く狙う。');
       return lines.join('\n');
     }
 
     function ensureEnrichedRaceData(race) {
       if (!race || !race.horses) return;
       const horses = race.horses;
-      const sortedByEv = [...horses].sort((a, b) => (parseFloat(b.ev || 0.8) - parseFloat(a.ev || 0.8)));
-      const sortedBySpd = [...horses].sort((a, b) => (parseFloat(b.speedScore || 80) - parseFloat(a.speedScore || 80)));
-      const sortedByPace = [...horses].sort((a, b) => (parseFloat(b.speedScore || 80) + parseFloat(b.stretchScore || 5.0)) - (parseFloat(a.speedScore || 80) + parseFloat(a.stretchScore || 5.0)));
+      const sortedBySpd = [...horses].sort((a, b) => (parseFloat(b.absIndex || b.speedScore || 70) - parseFloat(a.absIndex || a.speedScore || 70)));
+      const sortedByPace = [...horses].sort((a, b) => (parseFloat(b.totalScore || b.speedScore || 70) + parseFloat(b.stretchScore || 5.0)) - (parseFloat(a.totalScore || a.speedScore || 70) + parseFloat(a.stretchScore || 5.0)));
       const syms = ['◎', '○', '▲', '☆', '△', '△'];
 
       horses.forEach(h => {
         const mJemi = h.markJemi || (h.mark && h.mark !== '-' ? h.mark.charAt(0) : '-');
-        const evIdx = sortedByEv.findIndex(x => x.num === h.num);
         const spdIdx = sortedBySpd.findIndex(x => x.num === h.num);
         const paceIdx = sortedByPace.findIndex(x => x.num === h.num);
         h.markJemi = mJemi;
-        if (!h.markAna || h.markAna === '-') h.markAna = (evIdx >= 0 && evIdx < 6) ? syms[evIdx] : '-';
+        if (!h.markAna) h.markAna = '-';
         if (!h.markSpeed || h.markSpeed === '-') h.markSpeed = (spdIdx >= 0 && spdIdx < 6) ? syms[spdIdx] : '-';
         if (!h.markPace || h.markPace === '-') h.markPace = (paceIdx >= 0 && paceIdx < 6) ? syms[paceIdx] : '-';
 
@@ -846,10 +1268,10 @@
             if (pr.agari) parts.push(`上り${Number(pr.agari).toFixed(1)}`);
             return {
               label: `${idx + 1}走前`,
-              dateVenue: '',
+              dateVenue: pr.dateStr ? `${pr.dateStr} ${pr.venue || ''}`.trim() : (pr.venue || ''),
               raceName: pr.summary || '過去走データ',
               rank: pr.rank ? `${pr.rank}着` : '-',
-              condition: pr.dist ? `${pr.dist}m` : '',
+              condition: pr.dist ? `${pr.isDirt ? 'ダ' : '芝'}${pr.dist}m` : '',
               detail: parts.join(' / ')
             };
           });
@@ -1033,53 +1455,79 @@
     }
 
     function openHitModal() {
-      if (!statsObj) return;
-      document.getElementById('hitModalSummary').textContent = `全${statsObj.totalBets || 0}レース中 ${statsObj.hitCount || 0}的中 (的中率: ${statsObj.hitRate}%)`;
+      const st = activeStatsView || rawStatsObj;
+      if (!st) return;
+      const scopeTxt = st.isFiltered ? `【${st.startDate}〜】` : '【全期間】';
+      document.getElementById('hitModalSummary').textContent = `${scopeTxt} 全${st.totalBets || 0}レース中 ${st.hitCount || 0}的中 (的中率: ${Number(st.hitRate || 0).toFixed(1)}%)`;
+
       const hitList = document.getElementById('hitModalList');
       hitList.innerHTML = '';
-      let lastDate = '';
-      sortRaceRecords(statsObj.hitDetails || []).forEach(h => {
-        if (h.date !== lastDate) { lastDate = h.date; hitList.innerHTML += `<div class="date-group-header"><span>📅 ${h.date} 開催</span></div>`; }
-        hitList.innerHTML += `<div class="modal-list-item"><div><span class="date-tag">${h.date}</span><strong style="color:#60a5fa;">[${h.venue}]</strong> ${h.raceName}</div><span style="color:#4ade80; font-weight:bold; font-size:11px;">的中</span></div>`;
-      });
+      const sortedHits = sortRaceRecords(st.hitDetails || []);
+      if (sortedHits.length === 0) {
+        hitList.innerHTML = '<div style="padding:14px; text-align:center; font-size:11px; color:#9ca3af;">この期間の的中データはまだありません。</div>';
+      } else {
+        let lastDate = '';
+        sortedHits.forEach(h => {
+          if (h.date !== lastDate) { lastDate = h.date; hitList.innerHTML += `<div class="date-group-header"><span>📅 ${escapeHtml(h.date)} 開催</span></div>`; }
+          hitList.innerHTML += `<div class="modal-list-item"><div><span class="date-tag">${escapeHtml(h.date)}</span><strong style="color:#60a5fa;">[${escapeHtml(h.venue)}]</strong> ${escapeHtml(h.raceName)}</div><span style="color:#4ade80; font-weight:bold; font-size:11px;">的中</span></div>`;
+        });
+      }
+
       const allList = document.getElementById('allBetList');
       allList.innerHTML = '';
-      let lastAllDate = '';
-      sortRaceRecords(statsObj.allBetRaces || []).forEach(r => {
-        if (r.date !== lastAllDate) { lastAllDate = r.date; allList.innerHTML += `<div class="date-group-header"><span>📅 ${r.date} 開催</span></div>`; }
-        const resColor = r.result === '不的中' ? '#9ca3af' : '#4ade80';
-        allList.innerHTML += `<div class="modal-list-item"><div><span class="date-tag">${r.date}</span><strong style="color:#94a3b8;">[${r.venue}]</strong> ${r.raceName}</div><span style="color:${resColor}; font-weight:bold; font-size:11px;">${r.result || '的中'}</span></div>`;
-      });
+      const sortedAll = sortRaceRecords(st.allBetRaces || []);
+      if (sortedAll.length === 0) {
+        allList.innerHTML = '<div style="padding:14px; text-align:center; font-size:11px; color:#9ca3af;">この期間の予想データはまだありません。</div>';
+      } else {
+        let lastAllDate = '';
+        sortedAll.forEach(r => {
+          if (r.date !== lastAllDate) { lastAllDate = r.date; allList.innerHTML += `<div class="date-group-header"><span>📅 ${escapeHtml(r.date)} 開催</span></div>`; }
+          const resColor = isRecordHit(r) ? '#4ade80' : '#9ca3af';
+          allList.innerHTML += `<div class="modal-list-item"><div><span class="date-tag">${escapeHtml(r.date)}</span><strong style="color:#94a3b8;">[${escapeHtml(r.venue)}]</strong> ${escapeHtml(r.raceName)}</div><span style="color:${resColor}; font-weight:bold; font-size:11px;">${escapeHtml(r.result || (isRecordHit(r) ? '的中' : '不的中'))}</span></div>`;
+        });
+      }
       document.getElementById('hitModal').style.display = 'flex';
     }
 
     function openPayoutModal() {
-      if (!statsObj) return;
-      const inv = statsObj.totalInvestment ? statsObj.totalInvestment.toLocaleString() : '-';
-      const ret = statsObj.totalReturn ? statsObj.totalReturn.toLocaleString() : '-';
-      document.getElementById('payoutModalSummary').textContent = `通算回収率: ${statsObj.recoveryRate}% (投資 ${inv}円 → 払戻 ${ret}円 / 全${statsObj.totalBets || 0}戦)`;
+      const st = activeStatsView || rawStatsObj;
+      if (!st) return;
+      const scopeTxt = st.isFiltered ? `【${st.startDate}〜】` : '【全期間】';
+      const inv = st.totalInvestment != null ? Number(st.totalInvestment).toLocaleString() : '0';
+      const ret = st.totalReturn != null ? Number(st.totalReturn).toLocaleString() : '0';
+      document.getElementById('payoutModalSummary').textContent = `${scopeTxt} 回収率: ${Number(st.recoveryRate || 0).toFixed(1)}% (投資 ${inv}円 → 払戻 ${ret}円 / 全${st.totalBets || 0}戦)`;
+
       const pList = document.getElementById('payoutModalList');
       pList.innerHTML = '';
-      const sortedHits = sortRaceRecords(statsObj.hitDetails || []);
-      let lastDate = '';
-      sortedHits.forEach(h => {
-        if (h.date !== lastDate) {
-          lastDate = h.date;
-          const dayTotal = sortedHits.filter(x => x.date === h.date).reduce((sum, x) => sum + (x.payout || 0), 0);
-          pList.innerHTML += `<div class="date-group-header"><span>📅 ${h.date} 開催</span><span style="color:#fbbf24;">日計: ${dayTotal.toLocaleString()}円</span></div>`;
-        }
-        pList.innerHTML += `<div class="modal-list-item"><div><span class="date-tag">${h.date}</span><strong style="color:var(--gold-color);">[${h.venue}]</strong> ${h.raceName}</div><div style="font-weight:800; color:#fbbf24;">${h.payout ? h.payout.toLocaleString() + '円' : '的中'}</div></div>`;
-      });
+      const sortedHits = sortRaceRecords(st.hitDetails || []);
+      if (sortedHits.length === 0) {
+        pList.innerHTML = '<div style="padding:16px; text-align:center; font-size:11px; color:#9ca3af;">この期間の払戻データはまだありません。</div>';
+      } else {
+        let lastDate = '';
+        sortedHits.forEach(h => {
+          if (h.date !== lastDate) {
+            lastDate = h.date;
+            const dayTotal = sortedHits.filter(x => x.date === h.date).reduce((sum, x) => sum + Number(x.payout ?? x.return ?? 0), 0);
+            pList.innerHTML += `<div class="date-group-header"><span>📅 ${escapeHtml(h.date)} 開催</span><span style="color:#fbbf24;">日計: ${dayTotal.toLocaleString()}円</span></div>`;
+          }
+          const payVal = Number(h.payout ?? h.return ?? 0);
+          pList.innerHTML += `<div class="modal-list-item"><div><span class="date-tag">${escapeHtml(h.date)}</span><strong style="color:var(--gold-color);">[${escapeHtml(h.venue)}]</strong> ${escapeHtml(h.raceName)}</div><div style="font-weight:800; color:#fbbf24;">${payVal > 0 ? payVal.toLocaleString() + '円' : '的中'}</div></div>`;
+        });
+      }
       document.getElementById('payoutModal').style.display = 'flex';
     }
 
     function openWin5Modal() {
+      const pts = (currentWin5Obj && (currentWin5Obj.totalCombinations || currentWin5Obj.points)) || '-';
+      const cost = (currentWin5Obj && (currentWin5Obj.estimatedCost || currentWin5Obj.budget)) || 0;
+      const tierBadge = pts !== '-' ? `推奨 ${pts}点 (${Number(cost).toLocaleString()}円)` : '5段階自動推奨';
       document.getElementById('win5ModalList').innerHTML = `
-        <div class="date-group-header"><span>📅 最新WIN5 AI厳選フォーメーション</span><span style="color:#c084fc;">少点数厳選</span></div>
-        <div style="padding:10px; font-size:11px; line-height:1.6; color:#e2e8f0; white-space:pre-wrap; background:rgba(139, 92, 246, 0.08); border-radius:6px; margin-bottom:8px;">${cachedWin5Text}</div>
-        <div class="date-group-header"><span>📅 2026年 10/18・10/25 開催</span><span style="color:#fbbf24;">検証記録</span></div>
-        <div class="modal-list-item"><div><span class="date-tag">10/25</span><strong>[京都11R] 菊花賞(G1) 等5レース</strong></div><span style="color:#9ca3af; font-weight:bold; font-size:11px;">4勝/5戦惜敗</span></div>
-        <div class="modal-list-item"><div><span class="date-tag">10/18</span><strong>[京都11R] 秋華賞(G1) 等5レース</strong></div><span style="color:#9ca3af; font-weight:bold; font-size:11px;">3勝/5戦</span></div>`;
+        <div class="date-group-header"><span>📅 最新WIN5 AI推奨買い目</span><span style="color:#c084fc;">${escapeHtml(tierBadge)}</span></div>
+        <div style="padding:10px; font-size:11.5px; line-height:1.65; color:#e2e8f0; white-space:pre-wrap; background:rgba(139, 92, 246, 0.08); border-radius:6px; margin-bottom:8px;">${escapeHtml(cachedWin5Text)}</div>
+        <div style="padding:8px 10px; font-size:10.5px; color:#9ca3af; line-height:1.5;">
+          ・推奨点数帯: 8点 / 16点 / 32点 / 72点 / 144点の5段階<br>
+          ・原則1頭固定を作らず、ずば抜け1強（信頼度85+・能力差大・高安定度）がいるレースのみ1頭固定を許可します。
+        </div>`;
       document.getElementById('win5Modal').style.display = 'flex';
     }
 
@@ -1125,9 +1573,11 @@
               const dvTag = pr.dateVenue ? `<span style="color:#93c5fd; font-size:10px;">[${escapeHtml(pr.dateVenue)}]</span> ` : '';
               return `<div class="past3-run-row"><div style="display:flex; align-items:center; flex-wrap:wrap; gap:5px;"><span style="color:#9ca3af; font-size:10px; min-width:32px;">${escapeHtml(pr.label || '前走')}</span><span class="rank-badge ${getRankBadgeClass(pr.rank)}">${escapeHtml(pr.rank || '-')}</span><strong style="color:#f3f4f6;">${dvTag}${escapeHtml(pr.raceName || '')}</strong><span style="color:#60a5fa; font-size:10px; font-weight:bold;">${escapeHtml(pr.condition || '')}</span></div><div style="color:#d1d5db; font-size:10px; width:100%; margin-top:2px; padding-left:37px;">${escapeHtml(pr.detail || '')}</div></div>`;
             }).join('');
-        const unfavNote = h.hasUnfavorable ? '<span class="unfav-tag">⚠️不利条件注意</span>' : '';
         const saPrefix = h.sexAge ? `${h.sexAge} / ` : '';
-        listEl.innerHTML += `<div class="past3-horse-card" style="${highlightStyle}"><div class="past3-horse-header"><div><span style="font-weight:800; color:#fff; font-size:13px;">${h.num}番 ${escapeHtml(h.name)}</span><span style="font-size:11px; color:#9ca3af; margin-left:4px;">(${escapeHtml(saPrefix)}${escapeHtml(h.jockey)} / ${h.odds ? h.odds.toFixed(1) + '倍' : '-'})</span>${unfavNote}</div><div style="font-size:11px; font-weight:bold;"><span class="${getMarkClass(mJemi)}">ジェ:${mJemi}</span> / <span class="${getMarkClass(mAna)}">穴:${mAna}</span> / <span class="${getMarkClass(mSpd)}">指:${mSpd}</span> / <span class="${getMarkClass(mPace)}">展:${mPace}</span></div></div>${runsHtml}</div>`;
+        const totDisp = h.totalScore != null ? Number(h.totalScore).toFixed(1) : (h.score != null ? Number(h.score).toFixed(1) : '-');
+        const idxDisp = h.absIndex != null ? Number(h.absIndex).toFixed(1) : (h.speedScore || '-');
+        const stabDisp = h.axisStabilityScore != null ? Number(h.axisStabilityScore).toFixed(1) : '-';
+        listEl.innerHTML += `<div class="past3-horse-card" style="${highlightStyle}"><div class="past3-horse-header"><div><span style="font-weight:800; color:#fff; font-size:13px;">${h.num}番 ${escapeHtml(h.name)}</span><span style="font-size:11px; color:#9ca3af; margin-left:4px;">(${escapeHtml(saPrefix)}${escapeHtml(h.jockey)} / 総合:${totDisp}・基礎:${idxDisp}・安定:${stabDisp})</span></div><div style="font-size:11px; font-weight:bold;"><span class="${getMarkClass(mJemi)}">ジェ:${mJemi}</span> / <span class="${getMarkClass(mAna)}">穴:${mAna}</span> / <span class="${getMarkClass(mSpd)}">指:${mSpd}</span> / <span class="${getMarkClass(mPace)}">展:${mPace}</span></div></div>${runsHtml}</div>`;
       });
       document.getElementById('past3Modal').style.display = 'flex';
     }
@@ -1138,7 +1588,7 @@
       if (st === '先行') return '<span class="style-tag style-senkou">先行</span>';
       if (st === '差し') return '<span class="style-tag style-sashi">差し</span>';
       if (st === '追込') return '<span class="style-tag style-oikomi">追込</span>';
-      return `<span class="style-tag style-senkou">${st}</span>`;
+      return `<span class="style-tag style-senkou">${escapeHtml(st)}</span>`;
     }
 
     function toggleWin5() {
@@ -1161,8 +1611,12 @@
       if (!infoBar) return;
       const buyCnt = globalRaces.filter(isBuyTargetRace).length;
       const earlyCnt = globalRaces.filter(r => r.isEarlyPick).length;
-      const earlyTxt = earlyCnt > 0 ? `（1〜8R特選S ${earlyCnt}R含む）` : '';
-      infoBar.textContent = `📊 全${currentAnalyzedCount}R解析 → ${globalRaces.length}R表示${earlyTxt} / 購入対象(9〜12R:85〜・1〜8R:S) ${buyCnt}R`;
+      const insuffCnt = globalRaces.filter(r => r.isInsufficientData).length;
+      const extraParts = [];
+      if (earlyCnt > 0) extraParts.push(`1〜8R特選S ${earlyCnt}R`);
+      if (insuffCnt > 0) extraParts.push(`データ不足見送り ${insuffCnt}R`);
+      const extraTxt = extraParts.length > 0 ? `（${extraParts.join(' / ')}）` : '';
+      infoBar.textContent = `📊 全${currentAnalyzedCount}R解析 → ${globalRaces.length}R表示${extraTxt} / 購入対象(9〜12R:85〜・1〜8R:S) ${buyCnt}R`;
       infoBar.style.display = 'block';
     }
 
@@ -1196,20 +1650,13 @@
       renderRaces();
     }
 
-    function splitSummaryAndDangerLines(race) {
+    function cleanSummaryLines(race) {
       const lines = String(race.aiSummary || race.aiComment || '').split('\n').map(l => l.trim()).filter(Boolean);
-      const normalLines = [], dangerLines = [];
-      lines.forEach(l => {
-        if (l.includes('【危険な人気馬】') || l.includes('【参考・実力下位人気馬】') || l.includes('【過剰人気・実力下位】')) {
-          dangerLines.push(l);
-        } else {
-          normalLines.push(l);
-        }
-      });
-      if (Array.isArray(race.dangerPop)) {
-        race.dangerPop.forEach(dl => { const s = String(dl || '').trim(); if (s && !dangerLines.includes(s)) dangerLines.push(s); });
-      }
-      return { normalText: normalLines.join('\n'), dangerLines };
+      return lines.filter(l =>
+        !l.includes('【危険な人気馬】') &&
+        !l.includes('【参考・実力下位人気馬】') &&
+        !l.includes('【過剰人気・実力下位】')
+      ).join('\n');
     }
 
     function renderRaces() {
@@ -1225,42 +1672,44 @@
         ensureEnrichedRaceData(r);
         if (currentFilter !== 'ALL' && r.venue !== currentFilter) return;
         const confScoreNum = Number(r.confidenceScore || 0);
+        const isInsuff = Boolean(r.isInsufficientData) || Number(r.budget || 0) <= 0 || String(r.aiBuy || '').includes('【見送り推奨】');
         const buyTarget = isBuyTargetRace(r);
-        const isExtraBuy = Boolean(r.extraBuyRecommended) || (r.confidence === 'S' && confScoreNum >= 90);
+        const isExtraBuy = (!isInsuff) && (Boolean(r.extraBuyRecommended) || (r.confidence === 'S' && confScoreNum >= 90));
         const card = document.createElement('div');
         card.className = isExtraBuy ? 'race-card extra-buy-card' : (buyTarget ? 'race-card aplus-race-card' : 'race-card');
 
         const badges = [];
-        if (isExtraBuy) badges.push('<span class="badge badge-extra-buy">🔥 追加購入推奨</span>');
+        if (isInsuff) badges.push('<span class="badge badge-insuff">⚠️ データ不足(見送り)</span>');
+        else if (isExtraBuy) badges.push('<span class="badge badge-extra-buy">🔥 追加購入推奨</span>');
         else if (buyTarget) badges.push('<span class="badge badge-aplus">✅ 購入対象(85点〜)</span>');
         else badges.push('<span class="badge badge-skip">⏸ 見送り目安</span>');
         if (r.isEarlyPick) badges.push('<span class="badge badge-early">⭐ 1〜8R特選S</span>');
         if (r.isGraded) badges.push('<span class="badge badge-grade">重賞</span>');
         if (r.isWin5) badges.push('<span class="badge badge-win5">WIN5対象</span>');
-        if (r.raceType) badges.push(`<span class="badge badge-type">${r.raceType}</span>`);
+        if (r.raceType) badges.push(`<span class="badge badge-type">${escapeHtml(r.raceType)}</span>`);
 
-        const { normalText, dangerLines } = splitSummaryAndDangerLines(r);
-        const dangerHtml = dangerLines.length > 0 ? `<div class="danger-pop-box">${dangerLines.map(dl => `<div class="danger-pop-line">⚠️ ${escapeHtml(dl)}</div>`).join('')}</div>` : '';
+        const normalText = cleanSummaryLines(r);
         const extraBuyMsg = r.extraBuyReason || `🔥【追加購入推奨・ジェミ特選】信頼度S(${confScoreNum}点)の絶対的自信レース！通常予算に加えての追加購入をおすすめします。`;
         const extraBuyHtml = isExtraBuy ? `<div class="extra-buy-box">${escapeHtml(extraBuyMsg)}</div>` : '';
         const confColorStyle = isExtraBuy ? 'style="color:#fbbf24;"' : (buyTarget ? 'style="color:#34d399;"' : 'style="color:#9ca3af;"');
 
         let horseRows = '';
         (r.horses || []).forEach(h => {
-          const evVal = h.ev ? Number(h.ev).toFixed(2) : '0.85';
-          const evClass = Number(evVal) >= 1.10 ? 'ev-high' : 'ev-normal';
-          const evLabel = Number(evVal) >= 1.10 ? `★EV:${evVal}` : `EV:${evVal}`;
           const mJemi = h.markJemi || '-', mAna = h.markAna || '-', mSpd = h.markSpeed || '-', mPace = h.markPace || '-';
-          const unfavHtml = h.hasUnfavorable ? '<span class="unfav-tag">不利注意</span>' : '';
+          const totalDisp = h.totalScore != null ? Number(h.totalScore).toFixed(1) : (h.score != null ? Number(h.score).toFixed(1) : '-');
+          const idxDisp = h.absIndex != null ? Number(h.absIndex).toFixed(1) : (h.speedScore != null ? Number(h.speedScore).toFixed(1) : '-');
+          const stabVal = h.axisStabilityScore != null ? Number(h.axisStabilityScore) : null;
+          const stabDisp = stabVal != null ? `安定:${stabVal.toFixed(1)}` : (h.simPlaceRate != null ? `3着内:${Number(h.simPlaceRate).toFixed(0)}%` : '-');
+          const stabCls = (stabVal != null && stabVal <= 4.3) ? 'horse-stab low' : 'horse-stab';
           horseRows += `
             <tr>
               <td class="horse-num">${h.num}</td>
               <td>
                 <div class="horse-name-wrap">
-                  <span class="horse-name" onclick="openPast3Modal(${rIdx}, ${h.num})">${h.name}</span>
+                  <span class="horse-name" onclick="openPast3Modal(${rIdx}, ${h.num})">${escapeHtml(h.name)}</span>
                   <span class="past3-mini-btn" onclick="openPast3Modal(${rIdx}, ${h.num})">過去3走↗</span>
                 </div>
-                <div class="horse-sub">${getSexAgeBadge(h.sexAge)}<span>${h.jockey}</span> ${getStyleBadge(h.runningStyle)} ${unfavHtml}</div>
+                <div class="horse-sub">${getSexAgeBadge(h.sexAge)}<span>${escapeHtml(h.jockey)}</span> ${getStyleBadge(h.runningStyle || h.style)}</div>
               </td>
               <td style="text-align:center;">
                 <div class="ai-compare-grid" onclick="openPast3Modal(${rIdx}, ${h.num})">
@@ -1271,21 +1720,27 @@
                 </div>
               </td>
               <td>
-                <div class="horse-odds">${h.odds ? h.odds.toFixed(1) + '倍' : '-'}</div>
-                <div class="horse-score">指数:${h.speedScore || '-'}</div>
-                <div class="${evClass}">${evLabel}</div>
+                <div class="horse-total">総:${totalDisp}</div>
+                <div class="horse-score">基礎:${idxDisp}</div>
+                <div class="${stabCls}">${stabDisp}</div>
               </td>
             </tr>`;
         });
+
+        const ipatBtnHtml = isInsuff
+          ? ''
+          : `<button class="race-ipat-btn" onclick="requestIpatAction('SINGLE', ${rIdx})">
+              🟢 ${lockIcon}JRA IPATへ買い目をコピーして購入（${(r.budget || 1000).toLocaleString()}円）
+            </button>`;
 
         card.innerHTML = `
           <div class="race-header">
             <div>
               <div class="race-title-row">
-                <div class="race-title">${r.venue} ${r.raceName}</div>
+                <div class="race-title">${escapeHtml(r.venue)} ${escapeHtml(r.raceName)}</div>
                 <button class="race-detail-btn" onclick="openPast3Modal(${rIdx}, null)">📋 直近3走・詳細</button>
               </div>
-              <div class="race-meta">${r.startTime} 発走</div>
+              <div class="race-meta">${escapeHtml(r.startTime)} 発走</div>
             </div>
             <div style="text-align:right;">${badges.join(' ')}</div>
           </div>
@@ -1295,20 +1750,17 @@
           <div class="ai-box">
             <div class="ai-box-title">
               <span>🧠 ジェミ予想 AI見解</span>
-              <span ${confColorStyle}>信頼度: ${r.confidence || 'C'} (${r.confidenceScore || 50}点)</span>
+              <span ${confColorStyle}>信頼度: ${escapeHtml(r.confidence || 'C')} (${confScoreNum}点)</span>
             </div>
             ${extraBuyHtml}
             <div class="ai-summary">${escapeHtml(normalText)}</div>
-            ${dangerHtml}
-            <div class="ai-buy">推奨買い目: ${escapeHtml(r.aiBuy || 'データ準備中')}</div>
-            <button class="race-ipat-btn" onclick="requestIpatAction('SINGLE', ${rIdx})">
-              🟢 ${lockIcon}JRA IPATへ買い目をコピーして購入（${(r.budget || 1000).toLocaleString()}円）
-            </button>
+            <div class="ai-buy ${isInsuff ? 'insuff-buy' : ''}">推奨買い目: ${escapeHtml(r.aiBuy || 'データ準備中')}</div>
+            ${ipatBtnHtml}
           </div>
           <div class="ai-legend-bar">
             <span>🧠<b>ジェミ</b>:総合AI</span>
             <span>💣<b>穴党</b>:実力穴</span>
-            <span>⚡<b>指数</b>:時計・実績</span>
+            <span>⚡<b>指数</b>:基礎能力</span>
             <span>🏇<b>展開</b>:脚質・勢い</span>
           </div>
           <table class="horse-table">
@@ -1317,7 +1769,7 @@
                 <th style="width:22px; text-align:center;">番</th>
                 <th>馬名 / 性齢・騎手・脚質 (タップで3走)</th>
                 <th style="width:108px; text-align:center;">4AI予想比較</th>
-                <th style="width:68px; text-align:right;">オッズ/EV</th>
+                <th style="width:68px; text-align:right;">総合/基礎</th>
               </tr>
             </thead>
             <tbody>${horseRows}</tbody>
@@ -1358,12 +1810,14 @@
         } else {
           subEl.textContent = `最新(${dt}): 全${cnt}R検証済み | 予想一致率 ${latest.beforeTop3Rate || 0}% → ${latest.afterTop3Rate || 0}%`;
         }
-      } catch (e) {
-        // まだレポート未生成時は初期メッセージを維持
-      }
+      } catch (e) {}
     }
 
     async function loadData() {
+      activeStatsStartDate = loadSavedStatsStartDate();
+      const inp = document.getElementById('statsStartDateInput');
+      if (inp && activeStatsStartDate) inp.value = activeStatsStartDate;
+
       loadReviewBanner();
       try {
         const res = await fetch(`data/today.json?nocache=${new Date().getTime()}`, { cache: 'no-store' });
@@ -1371,21 +1825,17 @@
         const data = await res.json();
         lastUpdatedAt = data.updatedAt || '未更新';
         document.getElementById('updateTime').textContent = `${data.targetDate || ''} | 更新: ${lastUpdatedAt}`;
+
         if (data.stats) {
-          statsObj = data.stats;
-          document.getElementById('hitRateDisplay').textContent = `${data.stats.hitRate}%`;
-          document.getElementById('hitCountDisplay').textContent = `${data.stats.totalBets}戦 ${data.stats.hitCount}的中`;
-          document.getElementById('recoveryRateDisplay').textContent = `${data.stats.recoveryRate}%`;
-          renderTierStats('bPlus', data.stats.bPlusStats || data.bPlusStats, '今週末から集計');
-          renderTierStats('aPlus', data.stats.aPlusStats || data.aPlusStats, '75点〜・集計待');
-          renderTierStats('s', data.stats.sStats || data.sStats, '特選・集計待');
-          const mr = data.stats.markRates || data.stats.markStats || {};
-          if (mr['◎']) { document.getElementById('markPctHonmei').textContent = `${mr['◎'].rate}%`; document.getElementById('markCountHonmei').textContent = mr['◎'].countText || mr['◎'].count; }
-          if (mr['○']) { document.getElementById('markPctTaikou').textContent = `${mr['○'].rate}%`; document.getElementById('markCountTaikou').textContent = mr['○'].countText || mr['○'].count; }
-          if (mr['▲']) { document.getElementById('markPctTanana').textContent = `${mr['▲'].rate}%`; document.getElementById('markCountTanana').textContent = mr['▲'].countText || mr['▲'].count; }
-          if (mr['☆']) { document.getElementById('markPctAna').textContent = `${mr['☆'].rate}%`; document.getElementById('markCountAna').textContent = mr['☆'].countText || mr['☆'].count; }
-          if (mr['△']) { document.getElementById('markPctRenge').textContent = `${mr['△'].rate}%`; document.getElementById('markCountRenge').textContent = mr['△'].countText || mr['△'].count; }
+          rawStatsObj = data.stats;
+          rawTopTierStats = {
+            bPlus: data.stats.bPlusStats || data.bPlusStats || null,
+            aPlus: data.stats.aPlusStats || data.aPlusStats || null,
+            s: data.stats.sStats || data.sStats || null
+          };
+          applyStatsFilterAndRender();
         }
+
         if (Array.isArray(data.scheduleDays) && data.scheduleDays.length > 0) {
           scheduleDays = data.scheduleDays;
           const dateTabsEl = document.getElementById('dateTabs');
@@ -1401,6 +1851,7 @@
           selectScheduleDay(0);
           return;
         }
+
         document.getElementById('dateTabs').style.display = 'none';
         globalRaces = data.races || [];
         currentAnalyzedCount = Number(data.analyzedCount || globalRaces.length);
@@ -1411,6 +1862,7 @@
         document.getElementById('win5Body').textContent = cachedWin5Text;
         document.getElementById('win5Card').style.display = 'block';
         updateWin5IpatButton();
+
         const venues = [...new Set(globalRaces.map(r => r.venue))];
         const tabsContainer = document.getElementById('venueTabs');
         tabsContainer.innerHTML = '<div class="tab-btn active" onclick="filterVenue(\'ALL\')">全会場</div>';
