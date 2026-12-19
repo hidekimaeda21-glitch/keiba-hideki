@@ -1,12 +1,12 @@
 {
+  "schemaVersion": "2.1-zero-overlap",
   "weights": {
-    "w_abs_index": 0.85,
-    "w_stretch": 0.901,
+    "w_base_ability": 1.0,
+    "w_condition": 1.0,
     "w_pace": 0.976,
-    "w_sim": 0.65,
-    "w_closer_bias": 0.944,
-    "w_front_hold": 1.087,
-    "w_inner_frame": 0.991
+    "w_course_style": 1.0,
+    "w_frame": 1.0,
+    "w_stretch": 0.901
   },
   "venueBias": {
     "東京_ダ": 0.043,
@@ -75,7 +75,19 @@
     "202606050412",
     "202606050411",
     "202606050410",
-    "202606050409"
+    "202606050409",
+    "202609050512",
+    "202609050511",
+    "202609050510",
+    "202609050509",
+    "202607040512",
+    "202607040511",
+    "202607040510",
+    "202607040509",
+    "202606050512",
+    "202606050511",
+    "202606050510",
+    "202606050509"
   ],
   "history": [
     {
@@ -217,7 +229,35 @@
         "w_front_hold": 0.006,
         "w_inner_frame": 0.006
       }
+    },
+    {
+      "date": "2026-12-20 00:07",
+      "racesCount": 12,
+      "beforeTop3Rate": 0.0,
+      "afterTop3Rate": 0.0,
+      "beforeWinInTop3": 0.0,
+      "afterWinInTop3": 0.0,
+      "totalHitRate": 33.3,
+      "sanrenpukuHitRate": 33.3,
+      "honmeiIn2Rate": 50.0,
+      "honmeiIn3Rate": 58.3,
+      "weights": {
+        "w_base_ability": 1.0,
+        "w_condition": 1.0,
+        "w_pace": 0.976,
+        "w_course_style": 1.0,
+        "w_frame": 1.0,
+        "w_stretch": 0.901
+      },
+      "weightDeltas": {
+        "w_base_ability": 0.0,
+        "w_condition": 0.0,
+        "w_pace": 0.0,
+        "w_course_style": 0.0,
+        "w_frame": 0.0,
+        "w_stretch": 0.0
+      }
     }
   ],
-  "updatedAt": "2026-12-14 10:17"
+  "updatedAt": "2026-12-20 00:07"
 }
