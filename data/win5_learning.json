@@ -1,45 +1,154 @@
 {
-  "updatedAt": "2026-12-19 22:56",
+  "updatedAt": "2026-12-20 23:10",
   "evaluatedDays": [
     "20261206",
     "20261212",
     "20261213",
-    "20261219"
+    "20261219",
+    "20261220"
   ],
   "styleWinCounts": {
     "逃げ": 2,
-    "先行": 3,
-    "差し": 10,
+    "先行": 5,
+    "差し": 11,
     "追込": 1,
-    "不明": 4
+    "不明": 6
   },
   "styleTotalRuns": {
-    "逃げ": 10,
-    "先行": 44,
-    "差し": 54,
-    "追込": 12,
+    "逃げ": 14,
+    "先行": 54,
+    "差し": 67,
+    "追込": 15,
     "不明": 0
   },
   "styleWinBias": {
-    "逃げ": 0.6,
-    "先行": -0.586,
-    "差し": 0.467,
-    "追込": -0.45
+    "逃げ": 0.153,
+    "先行": -0.323,
+    "差し": 0.355,
+    "追込": -0.568
   },
   "oddsTierWins": {
-    "fav_1_3": 11,
-    "mid_3_7": 5,
+    "fav_1_3": 13,
+    "mid_3_7": 8,
     "hole_7_15": 4,
     "long_15_plus": 0
   },
   "oddsTierBias": {
-    "fav_1_3": 1.2,
-    "mid_3_7": 0.0,
-    "hole_7_15": -0.2,
+    "fav_1_3": 1.08,
+    "mid_3_7": 0.28,
+    "hole_7_15": -0.36,
     "long_15_plus": -1.0
   },
   "paceHistory": [],
   "records": [
+    {
+      "dateCode": "20261220",
+      "targetDate": "2026年12月20日(日)",
+      "recommendedBudget": 800,
+      "officialPayout100": 0,
+      "winnerNums": [
+        1,
+        15,
+        8,
+        16,
+        13
+      ],
+      "hitBudgets": [],
+      "legs": [
+        {
+          "leg": 1,
+          "raceId": "202606050610",
+          "venue": "中山",
+          "rNum": 10,
+          "raceName": "北総S",
+          "winnerNum": 1,
+          "winnerName": "シーズザスローン",
+          "winnerStyle": "差し",
+          "winnerOdds": 4.1,
+          "actualPace": "スローペース",
+          "hitInTop2": true
+        },
+        {
+          "leg": 2,
+          "raceId": "202609050610",
+          "venue": "阪神",
+          "rNum": 10,
+          "raceName": "ベテルギウスS",
+          "winnerNum": 15,
+          "winnerName": "ショウナンバンライ",
+          "winnerStyle": "先行",
+          "winnerOdds": 4.3,
+          "actualPace": "スローペース",
+          "hitInTop2": true
+        },
+        {
+          "leg": 3,
+          "raceId": "202607040611",
+          "venue": "中京",
+          "rNum": 11,
+          "raceName": "コールドムーンS",
+          "winnerNum": 8,
+          "winnerName": "スマートジュリアス",
+          "winnerStyle": "不明",
+          "winnerOdds": 0.0,
+          "actualPace": "スローペース",
+          "hitInTop2": false
+        },
+        {
+          "leg": 4,
+          "raceId": "202606050611",
+          "venue": "中山",
+          "rNum": 11,
+          "raceName": "ディセンバーS",
+          "winnerNum": 16,
+          "winnerName": "シルトホルン",
+          "winnerStyle": "不明",
+          "winnerOdds": 0.0,
+          "actualPace": "スローペース",
+          "hitInTop2": false
+        },
+        {
+          "leg": 5,
+          "raceId": "202609050611",
+          "venue": "阪神",
+          "rNum": 11,
+          "raceName": "朝日杯FS",
+          "winnerNum": 13,
+          "winnerName": "シェフザーデ",
+          "winnerStyle": "先行",
+          "winnerOdds": 6.6,
+          "actualPace": "スローペース",
+          "hitInTop2": false
+        }
+      ],
+      "budgetResults": {
+        "800": {
+          "cost": 800,
+          "hit": false,
+          "payout": 0
+        },
+        "1600": {
+          "cost": 1600,
+          "hit": false,
+          "payout": 0
+        },
+        "3600": {
+          "cost": 3200,
+          "hit": false,
+          "payout": 0
+        },
+        "7200": {
+          "cost": 7200,
+          "hit": false,
+          "payout": 0
+        },
+        "14400": {
+          "cost": 14400,
+          "hit": false,
+          "payout": 0
+        }
+      }
+    },
     {
       "dateCode": "20261219",
       "targetDate": "2026年12月19日(土)",

@@ -1728,12 +1728,120 @@
     }
   ],
   "history": {
-    "totalWeeks": 4,
+    "totalWeeks": 5,
     "hitWeeks": 0,
-    "totalInvestment": 10400,
+    "totalInvestment": 11200,
     "totalReturn": 0,
     "roi": 0.0,
     "records": [
+      {
+        "dateCode": "20261220",
+        "targetDate": "2026年12月20日(日)",
+        "recommendedBudget": 800,
+        "officialPayout100": 0,
+        "winnerNums": [
+          1,
+          15,
+          8,
+          16,
+          13
+        ],
+        "hitBudgets": [],
+        "legs": [
+          {
+            "leg": 1,
+            "raceId": "202606050610",
+            "venue": "中山",
+            "rNum": 10,
+            "raceName": "北総S",
+            "winnerNum": 1,
+            "winnerName": "シーズザスローン",
+            "winnerStyle": "差し",
+            "winnerOdds": 4.1,
+            "actualPace": "スローペース",
+            "hitInTop2": true
+          },
+          {
+            "leg": 2,
+            "raceId": "202609050610",
+            "venue": "阪神",
+            "rNum": 10,
+            "raceName": "ベテルギウスS",
+            "winnerNum": 15,
+            "winnerName": "ショウナンバンライ",
+            "winnerStyle": "先行",
+            "winnerOdds": 4.3,
+            "actualPace": "スローペース",
+            "hitInTop2": true
+          },
+          {
+            "leg": 3,
+            "raceId": "202607040611",
+            "venue": "中京",
+            "rNum": 11,
+            "raceName": "コールドムーンS",
+            "winnerNum": 8,
+            "winnerName": "スマートジュリアス",
+            "winnerStyle": "不明",
+            "winnerOdds": 0.0,
+            "actualPace": "スローペース",
+            "hitInTop2": false
+          },
+          {
+            "leg": 4,
+            "raceId": "202606050611",
+            "venue": "中山",
+            "rNum": 11,
+            "raceName": "ディセンバーS",
+            "winnerNum": 16,
+            "winnerName": "シルトホルン",
+            "winnerStyle": "不明",
+            "winnerOdds": 0.0,
+            "actualPace": "スローペース",
+            "hitInTop2": false
+          },
+          {
+            "leg": 5,
+            "raceId": "202609050611",
+            "venue": "阪神",
+            "rNum": 11,
+            "raceName": "朝日杯FS",
+            "winnerNum": 13,
+            "winnerName": "シェフザーデ",
+            "winnerStyle": "先行",
+            "winnerOdds": 6.6,
+            "actualPace": "スローペース",
+            "hitInTop2": false
+          }
+        ],
+        "budgetResults": {
+          "800": {
+            "cost": 800,
+            "hit": false,
+            "payout": 0
+          },
+          "1600": {
+            "cost": 1600,
+            "hit": false,
+            "payout": 0
+          },
+          "3600": {
+            "cost": 3200,
+            "hit": false,
+            "payout": 0
+          },
+          "7200": {
+            "cost": 7200,
+            "hit": false,
+            "payout": 0
+          },
+          "14400": {
+            "cost": 14400,
+            "hit": false,
+            "payout": 0
+          }
+        }
+      },
       {
         "dateCode": "20261219",
         "targetDate": "2026年12月19日(土)",
