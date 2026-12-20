@@ -1,6 +1,752 @@
 [
   {
     "schemaVersion": "2.1-zero-overlap",
+    "date": "2026-12-21 00:24",
+    "racesEvaluated": 12,
+    "beforeTop3Rate": 0.0,
+    "afterTop3Rate": 0.0,
+    "beforeWinInTop3": 0.0,
+    "afterWinInTop3": 0.0,
+    "weightChanges": {
+      "w_base_ability": 0.0,
+      "w_condition": 0.0,
+      "w_pace": 0.0,
+      "w_course_style": 0.0,
+      "w_frame": 0.0,
+      "w_stretch": 0.0
+    },
+    "updatedWeights": {
+      "w_base_ability": 1.0,
+      "w_condition": 1.0,
+      "w_pace": 0.976,
+      "w_course_style": 1.0,
+      "w_frame": 1.0,
+      "w_stretch": 0.901
+    },
+    "venueBias": {
+      "東京_ダ": 0.043,
+      "東京_芝": 0.086,
+      "中山_芝": 0.029,
+      "中山_ダ": 0.015,
+      "阪神_ダ": 0.004,
+      "阪神_芝": 0.101,
+      "中京_芝": 0.005,
+      "中京_ダ": 0.036
+    },
+    "summary": {
+      "totalRaces": 12,
+      "honmeiIn2Count": 4,
+      "honmeiIn2Rate": 33.3,
+      "honmeiIn3Count": 5,
+      "honmeiIn3Rate": 41.7,
+      "totalHitCount": 3,
+      "totalHitRate": 25.0,
+      "sanrenpukuTotalCount": 12,
+      "sanrenpukuHitCount": 3,
+      "sanrenpukuHitRate": 25.0,
+      "nearMissCount": 6,
+      "confidenceBreakdown": {
+        "A(75-84/3連複5BOX)": {
+          "races": 7,
+          "honmeiIn2": 2,
+          "honmeiIn3": 3,
+          "hits": 1,
+          "nearMiss": 3
+        },
+        "A+(85-89/3連複2頭軸F)": {
+          "races": 3,
+          "honmeiIn2": 2,
+          "honmeiIn3": 2,
+          "hits": 1,
+          "nearMiss": 2
+        },
+        "S(90+/3連複1頭軸F)": {
+          "races": 2,
+          "honmeiIn2": 0,
+          "honmeiIn3": 0,
+          "hits": 1,
+          "nearMiss": 1
+        }
+      },
+      "missTagCounts": {
+        "能力過小評価": 7,
+        "僅差漏れ": 3
+      },
+      "gapReasonCounts": {
+        "ペース想定ズレ": 0,
+        "前残り決着": 0,
+        "差し・追込決着": 0,
+        "内枠有利": 2,
+        "外枠有利": 3,
+        "馬場変化": 0
+      },
+      "weightChanges": {
+        "w_base_ability": 0.0,
+        "w_condition": 0.0,
+        "w_pace": 0.0,
+        "w_course_style": 0.0,
+        "w_frame": 0.0,
+        "w_stretch": 0.0
+      },
+      "venueBias": {
+        "東京_ダ": 0.043,
+        "東京_芝": 0.086,
+        "中山_芝": 0.029,
+        "中山_ダ": 0.015,
+        "阪神_ダ": 0.004,
+        "阪神_芝": 0.101,
+        "中京_芝": 0.005,
+        "中京_ダ": 0.036
+      }
+    },
+    "improvementSuggestions": [
+      "【惜敗（僅差漏れ）多数】買い目外から好走した馬のうち、僅差漏れが 3頭ありました。重複ゼロ6項目の重み微調整で順位精度をさらに詰められる状態です。",
+      "【過小評価馬の多発】下位評価からの好走が 7頭発生しています。該当馬の共通点（馬場適性・前走不利・斤量・クラス替わり等）を年末検証で確認しましょう。"
+    ],
+    "raceDiagnostics": [
+      {
+        "raceId": "202609050612",
+        "raceDate": "2026-12-20",
+        "race": "阪神12R 六甲アイランドS",
+        "confidence": "C",
+        "confidenceScore": 82,
+        "isBuyTarget": true,
+        "isAxisAligned": false,
+        "betCategory": "3連複",
+        "buyType": "3連複5頭BOX",
+        "coveredNums": [
+          16,
+          11,
+          2,
+          15,
+          9
+        ],
+        "betOutcome": "不的中",
+        "coveredHitCount": 1,
+        "predTop3": [
+          2,
+          11,
+          16
+        ],
+        "actualTop3": [
+          5,
+          10,
+          2
+        ],
+        "honmei": "16番アンダースコア(12着)",
+        "honmeiRank": 12,
+        "origTopIdxRank": 12,
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "稍",
+        "missedTop3": [
+          {
+            "num": 5,
+            "name": "ホウオウシェリー",
+            "rank": 1,
+            "idxRank": 13,
+            "absIndex": 86.7,
+            "stability": 5.0,
+            "style": "逃げ",
+            "waku": 3,
+            "cause": "総合13位と過小評価・内枠ロスなし",
+            "label": "5番ホウオウシェリー(1着/総合13位・基礎86.7/脚質:逃げ/枠:3)"
+          },
+          {
+            "num": 10,
+            "name": "マテンロウサン",
+            "rank": 2,
+            "idxRank": 6,
+            "absIndex": 90.9,
+            "stability": 5.0,
+            "style": "差し",
+            "waku": 5,
+            "cause": "総合6位の僅差漏れ",
+            "label": "10番マテンロウサン(2着/総合6位・基礎90.9/脚質:差し/枠:5)"
+          }
+        ],
+        "missTags": [
+          "能力過小評価",
+          "僅差漏れ"
+        ],
+        "gapReasons": [
+          "内枠有利の馬場バイアス（1〜3着が内枠集中）"
+        ]
+      },
+      {
+        "raceId": "202609050611",
+        "raceDate": "2026-12-20",
+        "race": "阪神11R 朝日杯FS",
+        "confidence": "C",
+        "confidenceScore": 82,
+        "isBuyTarget": true,
+        "isAxisAligned": false,
+        "betCategory": "3連複",
+        "buyType": "3連複5頭BOX",
+        "coveredNums": [
+          8,
+          2,
+          13,
+          17,
+          4
+        ],
+        "betOutcome": "不的中",
+        "coveredHitCount": 1,
+        "predTop3": [
+          2,
+          8,
+          13
+        ],
+        "actualTop3": [
+          13,
+          18,
+          9
+        ],
+        "honmei": "8番イッペイ(14着)",
+        "honmeiRank": 14,
+        "origTopIdxRank": 14,
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "稍",
+        "missedTop3": [
+          {
+            "num": 18,
+            "name": "ディープリメンバー",
+            "rank": 2,
+            "idxRank": 13,
+            "absIndex": 83.6,
+            "stability": 5.0,
+            "style": "差し",
+            "waku": 8,
+            "cause": "総合13位と過小評価・外枠好走",
+            "label": "18番ディープリメンバー(2着/総合13位・基礎83.6/脚質:差し/枠:8)"
+          },
+          {
+            "num": 9,
+            "name": "カレンハウ",
+            "rank": 3,
+            "idxRank": 12,
+            "absIndex": 85.1,
+            "stability": 5.0,
+            "style": "先行",
+            "waku": 5,
+            "cause": "総合12位と過小評価",
+            "label": "9番カレンハウ(3着/総合12位・基礎85.1/脚質:先行/枠:5)"
+          }
+        ],
+        "missTags": [
+          "能力過小評価",
+          "能力過小評価"
+        ],
+        "gapReasons": [
+          "外枠有利の馬場バイアス（1〜3着が外枠集中）"
+        ]
+      },
+      {
+        "raceId": "202609050610",
+        "raceDate": "2026-12-20",
+        "race": "阪神10R ベテルギウスS",
+        "confidence": "C",
+        "confidenceScore": 82,
+        "isBuyTarget": true,
+        "isAxisAligned": false,
+        "betCategory": "3連複",
+        "buyType": "3連複5頭BOX",
+        "coveredNums": [
+          3,
+          2,
+          6,
+          14,
+          15
+        ],
+        "betOutcome": "1頭抜け（惜敗）",
+        "coveredHitCount": 2,
+        "predTop3": [
+          2,
+          3,
+          6
+        ],
+        "actualTop3": [
+          15,
+          13,
+          14
+        ],
+        "honmei": "3番クインズショコラ(9着)",
+        "honmeiRank": 9,
+        "origTopIdxRank": 9,
+        "hitInTop3": 0,
+        "actualPace": "-",
+        "actualBaba": "稍",
+        "missedTop3": [
+          {
+            "num": 13,
+            "name": "リアライズカミオン",
+            "rank": 2,
+            "idxRank": 14,
+            "absIndex": 84.9,
+            "stability": 5.0,
+            "style": "差し",
+            "waku": 7,
+            "cause": "総合14位と過小評価・外枠好走",
+            "label": "13番リアライズカミオン(2着/総合14位・基礎84.9/脚質:差し/枠:7)"
+          }
+        ],
+        "missTags": [
+          "能力過小評価"
+        ],
+        "gapReasons": [
+          "外枠有利の馬場バイアス（1〜3着が外枠集中）"
+        ]
+      },
+      {
+        "raceId": "202609050609",
+        "raceDate": "2026-12-20",
+        "race": "阪神9R 御影S",
+        "confidence": "C",
+        "confidenceScore": 82,
+        "isBuyTarget": true,
+        "isAxisAligned": false,
+        "betCategory": "3連複",
+        "buyType": "3連複5頭BOX",
+        "coveredNums": [
+          5,
+          2,
+          10,
+          1,
+          4
+        ],
+        "betOutcome": "1頭抜け（惜敗）",
+        "coveredHitCount": 2,
+        "predTop3": [
+          2,
+          5,
+          10
+        ],
+        "actualTop3": [
+          9,
+          4,
+          5
+        ],
+        "honmei": "5番ニューオーリンズ(3着)",
+        "honmeiRank": 3,
+        "origTopIdxRank": 3,
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "稍",
+        "missedTop3": [
+          {
+            "num": 9,
+            "name": "モズカトレア",
+            "rank": 1,
+            "idxRank": 7,
+            "absIndex": 87.3,
+            "stability": 5.0,
+            "style": "差し",
+            "waku": 7,
+            "cause": "総合7位の僅差漏れ・外枠好走",
+            "label": "9番モズカトレア(1着/総合7位・基礎87.3/脚質:差し/枠:7)"
+          }
+        ],
+        "missTags": [
+          "僅差漏れ"
+        ],
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      },
+      {
+        "raceId": "202607040612",
+        "raceDate": "2026-12-20",
+        "race": "中京12R 尾張特別",
+        "confidence": "C",
+        "confidenceScore": 82,
+        "isBuyTarget": true,
+        "isAxisAligned": false,
+        "betCategory": "3連複",
+        "buyType": "3連複5頭BOX",
+        "coveredNums": [
+          1,
+          3,
+          14,
+          5,
+          12
+        ],
+        "betOutcome": "不的中",
+        "coveredHitCount": 1,
+        "predTop3": [
+          1,
+          3,
+          14
+        ],
+        "actualTop3": [
+          14,
+          16,
+          18
+        ],
+        "honmei": "1番ステキサプライズ(11着)",
+        "honmeiRank": 11,
+        "origTopIdxRank": 11,
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "稍",
+        "missedTop3": [
+          {
+            "num": 16,
+            "name": "ワインクーラー",
+            "rank": 2,
+            "idxRank": 8,
+            "absIndex": 86.9,
+            "stability": 5.0,
+            "style": "差し",
+            "waku": 8,
+            "cause": "総合8位と過小評価・外枠好走",
+            "label": "16番ワインクーラー(2着/総合8位・基礎86.9/脚質:差し/枠:8)"
+          },
+          {
+            "num": 18,
+            "name": "ストップザタイム",
+            "rank": 3,
+            "idxRank": 9,
+            "absIndex": 86.6,
+            "stability": 5.0,
+            "style": "逃げ",
+            "waku": 8,
+            "cause": "総合9位と過小評価・外枠好走",
+            "label": "18番ストップザタイム(3着/総合9位・基礎86.6/脚質:逃げ/枠:8)"
+          }
+        ],
+        "missTags": [
+          "能力過小評価",
+          "能力過小評価"
+        ],
+        "gapReasons": [
+          "外枠有利の馬場バイアス（1〜3着が外枠集中）"
+        ]
+      },
+      {
+        "raceId": "202607040611",
+        "raceDate": "2026-12-20",
+        "race": "中京11R コールドムーンS",
+        "confidence": "B",
+        "confidenceScore": 88,
+        "isBuyTarget": true,
+        "isAxisAligned": false,
+        "betCategory": "3連複",
+        "buyType": "3連複1頭軸フォーメーション",
+        "coveredNums": [
+          5,
+          3,
+          7,
+          11,
+          8,
+          12
+        ],
+        "betOutcome": "フォーメーション抜け（惜敗）",
+        "coveredHitCount": 3,
+        "predTop3": [
+          3,
+          5,
+          7
+        ],
+        "actualTop3": [
+          8,
+          5,
+          12
+        ],
+        "honmei": "5番ピエマンソン(2着)",
+        "honmeiRank": 2,
+        "origTopIdxRank": 2,
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "稍",
+        "missedTop3": [],
+        "missTags": [],
+        "gapReasons": [
+          "上位6頭カバー内に1〜3着全頭が入るもフォーメーション条件から僅差抜け"
+        ]
+      },
+      {
+        "raceId": "202607040610",
+        "raceDate": "2026-12-20",
+        "race": "中京10R 名古屋日刊スポーツ杯",
+        "confidence": "A",
+        "confidenceScore": 95,
+        "isBuyTarget": true,
+        "isAxisAligned": false,
+        "betCategory": "3連複",
+        "buyType": "3連複5頭BOX",
+        "coveredNums": [
+          5,
+          3,
+          14,
+          2,
+          4
+        ],
+        "betOutcome": "1頭抜け（惜敗）",
+        "coveredHitCount": 2,
+        "predTop3": [
+          3,
+          5,
+          14
+        ],
+        "actualTop3": [
+          6,
+          3,
+          2
+        ],
+        "honmei": "5番サトノアイボリー(4着)",
+        "honmeiRank": 4,
+        "origTopIdxRank": 4,
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "稍",
+        "missedTop3": [
+          {
+            "num": 6,
+            "name": "メイショウアイル",
+            "rank": 1,
+            "idxRank": 6,
+            "absIndex": 87.6,
+            "stability": 5.0,
+            "style": "差し",
+            "waku": 4,
+            "cause": "総合6位の僅差漏れ",
+            "label": "6番メイショウアイル(1着/総合6位・基礎87.6/脚質:差し/枠:4)"
+          }
+        ],
+        "missTags": [
+          "僅差漏れ"
+        ],
+        "gapReasons": [
+          "内枠有利の馬場バイアス（1〜3着が内枠集中）"
+        ]
+      },
+      {
+        "raceId": "202607040609",
+        "raceDate": "2026-12-20",
+        "race": "中京9R 寒椿賞",
+        "confidence": "B",
+        "confidenceScore": 88,
+        "isBuyTarget": true,
+        "isAxisAligned": false,
+        "betCategory": "3連複",
+        "buyType": "3連複1頭軸フォーメーション",
+        "coveredNums": [
+          5,
+          8,
+          12,
+          4,
+          7,
+          11
+        ],
+        "betOutcome": "的中",
+        "coveredHitCount": 3,
+        "predTop3": [
+          5,
+          8,
+          12
+        ],
+        "actualTop3": [
+          12,
+          5,
+          11
+        ],
+        "honmei": "5番ペアスターロード(2着)",
+        "honmeiRank": 2,
+        "origTopIdxRank": 2,
+        "hitInTop3": 2,
+        "actualPace": "-",
+        "actualBaba": "稍",
+        "missedTop3": [],
+        "missTags": [],
+        "gapReasons": [
+          "重複ゼロv2.1実力評価・買い目構成ともに結果と整合（3連複1頭軸フォーメーション的中）"
+        ]
+      },
+      {
+        "raceId": "202606050612",
+        "raceDate": "2026-12-20",
+        "race": "中山12R 3歳以上2勝クラス",
+        "confidence": "C",
+        "confidenceScore": 82,
+        "isBuyTarget": true,
+        "isAxisAligned": false,
+        "betCategory": "3連複",
+        "buyType": "3連複5頭BOX",
+        "coveredNums": [
+          9,
+          1,
+          14,
+          6,
+          3
+        ],
+        "betOutcome": "的中",
+        "coveredHitCount": 3,
+        "predTop3": [
+          1,
+          9,
+          14
+        ],
+        "actualTop3": [
+          14,
+          9,
+          1
+        ],
+        "honmei": "9番レッドレナート(2着)",
+        "honmeiRank": 2,
+        "origTopIdxRank": 2,
+        "hitInTop3": 3,
+        "actualPace": "-",
+        "actualBaba": "重",
+        "missedTop3": [],
+        "missTags": [],
+        "gapReasons": [
+          "重複ゼロv2.1実力評価・買い目構成ともに結果と整合（3連複5頭BOX的中）"
+        ]
+      },
+      {
+        "raceId": "202606050611",
+        "raceDate": "2026-12-20",
+        "race": "中山11R ディセンバーS",
+        "confidence": "C",
+        "confidenceScore": 82,
+        "isBuyTarget": true,
+        "isAxisAligned": false,
+        "betCategory": "3連複",
+        "buyType": "3連複5頭BOX",
+        "coveredNums": [
+          7,
+          4,
+          6,
+          16,
+          10
+        ],
+        "betOutcome": "1頭抜け（惜敗）",
+        "coveredHitCount": 2,
+        "predTop3": [
+          4,
+          6,
+          7
+        ],
+        "actualTop3": [
+          16,
+          7,
+          8
+        ],
+        "honmei": "7番ラーンザロープス(2着)",
+        "honmeiRank": 2,
+        "origTopIdxRank": 2,
+        "hitInTop3": 1,
+        "actualPace": "-",
+        "actualBaba": "重",
+        "missedTop3": [
+          {
+            "num": 8,
+            "name": "マイネルケレリウス",
+            "rank": 3,
+            "idxRank": 12,
+            "absIndex": 85.2,
+            "stability": 5.0,
+            "style": "追込",
+            "waku": 4,
+            "cause": "総合12位と過小評価",
+            "label": "8番マイネルケレリウス(3着/総合12位・基礎85.2/脚質:追込/枠:4)"
+          }
+        ],
+        "missTags": [
+          "能力過小評価"
+        ],
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      },
+      {
+        "raceId": "202606050610",
+        "raceDate": "2026-12-20",
+        "race": "中山10R 北総S",
+        "confidence": "B",
+        "confidenceScore": 88,
+        "isBuyTarget": true,
+        "isAxisAligned": false,
+        "betCategory": "3連複",
+        "buyType": "3連複1頭軸フォーメーション",
+        "coveredNums": [
+          8,
+          1,
+          3,
+          7,
+          5,
+          6
+        ],
+        "betOutcome": "軸飛びタテ目（惜敗）",
+        "coveredHitCount": 3,
+        "predTop3": [
+          1,
+          3,
+          8
+        ],
+        "actualTop3": [
+          1,
+          3,
+          6
+        ],
+        "honmei": "8番ホウオウバリスタ(10着)",
+        "honmeiRank": 10,
+        "origTopIdxRank": 10,
+        "hitInTop3": 2,
+        "actualPace": "-",
+        "actualBaba": "重",
+        "missedTop3": [],
+        "missTags": [],
+        "gapReasons": [
+          "上位僅差の展開アヤ・個別馬の当日デキ差"
+        ]
+      },
+      {
+        "raceId": "202606050609",
+        "raceDate": "2026-12-20",
+        "race": "中山9R チバテレ杯",
+        "confidence": "A",
+        "confidenceScore": 95,
+        "isBuyTarget": true,
+        "isAxisAligned": false,
+        "betCategory": "3連複",
+        "buyType": "3連複5頭BOX",
+        "coveredNums": [
+          14,
+          16,
+          12,
+          9,
+          5
+        ],
+        "betOutcome": "的中",
+        "coveredHitCount": 3,
+        "predTop3": [
+          12,
+          14,
+          16
+        ],
+        "actualTop3": [
+          16,
+          5,
+          12
+        ],
+        "honmei": "14番マイスターヴェルク(8着)",
+        "honmeiRank": 8,
+        "origTopIdxRank": 8,
+        "hitInTop3": 2,
+        "actualPace": "-",
+        "actualBaba": "重",
+        "missedTop3": [],
+        "missTags": [],
+        "gapReasons": [
+          "重複ゼロv2.1実力評価・買い目構成ともに結果と整合（3連複5頭BOX的中）"
+        ]
+      }
+    ]
+  },
+  {
+    "schemaVersion": "2.1-zero-overlap",
     "date": "2026-12-20 00:07",
     "racesEvaluated": 12,
     "beforeTop3Rate": 0.0,
